@@ -9,9 +9,12 @@ import math
 from pathlib import Path
 
 from ..contracts import ContractError, Edge, INTERFACE_VERSION, Segment
-from .identifiers import PIPELINE_VERSION, node_id
+from .identifiers import PIPELINE_VERSION, TOPOLOGY_PIPELINE_VERSION, node_id
 from .normalize import PreparedNetwork
 from .readers import SourceData
+from .topology import STAGE as TOPOLOGY_STAGE
+
+STAGES = {PIPELINE_VERSION:"source_parts_exact_endpoints_draft", TOPOLOGY_PIPELINE_VERSION:TOPOLOGY_STAGE}
 
 
 def network_payload(prepared: PreparedNetwork) -> dict:
@@ -21,7 +24,7 @@ def network_payload(prepared: PreparedNetwork) -> dict:
         row.pop("network_version")  # inherited from the network envelope
         segments.append(row)
     return {"interface_version": INTERFACE_VERSION,
-            "preparation_stage": "source_parts_exact_endpoints_draft", "topology_validated": False,
+            "preparation_stage": prepared.preparation_stage, "topology_validated": False,
             "network": {"network_version": prepared.version, "horizontal_crs": "EPSG:2326",
                         "vertical_crs": "EPSG:5738", "length_metric": "3d_arc_length_m",
                         "segments": segments,
@@ -47,6 +50,12 @@ def write_package(prepared: PreparedNetwork, source: SourceData, destination: Pa
         "provenance.json": {"network_version": prepared.version, "segments": prepared.provenance},
         "related_tables.json": {"network_version": prepared.version, "tables": source.related_tables},
     }
+    if prepared.pipeline_version not in STAGES or prepared.preparation_stage != STAGES[prepared.pipeline_version]:
+        raise ContractError("unsupported preparation pipeline/stage")
+    if prepared.pipeline_version == TOPOLOGY_PIPELINE_VERSION:
+        if prepared.topology_report is None:
+            raise ContractError("refined network requires a topology report")
+        files["topology.json"] = {"network_version":prepared.version,"report":prepared.topology_report}
     hashes = {}
     for name, content in files.items():
         data = (json.dumps(content, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
@@ -55,16 +64,17 @@ def write_package(prepared: PreparedNetwork, source: SourceData, destination: Pa
             stream.write(data)
         hashes[name] = hashlib.sha256(data).hexdigest()
     manifest = {"interface_version": INTERFACE_VERSION, "network_version": prepared.version,
-                "pipeline_version": PIPELINE_VERSION, "preparation_stage": "source_parts_exact_endpoints_draft",
+                "pipeline_version": prepared.pipeline_version, "preparation_stage": prepared.preparation_stage,
                 "topology_validated": False, "source_sha256": source.source_sha256,
                 "settings": prepared.settings, "metadata": source.metadata,
                 "counts": {"source_routes": len(prepared.source_attributes), "segments": len(prepared.segments),
                            "directed_edges": len(prepared.edges), "nodes": len(prepared.nodes)},
                 "issue_counts": dict(Counter(issue["code"] for issue in issues)), "issues": issues,
                 "file_sha256": hashes,
-                "limitations": ["exact source endpoints only; no interior junction splitting or tolerance repair",
-                                "access schedules are exported but not evaluated",
-                                "topology changes will create a new network version"]}
+                "limitations": (["exact source endpoints only; no interior junction splitting or tolerance repair"]
+                                if prepared.pipeline_version == PIPELINE_VERSION else prepared.topology_report["limitations"])
+                                + ["field validation is incomplete", "access schedules are evaluated by graph snapshots, not permanently removed",
+                                   "topology changes will create a new network version"]}
     # A package is complete only when its manifest exists. On an interrupted run,
     # choose a fresh destination; do not read an unfinished directory as valid.
     with (destination / "manifest.json").open("x", encoding="utf-8") as stream:
@@ -76,8 +86,8 @@ def write_package(prepared: PreparedNetwork, source: SourceData, destination: Pa
 def load_package(directory: Path) -> PreparedNetwork:
     """Validate hashes, identities, length and edge orientation before graph use.
 
-    Accepts only this batch's draft stage. It does not validate field connectivity
-    or claim that the exported access schedules have been applied.
+    Accepts batch 1 drafts and batch 2 structurally checked packages. Field
+    connectivity remains a separate check; access applies at query snapshot time.
     """
     def read_json(path):
         def bad_constant(value):
@@ -86,11 +96,14 @@ def load_package(directory: Path) -> PreparedNetwork:
 
     try:
         manifest = read_json(directory / "manifest.json")
-        if manifest["interface_version"] != INTERFACE_VERSION or manifest["pipeline_version"] != PIPELINE_VERSION:
+        pipeline = manifest["pipeline_version"]
+        if manifest["interface_version"] != INTERFACE_VERSION or pipeline not in STAGES:
             raise ContractError("unsupported interface or preparation pipeline version")
-        if manifest["topology_validated"] is not False or manifest["preparation_stage"] != "source_parts_exact_endpoints_draft":
+        if manifest["topology_validated"] is not False or manifest["preparation_stage"] != STAGES[pipeline]:
             raise ContractError("unsupported preparation stage")
         filenames = {"network.json", "source_attributes.json", "provenance.json", "related_tables.json"}
+        if pipeline == TOPOLOGY_PIPELINE_VERSION:
+            filenames.add("topology.json")
         if set(manifest["file_sha256"]) != filenames:
             raise ContractError("incomplete package file list")
         payloads = {}
@@ -142,8 +155,16 @@ def load_package(directory: Path) -> PreparedNetwork:
         counts = {"source_routes":len(attributes), "segments":len(segments), "directed_edges":len(edges), "nodes":len(nodes)}
         if counts != manifest["counts"] or not segments:
             raise ContractError("package counts disagree or network is empty")
-        return PreparedNetwork(version, list(segments.values()), edges, nodes, attributes, provenance,
-                               manifest["issues"], manifest["settings"], manifest["source_sha256"])
+        report = payloads.get("topology.json",{}).get("report")
+        if pipeline == TOPOLOGY_PIPELINE_VERSION and (not isinstance(report,dict) or report.get("structural_checks_passed") is not True):
+            raise ContractError("structural topology report is missing")
+        prepared = PreparedNetwork(version, list(segments.values()), edges, nodes, attributes, provenance,
+                               manifest["issues"], manifest["settings"], manifest["source_sha256"],
+                               pipeline_version=pipeline,preparation_stage=manifest["preparation_stage"],
+                               topology_report=report,related_tables=payloads["related_tables.json"]["tables"])
+        from .graph import DirectedMultiGraph
+        DirectedMultiGraph(prepared,prepared.related_tables)
+        return prepared
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         if isinstance(error, ContractError):
             raise

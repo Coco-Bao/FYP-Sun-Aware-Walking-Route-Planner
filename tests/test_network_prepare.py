@@ -161,7 +161,9 @@ class ConfigTests(unittest.TestCase):
         good = PrepareConfig((114.154,22.2795,114.1625,22.287))
         for kwargs in [{"bbox_wgs84":(114.2,22.28,114.1,22.29)}, {"bbox_wgs84":(114.1,22.2,float("nan"),22.3)},
                        {"routing_buffer_m":-1}, {"routing_buffer_m":True},
-                       {"pedestrian_gdb":"../outside.gdb"}, {"pedestrian_gdb":False}]:
+                       {"pedestrian_gdb":"../outside.gdb"}, {"pedestrian_gdb":False},
+                       {"topology_mode":"snap_everything"}, {"junction_tolerance_m":.2},
+                       {"junction_tolerance_m":True}]:
             with self.subTest(kwargs=kwargs),self.assertRaises(ContractError):
                 replace(good,**kwargs)
 

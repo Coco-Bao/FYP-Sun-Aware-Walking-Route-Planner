@@ -1,7 +1,7 @@
 """Normalize source parts without flattening Z, connecting parts, or snapping nodes."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 
 from ..contracts import ContractError, Edge, Point3D, Segment
@@ -27,6 +27,10 @@ class PreparedNetwork:
     issues: list[dict]
     settings: dict
     source_sha256: str
+    pipeline_version: str = identifiers.PIPELINE_VERSION
+    preparation_stage: str = "source_parts_exact_endpoints_draft"
+    topology_report: dict | None = None
+    related_tables: dict = field(default_factory=dict)
 
 
 def _code(attributes: dict, name: str, allowed: set[int]) -> int:

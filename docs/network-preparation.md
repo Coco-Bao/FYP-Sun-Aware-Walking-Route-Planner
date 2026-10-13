@@ -10,7 +10,7 @@
 
 ```powershell
 python -m pip install -r requirements-network.txt
-python scripts/prepare_network.py --data-root .. --output data/processed/batch-1
+python scripts/prepare_network.py --data-root .. --source-parts --output data/processed/batch-1
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
@@ -60,4 +60,4 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ## 下一批
 
-新增内部接点的三维分段和有依据的连接核验；实现开放规则及有向多重图；随后接入 Dijkstra、固定入口 OD 与默认 Cost 路由。数据错误修补必须有可回查依据，不能仅为了消除连通分量而新增通路。
+第二批已实现内部接点三维分段、开放规则及有向多重图，见 [第二批验收与待核验事项](topology-and-access.md)。本文件保留第一批历史成果；当前默认配置生成第二批网络，复现第一批须使用上面的 `--source-parts`。下一批接入 Dijkstra、固定节点 OD 与默认 Cost 路由。数据错误修补必须有可回查依据，不能仅为了消除连通分量而新增通路。

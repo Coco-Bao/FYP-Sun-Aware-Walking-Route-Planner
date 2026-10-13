@@ -1,0 +1,15 @@
+{
+  "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "connections": [
+    {
+      "connection_id": "synthetic-reviewed-gap",
+      "from": {"source_route_id": 1, "part_index": 0, "end": "end", "expected_xyz": [5, 0, 0]},
+      "to": {"source_route_id": 2, "part_index": 0, "end": "start", "expected_xyz": [5, 0, 0.128]},
+      "direction": 1,
+      "max_distance_m": 0.2,
+      "reviewed_by": "test fixture",
+      "review_date": "2026-10-13",
+      "evidence": "Artificial test case only. This is not approval to repair any real Hong Kong source data."
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import hashlib
 import json
 
 PIPELINE_VERSION = "source-parts-exact-endpoints-v1"
+TOPOLOGY_PIPELINE_VERSION = "endpoint-junctions-explicit-links-v1"
 
 
 def canonical_json(value) -> str:

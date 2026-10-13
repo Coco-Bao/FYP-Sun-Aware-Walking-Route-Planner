@@ -8,6 +8,7 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 - [Data suitability and candidate study area](docs/data-assessment.md) (中文)
 - [Shared repository workflow](docs/collaboration.md) (中文)
 - [Batch 1: reproducible network preparation](docs/network-preparation.md) (中文)
+- [Batch 2: 3D topology, access rules and multigraph](docs/topology-and-access.md) (中文)
 
 Raw GIS data, local assessment utilities, generated audit outputs, browser
 previews, environments, and caches are excluded from this repository. The
@@ -44,34 +45,39 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 Development cost defaults to segment length when exposure is unavailable, with
 an explicit fallback marker. Evaluation mode rejects missing or mock exposure.
-The demo compares two predefined candidates. Draft network preparation is now
-implemented; topology validation and route search follow in later batches.
+The demo compares two predefined candidates. Network preparation, endpoint
+junction splitting, access snapshots and a directed multigraph are implemented.
+Shortest-path search follows in batch 3; field validation remains pending.
 
-## Prepare a draft network from local GIS data
+## Prepare a network from local GIS data
 
 The pinned GIS dependencies require Python 3.12+ (tested locally on 3.13).
 Contract-only development remains compatible with Python 3.10+.
 
 ```powershell
 python -m pip install -r requirements-network.txt
-python scripts/prepare_network.py --data-root .. --output data/processed/batch-1
+python scripts/prepare_network.py --data-root .. --output data/processed/batch-2 --check-time 2026-10-13T12:00:00+08:00
+python scripts/check_network.py --network data/processed/batch-2
 ```
 
 `--data-root` contains `3D_Pedestrian_Network_FGDB`. The candidate area is
-configured in `config/study-area.json`. Outputs preserve source parts and use
-exact 3D endpoint connections, with stable versions, directed edges, source
-attributes, related access tables, provenance, and checksums. The output
-directory must be new and is excluded from Git.
+configured in `config/study-area.json`. Outputs preserve 3D geometry and split
+endpoint junctions, with stable versions, directed edges, source attributes,
+access tables, provenance and checksums. Positive numerical gaps up to 1 mm use
+explicit connectors; larger gaps require reviewed evidence. The output directory
+must be new and is excluded from Git. Use `--source-parts` to reproduce batch 1.
 
-This is explicitly an unvalidated draft: interior junction splitting, tolerance
-repairs, access-hour evaluation, and path search are not yet implemented. The
-shared contract and cost demo continue to run independently of B and GIS data.
+Structural checks and source-model reachability tests do not establish field
+validity. Access snapshots exclude unknown rules by default; holiday rules need
+an explicit calendar. See the batch 2 document for policies and pending checks.
+The shared contract and cost demo run independently of B and GIS data.
 
 ## Development progress
 
-The first version is planned in six batches; batch 1 is complete. The earlier
-shared contract/default-cost work is batch 0. Next: topology and access rules,
-shortest-path routing, exposure integration and metrics, API/map demonstration,
+The first version is planned in six batches; batches 1 and 2 have passed software
+acceptance, with field checks tracked separately. The earlier shared contract/
+default-cost work is batch 0. Next: shortest-path routing, exposure integration
+and metrics, API/map demonstration,
 and experiments/performance evaluation. Real B integration is tracked separately
 from mocked testing. See the [code checklist](docs/a-part-design.md) for completed,
 partial, and pending modules; update it with each batch.
