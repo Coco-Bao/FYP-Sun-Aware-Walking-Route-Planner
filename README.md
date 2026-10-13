@@ -3,7 +3,7 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 
 ## Project documents
 
-- [A-part code plan](docs/a-part-design.md) (中文)
+- [A-part code plan and live progress checklist](docs/a-part-design.md) (中文)
 - [A/B interface v1.0 — share with partner](docs/ab-interface-v1.md) (中文)
 - [Data suitability and candidate study area](docs/data-assessment.md) (中文)
 - [Shared repository workflow](docs/collaboration.md) (中文)
@@ -66,3 +66,12 @@ directory must be new and is excluded from Git.
 This is explicitly an unvalidated draft: interior junction splitting, tolerance
 repairs, access-hour evaluation, and path search are not yet implemented. The
 shared contract and cost demo continue to run independently of B and GIS data.
+
+## Development progress
+
+The first version is planned in six batches; batch 1 is complete. The earlier
+shared contract/default-cost work is batch 0. Next: topology and access rules,
+shortest-path routing, exposure integration and metrics, API/map demonstration,
+and experiments/performance evaluation. Real B integration is tracked separately
+from mocked testing. See the [code checklist](docs/a-part-design.md) for completed,
+partial, and pending modules; update it with each batch.
