@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.tools/
+data/raw/
+data/processed/
+*.gdb/
+*.zip
+
+# Local assessment utilities and generated previews are not shared deliverables.
+/reports/data-audit/
+/requirements-audit.txt
+/scripts/audit_local_data.py
+/scripts/inspect_audit_cases.py
+/scripts/build_assessment_html.py

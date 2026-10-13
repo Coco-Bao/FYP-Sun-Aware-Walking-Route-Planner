@@ -1,0 +1,32 @@
+{
+  "interface_version": "1.0",
+  "network": {
+    "network_version": "fixture-network-v1",
+    "horizontal_crs": "EPSG:2326",
+    "vertical_crs": "EPSG:5738",
+    "length_metric": "3d_arc_length_m",
+    "segments": [
+      {"segment_id": "s1", "source_route_id": 1, "geometry_3d": [[834000, 816000, 3.5], [834003, 816000, 3.5]], "length_m": 3.0, "shelter_class": "unknown"},
+      {"segment_id": "s2", "source_route_id": 2, "geometry_3d": [[834003, 816000, 3.5], [834003, 816004, 3.5]], "length_m": 4.0, "shelter_class": "unknown"},
+      {"segment_id": "s3", "source_route_id": 3, "geometry_3d": [[834000, 816000, 3.5], [834000, 816008, 3.5], [834003, 816008, 3.5], [834003, 816004, 3.5]], "length_m": 15.0, "shelter_class": "unknown"}
+    ],
+    "edges": [
+      {"edge_id": "e1-f", "from_node": "n1", "to_node": "n2", "segment_id": "s1", "reversed": false},
+      {"edge_id": "e2-f", "from_node": "n2", "to_node": "n3", "segment_id": "s2", "reversed": false},
+      {"edge_id": "e3-f", "from_node": "n1", "to_node": "n3", "segment_id": "s3", "reversed": false}
+    ]
+  },
+  "exposure": {
+    "interface_version": "1.0",
+    "network_version": "fixture-network-v1",
+    "exposure_version": "fixture-exposure-v1",
+    "timestamp": "2026-10-13T12:00:00+08:00",
+    "records": [
+      {"segment_id": "s1", "status": "mock", "sun_fraction": 1.0},
+      {"segment_id": "s2", "status": "mock", "sun_fraction": 1.0},
+      {"segment_id": "s3", "status": "mock", "sun_fraction": 0.0}
+    ]
+  },
+  "candidate_routes": [["e1-f", "e2-f"], ["e3-f"]],
+  "note": "Artificial geometry and exposure for interface testing only. These are not Hong Kong source records or measured shadows."
+}
