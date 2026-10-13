@@ -7,6 +7,7 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 - [A/B interface v1.0 — share with partner](docs/ab-interface-v1.md) (中文)
 - [Data suitability and candidate study area](docs/data-assessment.md) (中文)
 - [Shared repository workflow](docs/collaboration.md) (中文)
+- [Batch 1: reproducible network preparation](docs/network-preparation.md) (中文)
 
 Raw GIS data, local assessment utilities, generated audit outputs, browser
 previews, environments, and caches are excluded from this repository. The
@@ -43,5 +44,25 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 Development cost defaults to segment length when exposure is unavailable, with
 an explicit fallback marker. Evaluation mode rejects missing or mock exposure.
-The demo compares two predefined candidates; graph construction and route
-search remain to be implemented according to the A-part plan.
+The demo compares two predefined candidates. Draft network preparation is now
+implemented; topology validation and route search follow in later batches.
+
+## Prepare a draft network from local GIS data
+
+The pinned GIS dependencies require Python 3.12+ (tested locally on 3.13).
+Contract-only development remains compatible with Python 3.10+.
+
+```powershell
+python -m pip install -r requirements-network.txt
+python scripts/prepare_network.py --data-root .. --output data/processed/batch-1
+```
+
+`--data-root` contains `3D_Pedestrian_Network_FGDB`. The candidate area is
+configured in `config/study-area.json`. Outputs preserve source parts and use
+exact 3D endpoint connections, with stable versions, directed edges, source
+attributes, related access tables, provenance, and checksums. The output
+directory must be new and is excluded from Git.
+
+This is explicitly an unvalidated draft: interior junction splitting, tolerance
+repairs, access-hour evaluation, and path search are not yet implemented. The
+shared contract and cost demo continue to run independently of B and GIS data.

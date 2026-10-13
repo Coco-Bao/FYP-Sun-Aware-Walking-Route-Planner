@@ -48,6 +48,8 @@
 
 A 另保留源线部件、分段位置和修补依据的 provenance 文件。若图节点容差连接涉及物理间隙，应保留原几何，或显式建立可回查且有几何/长度的连接段；不能修改节点坐标后让道路长度与启发式下界悄悄不一致。
 
+第一批真实输入可由 `scripts/prepare_network.py` 生成，见 `docs/network-preparation.md`。`network.json` 含上述字段，以及可选的 nodes 与草稿阶段标记；物理分段当前按源线部件保留。`topology_validated=false` 表示尚未核验内部接点和连接修补，B 可用于开发，但后续改变分段时必须使用新 network_version 重新生成暴露。
+
 ## 4. B → A：暴露快照包
 
 `exposure` 的顶层元信息：

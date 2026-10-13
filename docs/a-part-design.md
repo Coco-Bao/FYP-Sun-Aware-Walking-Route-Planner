@@ -2,7 +2,7 @@
 
 目标：在可信的香港三维步行图上，根据统一接口返回最短/避晒路线，支持 B 尚未完成时的独立开发。第一版使用三维距离成本、查询时刻快照；暂不建模升降机等待、详细步行速度或实时定位。
 
-本文件是一份代码清单和开发方案。已有的数据检查代码继续用于诊断；正式路网处理与搜索尚未实现。共享接口/Cost 骨架和人工示例已提供，其他模块按下列顺序逐步实现。
+本文件是一份代码清单和开发方案。共享接口/Cost 骨架、人工示例，以及第一批可复现路网准备已实现；拓扑核验与路径搜索继续按下列顺序实现。第一批使用方式和真实数据验收见 `docs/network-preparation.md`。
 
 ## 1. 整体调用关系
 
@@ -22,14 +22,14 @@
 
 ### A 的路网层
 
-- `src/sunroute/config.py`（待实现）：数据目录、研究边界、路由缓冲、连接容差、运行模式；不写死个人绝对路径。
-- `src/sunroute/network/readers.py`（待实现）：读取 PedestrianRoute 和通行/设施关联表，处理单部件/真正多部件线，保留源 ID、Z、原始字段和 CRS。
-- `src/sunroute/network/normalize.py`（待实现）：字段编码、方向、启用状态、长度、异常几何、异常属性检查；区分未知和不可用。
+- `src/sunroute/config.py`（第一批已实现范围/数据路径配置）：研究边界和路由缓冲，不写死个人绝对路径；连接容差与查询模式后续扩展。
+- `src/sunroute/network/readers.py`（第一批已实现）：只读读取 PedestrianRoute 和通行/设施关联表，保留源 ID、Z、原始字段和 CRS。
+- `src/sunroute/network/normalize.py`（第一批已实现）：方向、启用状态、三维长度、几何/属性检查；多部件独立保留，当前仅提供精确端点草稿。
 - `src/sunroute/network/topology.py`（待实现）：验证三维端点连接、端点落在线内部时的分段、显式楼梯/升降机连接；记录修补依据。
-- `src/sunroute/network/identifiers.py`（待实现）：生成 node_id、segment_id、edge_id 和源分段映射，绑定 network_version。
+- `src/sunroute/network/identifiers.py`（第一批已实现）：生成稳定 node_id、segment_id、edge_id，绑定来源/配置/几何/属性的 network_version；后续分段规则变化时升级。
 - `src/sunroute/network/graph.py`（待实现）：构建有向多重图。保留同一节点间的不同通道，不让普通 DiGraph 覆盖平行边。
 - `src/sunroute/network/access.py`（待实现）：Direction、Enabled、开放/关闭时间、跨午夜和适用日期；无法判断时返回明确 unknown，按配置处理并披露。
-- `src/sunroute/network/io.py`（待实现）：保存/加载可复现网络成果、数据字典、参数和版本；导出 B 使用的 segments 包。
+- `src/sunroute/network/io.py`（第一批已实现）：导出网络/属性/来源/关联表，生成 manifest 与校验值；加载时验证完整性、几何方向和版本，输出 B 使用的 segments 包。
 
 ### A 的路由层
 
@@ -45,11 +45,12 @@
 - `src/sunroute/cli.py`（待实现）：网络准备、路线查询、OD 批量实验命令；先用于稳定接口，减少第一版前端依赖。
 - `src/sunroute/api.py`（后续）：对外路线请求/响应，保持与 service 相同含义；HTTP 框架具体选择在实现时确定。
 - `src/sunroute/evaluation.py`（待实现）：独立 OD 集与 alpha 扫描，保存失败/无收益案例、网络/暴露版本和性能分解。
-- `scripts/prepare_network.py`（待实现）：命令行入口，生成工作区网络和 B 的输入包。
+- `scripts/prepare_network.py`（第一批已实现）：命令行入口，生成草稿网络和 B 的输入包；输出带 topology_validated=false。
 - `scripts/demo_routes.py`（待实现）：默认 Cost 或人工暴露下的真正图搜索演示。
 - `scripts/run_route_experiments.py`（待实现）：批量 OD 比较与输出。
 - `examples/ab-interface-v1.json`、`scripts/demo_ab_interface.py`（已提供）：双方无需 GIS 数据即可运行的接口样例；目前只是候选路径成本比较。
 - `tests/test_cost_contract.py`（已提供）：验证默认成本、权重切换、时间/版本/缺失策略等核心行为。
+- `tests/test_network_prepare.py`、`tests/test_network_readers_gis.py`（第一批已实现）：验证三维/多部件/方向/版本/持久化及 GIS 适配。生成数据仍留在本地。
 
 ### 已有数据检查文件
 

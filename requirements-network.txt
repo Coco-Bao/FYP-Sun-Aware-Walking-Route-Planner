@@ -1,0 +1,5 @@
+# Python 3.12+ for this pinned GIS stack. Contract-only code needs no GIS packages.
+geopandas==1.2.0
+pyogrio==0.13.0
+pyproj==3.8.0
+shapely==2.2.0

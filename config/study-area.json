@@ -1,0 +1,6 @@
+{
+  "bbox_wgs84": [114.154, 22.2795, 114.1625, 22.287],
+  "routing_buffer_m": 250.0,
+  "pedestrian_gdb": "3D_Pedestrian_Network_FGDB/3DPN_P2.gdb",
+  "route_layer": "PedestrianRoute"
+}
