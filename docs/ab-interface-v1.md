@@ -86,7 +86,7 @@ class CostProvider(Protocol):
     def get_cost(self, edge: Edge, query: RouteQuery) -> CostResult: ...
 ```
 
-`RouteQuery` 当前是成本上下文，包含 network_version、timestamp、alpha；完整 OD 路由请求由 A 后续定义。B 的实现可以读取预计算文件，也可以调用自己的模块，A 不依赖内部方式。
+`RouteQuery` 是成本上下文，包含 network_version、timestamp、alpha，B 签名不变。第三批新增 A 的 `routing.service.RoutingRequest`，包含固定节点 OD、时刻、objective、alpha、mode 和 unknown_policy，不将 OD 参数传入 B。B 的实现可以读取预计算文件，也可以调用自己的模块，A 不依赖内部方式。
 
 `ExposureRecord` 单条对象携带 network_version、exposure_version、segment_id、timestamp、status、sun_fraction；文件加载适配器将快照顶层元信息补到每条对象。
 
@@ -142,7 +142,7 @@ python scripts/demo_ab_interface.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-示例只是枚举两个已给定候选路径，尚未实现图搜索。它和共享骨架只依赖 Python 标准库，partner 尚未安装 GIS 库也能检查接口。
+这个接口示例仅枚举候选路径；第三批另实现 Dijkstra，见 [最短路与 CLI](shortest-routing.md)。共享骨架、路由核心及人工图测试只依赖标准库，partner 尚未安装 GIS 库也能检查接口。生产路由输出完整直晒指标仍为 null，真实快照加载与收益比较在第四批接入。
 
 第一轮真实交换建议：A 提供少量已核验分段与同一 network_version；B 返回一个指定日期时间的快照，明确列出缺失结果。随后接入完整研究区；不要等全部阴影或 API 完成才第一次集成。
 

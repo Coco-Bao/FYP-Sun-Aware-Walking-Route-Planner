@@ -9,6 +9,7 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 - [Shared repository workflow](docs/collaboration.md) (中文)
 - [Batch 1: reproducible network preparation](docs/network-preparation.md) (中文)
 - [Batch 2: 3D topology, access rules and multigraph](docs/topology-and-access.md) (中文)
+- [Batch 3: Dijkstra, fixed-node OD and route CLI](docs/shortest-routing.md) (中文)
 
 Raw GIS data, local assessment utilities, generated audit outputs, browser
 previews, environments, and caches are excluded from this repository. The
@@ -47,7 +48,8 @@ Development cost defaults to segment length when exposure is unavailable, with
 an explicit fallback marker. Evaluation mode rejects missing or mock exposure.
 The demo compares two predefined candidates. Network preparation, endpoint
 junction splitting, access snapshots and a directed multigraph are implemented.
-Shortest-path search follows in batch 3; field validation remains pending.
+Dijkstra and fixed-node snapshot routing are implemented; field validation
+remains pending. Full exposure loading and comparison metrics follow in batch 4.
 
 ## Prepare a network from local GIS data
 
@@ -74,10 +76,20 @@ The shared contract and cost demo run independently of B and GIS data.
 
 ## Development progress
 
-The first version is planned in six batches; batches 1 and 2 have passed software
+The first version is planned in six batches; batches 1, 2 and 3 have passed software
 acceptance, with field checks tracked separately. The earlier shared contract/
-default-cost work is batch 0. Next: shortest-path routing, exposure integration
+default-cost work is batch 0. Next: exposure integration
 and metrics, API/map demonstration,
 and experiments/performance evaluation. Real B integration is tracked separately
 from mocked testing. See the [code checklist](docs/a-part-design.md) for completed,
 partial, and pending modules; update it with each batch.
+
+Run real-network shortest-route regression with an independent distance check:
+
+```powershell
+python scripts/demo_routes.py --network data/processed/batch-2 --verify-reference
+```
+
+For individual node queries, see the batch 3 document. Route output stays in
+EPSG:2326 XY / EPSG:5738 Z. Missing exposure metrics remain null; development
+fallback routing must not be presented as measured sun avoidance.
