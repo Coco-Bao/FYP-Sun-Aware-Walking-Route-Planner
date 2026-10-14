@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunroute · 步行路线</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><div><span class="eyebrow">SUNROUTE / HONG KONG</span><h1>让步行路线多一个选择</h1><p>比较距离与直晒，探索城市里的步行路网。</p></div><span id="badge" class="badge">加载路网…</span></header>
+<main><aside><form id="query"><h2>规划一次步行</h2><p class="hint">在图上点击已有节点，或从列表选择。高度不同的节点分别列出。</p>
+<label for="origin">起点</label><div class="endpoint"><select id="origin" required><option value="">选择起点</option></select><button type="button" id="pick-origin">图上选</button></div>
+<label for="destination">终点</label><div class="endpoint"><select id="destination" required><option value="">选择终点</option></select><button type="button" id="pick-destination">图上选</button></div>
+<button type="button" id="swap" class="text-button">交换起终点 ↕</button>
+<label for="time">日期与时间 · 香港时间</label><input id="time" type="datetime-local" step="1" required>
+<label for="alpha">避晒权重 α</label><input id="alpha" type="number" min="0" step="0.1" value="2" required><p class="hint">0 只比较距离；较高值更重视减少直晒。</p>
+<label for="mode">用途</label><select id="mode"><option value="development">开发演示</option><option value="evaluation">正式暴露评估</option></select>
+<button id="submit" class="primary" type="submit" disabled>比较两条路线</button></form>
+<div id="status" role="status" aria-live="polite">正在加载…</div><section id="candidates" hidden><h2>选择准确节点</h2><p class="hint">此位置附近有多个节点，请根据高度选择。</p><div id="candidate-list"></div></section>
+<details><summary>来源与限制</summary><p>路网连接与入口尚未实地核验。按查询时刻检查开放规则，未知规则默认排除；不计算升降机等待或到达时刻变化。</p><p>路网图按本地米制坐标绘制；高度保留香港主水平基准。此页面用于项目开发演示。</p><p id="versions"></p></details></aside>
+<section class="workspace"><div class="map-toolbar"><span id="pick-state">点击图上节点选择起点</span><div><button id="zoom-in" type="button" aria-label="放大">＋</button><button id="zoom-out" type="button" aria-label="缩小">−</button><button id="reset" type="button">全区域</button></div></div>
+<div class="map-shell"><svg id="map" role="img" aria-label="步行路网和规划路线" tabindex="0"><g id="network"></g><g id="node-dots"></g><g id="routes"></g><g id="markers"></g></svg><div class="map-key"><span class="baseline-key">最短路线</span><span class="candidate-key">避晒候选</span><span>圆点可选 · 北 ↑</span></div></div>
+<section id="results" hidden><div class="cards"><article><span class="eyebrow">最短路线</span><strong id="baseline-distance">—</strong><p>直晒 <span id="baseline-sun">—</span></p></article><article><span class="eyebrow">避晒候选</span><strong id="candidate-distance">—</strong><p>直晒 <span id="candidate-sun">—</span></p></article><article><span class="eyebrow">路线变化</span><strong id="reduction">—</strong><p id="detour">—</p></article></div><p id="evidence" class="hint"></p></section></section></main></body></html>

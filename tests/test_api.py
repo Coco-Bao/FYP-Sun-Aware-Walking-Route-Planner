@@ -1,0 +1,138 @@
+"""HTTP wire contract, existing service behavior and local browser assets."""
+import http.client
+import json
+from pathlib import Path
+import sys
+import threading
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from sunroute.api import Application, make_server
+from sunroute.contracts import ExposureRecord
+from sunroute.exposure_io import ExposureSnapshot
+from sunroute.network.identifiers import node_id
+from test_exposure_metrics import fixture, envelope, STAMP, A, C
+
+
+class ApiTests(unittest.TestCase):
+    def setUp(self):
+        self.graph = fixture()
+        data = envelope(self.graph)
+        records = {r["segment_id"]: ExposureRecord(self.graph.network.version, "mock-v1", r["segment_id"], STAMP, r["status"], r["sun_fraction"]) for r in data["records"]}
+        self.exposure = ExposureSnapshot(self.graph.network.version, "mock-v1", STAMP, records, frozenset(records))
+        self.app = Application(self.graph, self.exposure, artificial_geometry=True)
+        self.server = make_server(self.app, 0)
+        self.server.RequestHandlerClass.log_message = lambda *args: None
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.close)
+        self.request = dict(network_version=self.graph.network.version, origin=node_id(A), destination=node_id(C), timestamp=STAMP.isoformat(), alpha=2)
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+
+    def http(self, path, data=None, *, raw=None, headers=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.server.server_port, timeout=5)
+        try:
+            body = raw if raw is not None else json.dumps(data) if data is not None else None
+            connection.request("POST" if body is not None else "GET", path, body, {"Content-Type": "application/json", **(headers or {})})
+            response = connection.getresponse()
+            return response.status, dict(response.getheaders()), response.read()
+        finally:
+            connection.close()
+
+    def test_network_retains_vertical_coordinates_and_versions(self):
+        code, _, body = self.http("/api/network")
+        data = json.loads(body)
+        self.assertEqual(code, 200)
+        self.assertEqual(data["network_version"], self.graph.network.version)
+        self.assertEqual(data["vertical_crs"], "EPSG:5738")
+        self.assertEqual(len(data["nodes"][0]["point_3d"]), 3)
+        self.assertTrue(data["artificial_geometry"])
+        self.assertFalse(data["field_validation_complete"])
+
+    def test_compare_wire_result_is_mock_and_switches_route(self):
+        code, _, body = self.http("/api/compare", self.request)
+        data = json.loads(body)
+        self.assertEqual(code, 200)
+        self.assertEqual(data["baseline"]["distance_m"], 7)
+        self.assertEqual(data["candidate"]["distance_m"], 15)
+        self.assertEqual(data["metrics"]["evidence"], "mock")
+        self.assertFalse(data["metrics"]["evaluation_eligible"])
+
+    def test_route_endpoint_and_alpha_zero(self):
+        code, _, body = self.http("/api/route", self.request)
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(body)["distance_m"], 7)
+        code, _, body = self.http("/api/compare", {**self.request, "alpha": 0})
+        data = json.loads(body)
+        self.assertEqual(data["baseline"]["edge_ids"], data["candidate"]["edge_ids"])
+
+    def test_validation_rejects_unknown_missing_bad_alpha_and_naive_time(self):
+        for changes in ({"network_version": "old"}, {"alpha": True}, {"alpha": -1}, {"timestamp": "2026-10-13T12:00:00"}, {"timestamp": 7}, {"typo": 1}):
+            with self.subTest(changes=changes):
+                code, _, body = self.http("/api/compare", {**self.request, **changes})
+                self.assertEqual((code, json.loads(body)["status"]), (400, "invalid_input"))
+        code, _, _ = self.http("/api/compare", {})
+        self.assertEqual(code, 400)
+
+    def test_exposure_instant_and_evaluation_mock_rejected(self):
+        for changes in ({"timestamp": "2026-10-13T13:00:00+08:00"}, {"mode": "evaluation"}):
+            code, _, body = self.http("/api/compare", {**self.request, **changes})
+            self.assertEqual((code, json.loads(body)["status"]), (400, "invalid_input"))
+
+    def test_unknown_node_has_distinct_status(self):
+        code, _, body = self.http("/api/compare", {**self.request, "destination": "missing"})
+        self.assertEqual((code, json.loads(body)["status"]), (422, "endpoint_unmatched"))
+
+    def test_no_path_returns_baseline_failure_without_fake_metrics(self):
+        # Artificial demo features are made one-way by setting every source and
+        # retaining forward edges, then instantiate a separate application.
+        net = self.graph.network
+        net.edges = [e for e in net.edges if not e.reversed]
+        for attrs in net.source_attributes.values(): attrs["Direction"] = 1
+        app = Application(type(self.graph)(net, {}))
+        code, data = app.query({**self.request, "origin": node_id(C), "destination": node_id(A)}, compare=True)
+        self.assertEqual((code, data["status"]), (404, "no_path"))
+        self.assertIsNone(data["candidate"])
+        self.assertIsNone(data["metrics"])
+
+    def test_no_exposure_fallback_and_strict_failure(self):
+        app = Application(self.graph)
+        code, data = app.query(self.request, compare=True)
+        self.assertEqual(code, 200)
+        self.assertIsNone(data["candidate"]["sunlit_distance_m"])
+        self.assertEqual(data["metrics"]["evidence"], "incomplete")
+        code, data = app.query({**self.request, "mode": "evaluation"}, compare=True)
+        self.assertEqual((code, data["status"]), (409, "exposure_unavailable"))
+
+    def test_malformed_duplicate_and_nonfinite_json_rejected(self):
+        for raw in ("{", "[]", '{"alpha":NaN}', '{"alpha":1,"alpha":2}', '"text"'):
+            with self.subTest(raw=raw):
+                code, _, body = self.http("/api/compare", raw=raw)
+                self.assertEqual((code, json.loads(body)["status"]), (400, "invalid_input"))
+
+    def test_large_body_and_wrong_content_type_rejected(self):
+        self.assertEqual(self.http("/api/compare", raw="x" * 32769)[0], 413)
+        self.assertEqual(self.http("/api/compare", self.request, headers={"Content-Type": "text/plain"})[0], 415)
+
+    def test_local_host_and_origin_checks(self):
+        self.assertEqual(self.http("/api/network", headers={"Host": "other.example"})[0], 403)
+        self.assertEqual(self.http("/api/compare", self.request, headers={"Origin": "https://other.example"})[0], 403)
+
+    def test_static_assets_and_path_allowlist(self):
+        for path, kind in (("/", "text/html"), ("/app.js", "text/javascript"), ("/style.css", "text/css")):
+            code, headers, body = self.http(path)
+            self.assertEqual(code, 200)
+            self.assertTrue(headers["Content-Type"].startswith(kind))
+            self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
+            self.assertTrue(body)
+        self.assertEqual(self.http("/../examples/ab-interface-v1.json")[0], 404)
+        self.assertEqual(self.http("/api/unknown")[0], 404)
+
+
+if __name__ == "__main__":
+    unittest.main()

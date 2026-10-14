@@ -148,6 +148,8 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ## 8. 版本与协作
 
+第五批提供本地 HTTP `/api/route`、`/api/compare` 和基础地图，见 [API/地图说明](api-map.md)。启动参数配置同一网络和 B 快照；页面区分人工/计算/缺失。Provider 签名及分段版本不变，B 不需维护网页或 HTTP 服务。真实收益演示仍需真实快照与误差核验。
+
 - 改动字段含义、长度指标、时间模型或 ID 语义时，双方同步升级接口与样例；不单方面改名。
 - 每次网络分段/几何变更后重新生成暴露，或提供经过验证的迁移；不能只改 network_version 标签复用旧记录。
 - 一次正式路线比较使用同一个 network_version、真实 exposure_version 和时间策略；A 要检查路径中是否混入多个暴露版本。
