@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 import sys
 
-from .contracts import ContractError
+from .contracts import ContractError, ExposureUnavailable
+from .exposure_io import load_snapshot
 from .network.graph import DirectedMultiGraph
 from .network.io import load_package
 from .routing.service import RoutingRequest, RoutingService
@@ -22,14 +23,23 @@ def main(argv=None) -> int:
     parser.add_argument("--alpha", type=float, default=1.0)
     parser.add_argument("--mode", choices=["development", "evaluation"], default="development")
     parser.add_argument("--unknown-policy", choices=["exclude", "error", "allow"], default="exclude")
+    parser.add_argument("--exposure", type=Path, help="v1 JSON snapshot at the requested instant")
+    parser.add_argument("--compare", action="store_true", help="compare shortest and sun-aware at the same OD/snapshot")
     args = parser.parse_args(argv)
     try:
         network = load_package(args.network)
         request = RoutingRequest(args.network_version or network.version, args.origin, args.destination,
                                  datetime.fromisoformat(args.timestamp), args.objective, args.alpha, args.mode, args.unknown_policy)
-        result = RoutingService(DirectedMultiGraph(network, network.related_tables)).route(request)
+        exposure = load_snapshot(args.exposure, network_version=network.version,
+                                 segment_ids=[s.segment_id for s in network.segments], timestamp=request.timestamp,
+                                 mode=request.mode) if args.exposure else None
+        service = RoutingService(DirectedMultiGraph(network, network.related_tables), exposure_provider=exposure)
+        result = service.compare(request) if args.compare else service.route(request)
         print(json.dumps(result.to_dict(), ensure_ascii=False, allow_nan=False))
         return 0 if result.status == "ok" else 1
+    except ExposureUnavailable as error:
+        print(json.dumps({"status": "exposure_unavailable", "message": str(error)}, ensure_ascii=False))
+        return 1
     except (ContractError, OSError, ValueError) as error:
         print(json.dumps({"status": "invalid_input", "message": str(error)}, ensure_ascii=False))
         return 2

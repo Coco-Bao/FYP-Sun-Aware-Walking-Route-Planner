@@ -26,8 +26,14 @@ class RouteResult:
     distance_m: float | None = None
     cost_m: float | None = None
     sunlit_distance_m: float | None = None
+    known_sunlit_distance_m: float | None = None
+    exposure_known_distance_m: float | None = None
+    exposure_status: str = "unavailable"
+    exposure_missing_edge_ids: tuple[str, ...] = ()
+    exposure_mock_edge_ids: tuple[str, ...] = ()
     exposure_version: str | None = None
     cost_sources: tuple[str, ...] = ()
+    edge_costs_m: tuple[float, ...] = ()
     cost_reasons: tuple[tuple[str, str | None], ...] = ()
     fallback_edge_ids: tuple[str, ...] = ()
     mock_edge_ids: tuple[str, ...] = ()
@@ -80,6 +86,7 @@ def path_fields(path: SearchPath, snapshot: GraphSnapshot, origin: str) -> dict:
     return dict(node_ids=tuple(nodes), edge_ids=tuple(e.edge_id for e in path.edges),
                 geometry_3d=tuple(points), distance_m=length, cost_m=cost,
                 exposure_version=next(iter(versions), None), cost_sources=tuple(c.source for c in path.costs),
+                edge_costs_m=tuple(c.cost_m for c in path.costs),
                 cost_reasons=tuple((c.edge_id, c.reason) for c in path.costs),
                 fallback_edge_ids=fallback, mock_edge_ids=mock, unknown_access_edge_ids=tuple(unknown),
                 access_reasons=tuple(access), warnings=tuple(warnings),

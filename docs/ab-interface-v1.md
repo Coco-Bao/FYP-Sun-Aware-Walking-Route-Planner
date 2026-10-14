@@ -71,7 +71,7 @@ A 另保留源线部件、分段位置和修补依据的 provenance 文件。若
 
 缓存插值/最近时刻匹配由独立的时间选择层决定。首轮 CostProvider 只接受与查询时刻相同的实际快照；不能返回上一时刻记录却改写 timestamp 冒充精确结果。若以后允许近似时间，接口升级后增加请求时刻、使用时刻和近似策略。
 
-A 的生产加载器后续应检查 interface_version、重复/未知 segment_id、数值、时间、版本和记录状态。共享 Python dataclass 目前验证单条记录；样例加载器是演示用途，不是完整生产加载器。
+第四批已实现 `exposure_io.load_snapshot()`：检查 interface_version、重复/未知 segment_id、数值、时间、版本和状态，并返回不可变 ExposureProvider。严格 v1 envelope 与 record 恰好采用上面列出的字段；新增字段需同步约定。development 可稀疏，evaluation 文件加载要求当前网络全部分段有 computed/confirmed_covered 记录，禁止任何 mock；见 [第四批接入与验收](exposure-comparison.md)。
 
 ## 5. 可调用接口
 
@@ -142,7 +142,7 @@ python scripts/demo_ab_interface.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-这个接口示例仅枚举候选路径；第三批另实现 Dijkstra，见 [最短路与 CLI](shortest-routing.md)。共享骨架、路由核心及人工图测试只依赖标准库，partner 尚未安装 GIS 库也能检查接口。生产路由输出完整直晒指标仍为 null，真实快照加载与收益比较在第四批接入。
+这个接口示例仅枚举候选路径；第三批实现 Dijkstra，第四批新增 `scripts/demo_exposure_routes.py` 在同一人工样例上进行真正图搜索和指标比较。共享骨架、路由/暴露核心及人工测试只依赖标准库。完整暴露时输出直晒总量；不完整时保持 null，并另列已知部分和缺失边。人工收益标记 mock，真实 B 联调仍未完成。
 
 第一轮真实交换建议：A 提供少量已核验分段与同一 network_version；B 返回一个指定日期时间的快照，明确列出缺失结果。随后接入完整研究区；不要等全部阴影或 API 完成才第一次集成。
 

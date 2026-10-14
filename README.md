@@ -10,6 +10,7 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 - [Batch 1: reproducible network preparation](docs/network-preparation.md) (中文)
 - [Batch 2: 3D topology, access rules and multigraph](docs/topology-and-access.md) (中文)
 - [Batch 3: Dijkstra, fixed-node OD and route CLI](docs/shortest-routing.md) (中文)
+- [Batch 4: exposure snapshots and paired route metrics](docs/exposure-comparison.md) (中文)
 
 Raw GIS data, local assessment utilities, generated audit outputs, browser
 previews, environments, and caches are excluded from this repository. The
@@ -49,7 +50,8 @@ an explicit fallback marker. Evaluation mode rejects missing or mock exposure.
 The demo compares two predefined candidates. Network preparation, endpoint
 junction splitting, access snapshots and a directed multigraph are implemented.
 Dijkstra and fixed-node snapshot routing are implemented; field validation
-remains pending. Full exposure loading and comparison metrics follow in batch 4.
+remains pending. Exposure loading and paired comparison metrics are implemented;
+real B snapshots and shade accuracy validation remain pending.
 
 ## Prepare a network from local GIS data
 
@@ -76,10 +78,9 @@ The shared contract and cost demo run independently of B and GIS data.
 
 ## Development progress
 
-The first version is planned in six batches; batches 1, 2 and 3 have passed software
+The first version is planned in six batches; batches 1–4 have passed A-side software
 acceptance, with field checks tracked separately. The earlier shared contract/
-default-cost work is batch 0. Next: exposure integration
-and metrics, API/map demonstration,
+default-cost work is batch 0. Next: API/map demonstration,
 and experiments/performance evaluation. Real B integration is tracked separately
 from mocked testing. See the [code checklist](docs/a-part-design.md) for completed,
 partial, and pending modules; update it with each batch.
@@ -93,3 +94,13 @@ python scripts/demo_routes.py --network data/processed/batch-2 --verify-referenc
 For individual node queries, see the batch 3 document. Route output stays in
 EPSG:2326 XY / EPSG:5738 Z. Missing exposure metrics remain null; development
 fallback routing must not be presented as measured sun avoidance.
+
+Try paired search with explicitly artificial exposure:
+
+```powershell
+python scripts/demo_exposure_routes.py
+```
+
+Use `scripts/route.py --exposure snapshot.json --compare` with a network and fixed
+node query to integrate B. See batch 4 for strict snapshot fields, coverage rules,
+complete/partial metrics and evaluation restrictions.
