@@ -13,6 +13,10 @@ from .routing.service import RoutingRequest, RoutingService
 
 
 def main(argv=None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == "experiment":
+        from .experiment_cli import main as experiment_main
+        return experiment_main(arguments[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--network", type=Path, required=True)
     parser.add_argument("--origin", required=True, help="persistent node_id in this package")
@@ -25,7 +29,7 @@ def main(argv=None) -> int:
     parser.add_argument("--unknown-policy", choices=["exclude", "error", "allow"], default="exclude")
     parser.add_argument("--exposure", type=Path, help="v1 JSON snapshot at the requested instant")
     parser.add_argument("--compare", action="store_true", help="compare shortest and sun-aware at the same OD/snapshot")
-    args = parser.parse_args(argv)
+    args = parser.parse_args(arguments)
     try:
         network = load_package(args.network)
         request = RoutingRequest(args.network_version or network.version, args.origin, args.destination,

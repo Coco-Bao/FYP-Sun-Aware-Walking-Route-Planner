@@ -1,7 +1,8 @@
 """Fixed-node snapshots: distance selection is independent of optional exposure metrics."""
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 import math
+from time import perf_counter
 
 from ..contracts import ContractError, CostProvider, ExposureProvider, ExposureUnavailable, RouteQuery, aware_utc
 from ..costs import ExposureWeightedCost
@@ -12,6 +13,14 @@ from .endpoints import EndpointUnmatched, resolve_node
 from .results import RouteResult, path_fields
 from .search import dijkstra
 from .metrics import ComparisonMetrics, compare_metrics, exposure_fields
+
+
+def _timed(timings, name, action):
+    started = perf_counter()
+    try:
+        return action()
+    finally:
+        timings[name] += (perf_counter() - started) * 1000
 
 
 @dataclass(frozen=True)
@@ -44,9 +53,18 @@ class RoutingService:
         return self._route(request)
 
     def _route(self, request: RoutingRequest, snapshot=None, exposure=None) -> RouteResult:
+        started = perf_counter()
+        timings = {key: 0.0 for key in ("endpoint_resolution", "snapshot_setup", "search_inclusive", "traceback", "exposure_metrics")}
         exposure = exposure if exposure is not None else self.exposure
         if exposure is not None and not isinstance(exposure, CachedExposure):
             exposure = CachedExposure(exposure)
+        initial_seconds = exposure.provider_seconds if exposure else 0.0
+        initial_reads = exposure.provider_reads if exposure else 0
+
+        def finish(result):
+            return replace(result, timings_ms={**timings, "provider_calls_inclusive": ((exposure.provider_seconds if exposure else 0) - initial_seconds) * 1000,
+                                               "total": (perf_counter() - started) * 1000},
+                           provider_reads=(exposure.provider_reads if exposure else 0) - initial_reads)
         alpha = 0.0 if request.objective == "shortest" else request.alpha
         metadata = dict(network_version=request.network_version, timestamp=request.timestamp,
                         origin=request.origin, destination=request.destination, objective=request.objective,
@@ -54,46 +72,53 @@ class RoutingService:
         try:
             if request.network_version != self.graph.network.version:
                 raise ContractError("request network version does not match loaded network")
-            origin = resolve_node(self.graph, request.origin)
-            destination = resolve_node(self.graph, request.destination)
-            snapshot = snapshot or self.graph.snapshot(request.timestamp, calendar=self.calendar, unknown_policy=request.unknown_policy)
+            origin, destination = _timed(timings, "endpoint_resolution", lambda: (resolve_node(self.graph, request.origin), resolve_node(self.graph, request.destination)))
+            if snapshot is None:
+                snapshot = _timed(timings, "snapshot_setup", lambda: self.graph.snapshot(request.timestamp, calendar=self.calendar, unknown_policy=request.unknown_policy))
             query = RouteQuery(request.network_version, request.timestamp, alpha)
             # Baselines use the shared distance-only adapter even if a provider
             # was injected; alpha>0 may use the partner's CostProvider.
             provider = ExposureWeightedCost(exposure, mode=request.mode) if alpha == 0 or self.provider is None else self.provider
-            path = dijkstra(snapshot, origin, destination, provider, query, evaluation=request.mode == "evaluation")
+            path = _timed(timings, "search_inclusive", lambda: dijkstra(snapshot, origin, destination, provider, query, evaluation=request.mode == "evaluation"))
             if path is None:
-                return RouteResult(status="no_path", message="no path under the selected direction and access policies", **metadata)
-            fields = path_fields(path, snapshot, origin)
+                return finish(RouteResult(status="no_path", message="no path under the selected direction and access policies", **metadata))
+            fields = _timed(timings, "traceback", lambda: path_fields(path, snapshot, origin))
             if request.mode == "evaluation" and alpha > 0 and (fields["fallback_edge_ids"] or fields["mock_edge_ids"]):
                 raise ExposureUnavailable("evaluation rejects default and mock exposure costs")
             result = RouteResult(status="ok", **metadata, **fields)
-            return replace(result, **exposure_fields(result, self.graph, exposure))
+            metrics = _timed(timings, "exposure_metrics", lambda: exposure_fields(result, self.graph, exposure))
+            return finish(replace(result, **metrics))
         except EndpointUnmatched as error:
-            return RouteResult(status="endpoint_unmatched", message=str(error), **metadata)
+            return finish(RouteResult(status="endpoint_unmatched", message=str(error), **metadata))
         except ExposureUnavailable as error:
-            return RouteResult(status="exposure_unavailable", message=str(error), **metadata)
+            return finish(RouteResult(status="exposure_unavailable", message=str(error), **metadata))
         except ContractError as error:
-            return RouteResult(status="invalid_input", message=str(error), **metadata)
+            return finish(RouteResult(status="invalid_input", message=str(error), **metadata))
 
     def compare(self, request: RoutingRequest):
-        snapshot = self.graph.snapshot(request.timestamp, calendar=self.calendar, unknown_policy=request.unknown_policy)
+        started = perf_counter()
+        timings = {"snapshot_setup": 0.0, "comparison_metrics": 0.0}
+
+        def finish(*args):
+            return ComparisonResult(*args, timings_ms={**timings, "total": (perf_counter() - started) * 1000})
+
+        snapshot = _timed(timings, "snapshot_setup", lambda: self.graph.snapshot(request.timestamp, calendar=self.calendar, unknown_policy=request.unknown_policy))
         exposure = CachedExposure(self.exposure) if self.exposure is not None else None
         baseline = self._route(replace(request, objective="shortest"), snapshot, exposure)
         if baseline.status != "ok":
-            return ComparisonResult(baseline.status, request.alpha, request.mode, baseline, None, None, baseline.message)
+            return finish(baseline.status, request.alpha, request.mode, baseline, None, None, baseline.message)
         candidate = self._route(replace(request, objective="sun_aware"), snapshot, exposure)
         if candidate.status != "ok":
-            return ComparisonResult(candidate.status, request.alpha, request.mode, baseline, candidate, None, candidate.message)
+            return finish(candidate.status, request.alpha, request.mode, baseline, candidate, None, candidate.message)
         try:
-            metrics = compare_metrics(baseline, candidate, request.alpha)
+            metrics = _timed(timings, "comparison_metrics", lambda: compare_metrics(baseline, candidate, request.alpha))
             if request.mode == "evaluation" and metrics.evidence == "incomplete":
                 raise ExposureUnavailable("evaluation comparison requires complete exposure on both routes")
-            return ComparisonResult("ok", request.alpha, request.mode, baseline, candidate, metrics)
+            return finish("ok", request.alpha, request.mode, baseline, candidate, metrics)
         except ExposureUnavailable as error:
-            return ComparisonResult("exposure_unavailable", request.alpha, request.mode, baseline, candidate, None, str(error))
+            return finish("exposure_unavailable", request.alpha, request.mode, baseline, candidate, None, str(error))
         except ContractError as error:
-            return ComparisonResult("invalid_input", request.alpha, request.mode, baseline, candidate, None, str(error))
+            return finish("invalid_input", request.alpha, request.mode, baseline, candidate, None, str(error))
 
 
 @dataclass(frozen=True)
@@ -105,8 +130,9 @@ class ComparisonResult:
     candidate: RouteResult | None
     metrics: ComparisonMetrics | None
     message: str | None = None
+    timings_ms: dict[str, float] = field(default_factory=dict)
 
     def to_dict(self):
         return dict(status=self.status, alpha=self.alpha, mode=self.mode, baseline=self.baseline.to_dict(),
                     candidate=self.candidate.to_dict() if self.candidate else None,
-                    metrics=self.metrics.to_dict() if self.metrics else None, message=self.message)
+                    metrics=self.metrics.to_dict() if self.metrics else None, message=self.message, timings_ms=self.timings_ms)

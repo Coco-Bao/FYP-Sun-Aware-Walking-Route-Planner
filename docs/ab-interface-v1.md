@@ -150,6 +150,10 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 第五批提供本地 HTTP `/api/route`、`/api/compare` 和基础地图，见 [API/地图说明](api-map.md)。启动参数配置同一网络和 B 快照；页面区分人工/计算/缺失。Provider 签名及分段版本不变，B 不需维护网页或 HTTP 服务。真实收益演示仍需真实快照与误差核验。
 
+第六批增加批量实验与 timings_ms/provider_reads 结果字段，见 [实验协议](experiments.md)。这些是 A 输出的兼容扩展，不修改 B 的 Provider 签名、Cost 单位或分段。Provider 调用耗时是搜索/指标的嵌套部分，B 离线预计算仍需单独记录。真实 B 联调、现场与实际收益验收仍未闭合，运行交接见 [第一版指南](first-version.md)。
+
+自定义 CostProvider 的 source=distance_only 仅限 alpha=0；alpha>0 的开发长度回退须使用 default_length，不能借 distance_only 标签忽略请求权重。正式模式继续拒绝 default_length/mock。
+
 - 改动字段含义、长度指标、时间模型或 ID 语义时，双方同步升级接口与样例；不单方面改名。
 - 每次网络分段/几何变更后重新生成暴露，或提供经过验证的迁移；不能只改 network_version 标签复用旧记录。
 - 一次正式路线比较使用同一个 network_version、真实 exposure_version 和时间策略；A 要检查路径中是否混入多个暴露版本。

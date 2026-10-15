@@ -27,6 +27,8 @@ def checked_cost(provider: CostProvider, edge: Edge, query: RouteQuery) -> CostR
     if not isinstance(result.source, str) or result.source not in {"distance_only", "default_length", "weighted_exposure", "mock_exposure"}:
         raise ContractError("unknown cost source")
     if result.source in {"distance_only", "default_length"}:
+        if result.source == "distance_only" and query.alpha != 0:
+            raise ContractError("distance_only is reserved for alpha=0; use explicit development fallback")
         if result.cost_m != edge.segment.length_m or result.effective_alpha != 0 or result.sun_fraction is not None or result.exposure_version is not None:
             raise ContractError("length cost must retain unknown exposure and zero effective alpha")
     else:

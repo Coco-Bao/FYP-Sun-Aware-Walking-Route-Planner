@@ -1,5 +1,5 @@
 """Serializable route results in native EPSG:2326 XY / EPSG:5738 Z."""
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 import math
 
@@ -42,6 +42,8 @@ class RouteResult:
     warnings: tuple[str, ...] = ()
     settled_nodes: int = 0
     examined_edges: int = 0
+    timings_ms: dict[str, float] = field(default_factory=dict)
+    provider_reads: int = 0
 
     def to_dict(self) -> dict:
         result = asdict(self)

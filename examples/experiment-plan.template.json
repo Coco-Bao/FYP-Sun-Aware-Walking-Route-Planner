@@ -1,0 +1,15 @@
+{
+  "experiment_id": "replace-with-your-study-id",
+  "network_version": "replace-with-current-network-version",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "timestamp": "2026-10-13T12:00:00+08:00",
+  "role": "development",
+  "sampling": {
+    "method": "replace with OD selection method; never relabel a tuning set as held_out",
+    "field_verified": false
+  },
+  "cases": [
+    {"case_id": "od-001", "origin": "replace-origin-node-id", "destination": "replace-destination-node-id"},
+    {"case_id": "od-002", "origin": "replace-another-origin-node-id", "destination": "replace-another-destination-node-id"}
+  ]
+}

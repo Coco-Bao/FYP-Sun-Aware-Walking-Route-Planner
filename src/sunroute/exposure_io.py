@@ -4,6 +4,7 @@ from datetime import datetime
 import json
 from pathlib import Path
 from types import MappingProxyType
+from time import perf_counter
 from typing import Mapping
 
 from .contracts import ContractError, ExposureRecord, ExposureUnavailable, INTERFACE_VERSION, aware_utc
@@ -70,14 +71,20 @@ class CachedExposure:
     def __init__(self, provider):
         self.provider = provider
         self.records = {}
+        self.provider_seconds = 0.0
+        self.provider_reads = 0
 
     def get_exposure(self, *, network_version, segment_id, timestamp):
         key = (network_version, segment_id, aware_utc(timestamp))
         if key not in self.records:
+            started = perf_counter()
+            self.provider_reads += 1
             try:
                 self.records[key] = self.provider.get_exposure(network_version=network_version, segment_id=segment_id, timestamp=timestamp)
             except (NotImplementedError, ExposureUnavailable):
                 self.records[key] = None
+            finally:
+                self.provider_seconds += perf_counter() - started
             record = self.records[key]
             if record is not None and not isinstance(record, ExposureRecord):
                 raise ContractError("ExposureProvider must return ExposureRecord or None")

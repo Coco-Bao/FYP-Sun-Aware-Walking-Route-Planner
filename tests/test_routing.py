@@ -151,13 +151,15 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(result.status, "exposure_unavailable")
 
     def test_bad_cost_identity_lower_bound_formula_source_rejected(self):
-        for invalid in ("id", "lower_bound", "formula", "source", "fraction", "length_metadata"):
+        for invalid in ("id", "lower_bound", "formula", "source", "fraction", "length_metadata", "distance_only_positive_alpha"):
             class Provider:
                 def get_cost(self, edge, query):
                     if invalid == "id":
                         return CostResult("wrong", edge.segment.length_m, "default_length", 0, None, None)
                     if invalid == "lower_bound":
                         return CostResult(edge.edge_id, 0, "default_length", 0, None, None)
+                    if invalid == "distance_only_positive_alpha":
+                        return CostResult(edge.edge_id, edge.segment.length_m, "distance_only", 0, None, None)
                     if invalid == "formula":
                         return CostResult(edge.edge_id, edge.segment.length_m, "weighted_exposure", query.alpha, 1, "v1")
                     if invalid == "fraction":

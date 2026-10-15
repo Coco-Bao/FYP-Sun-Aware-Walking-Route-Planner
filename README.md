@@ -12,6 +12,8 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 - [Batch 3: Dijkstra, fixed-node OD and route CLI](docs/shortest-routing.md) (中文)
 - [Batch 4: exposure snapshots and paired route metrics](docs/exposure-comparison.md) (中文)
 - [Batch 5: local HTTP API and offline walking-network map](docs/api-map.md) (中文)
+- [Batch 6: reproducible experiments and performance](docs/experiments.md) (中文)
+- [First version: runbook and remaining acceptance](docs/first-version.md) (中文)
 
 Raw GIS data, local assessment utilities, generated audit outputs, browser
 previews, environments, and caches are excluded from this repository. The
@@ -79,10 +81,10 @@ The shared contract and cost demo run independently of B and GIS data.
 
 ## Development progress
 
-The first version is planned in six batches; batches 1–5 have passed A-side software
+The six planned batches have passed A-side software
 acceptance, with field checks tracked separately. The earlier shared contract/
-default-cost work is batch 0. Next: experiments/performance and first version
-finishing. Real B integration is tracked separately
+default-cost work is batch 0. Real B integration, field checks and real exposure
+benefit experiments remain incomplete and are tracked separately
 from mocked testing. See the [code checklist](docs/a-part-design.md) for completed,
 partial, and pending modules; update it with each batch.
 
@@ -116,3 +118,14 @@ Open `http://127.0.0.1:8765`. For the real network use
 `python scripts/serve.py --network data/processed/batch-2`, optionally adding
 `--exposure snapshot.json`. The offline map retains projected coordinates and
 offers explicit node/height selection. See batch 5 for HTTP requests and limits.
+
+Run an independent deterministic OD sample with an alpha sweep:
+
+```powershell
+python scripts/run_route_experiments.py --network data/processed/batch-2 --timestamp 2026-10-13T12:00:00+08:00 --sample-count 24 --seed 2601 --alphas 0 1 2 5 --repeats 3 --output data/processed/experiment-default
+```
+
+Use `--plan` to replay saved OD, and `--exposure` to integrate B. Experiments keep
+failed, unchanged and incomplete queries; mock and computed metrics stay separate.
+Output directories are new and local. See batch 6 for timing protocol and source
+fingerprints. A* remains an optional future optimization.
