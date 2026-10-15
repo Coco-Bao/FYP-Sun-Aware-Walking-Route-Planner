@@ -108,6 +108,11 @@ Use `scripts/route.py --exposure snapshot.json --compare` with a network and fix
 node query to integrate B. See batch 4 for strict snapshot fields, coverage rules,
 complete/partial metrics and evaluation restrictions.
 
+On Windows, **double-click `start_map.cmd` in the repository root**. It starts the
+API and opens Chrome, using the local `data/processed/batch-2` network when
+available, otherwise the labelled artificial demo. Keep the server window open.
+Do not open `index.html` directly: the page needs the local routing API.
+
 Start the local map and API without GIS data:
 
 ```powershell

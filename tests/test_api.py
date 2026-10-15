@@ -133,6 +133,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.http("/../examples/ab-interface-v1.json")[0], 404)
         self.assertEqual(self.http("/api/unknown")[0], 404)
 
+    def test_repeated_server_cannot_share_the_same_port(self):
+        with self.assertRaises(OSError):
+            make_server(self.app, self.server.server_port)
+
 
 if __name__ == "__main__":
     unittest.main()

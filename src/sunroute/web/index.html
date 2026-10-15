@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunroute · 步行路线</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body><header><div><span class="eyebrow">SUNROUTE / HONG KONG</span><h1>让步行路线多一个选择</h1><p>比较距离与直晒，探索城市里的步行路网。</p></div><span id="badge" class="badge">加载路网…</span></header>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunroute · 步行路线</title><link rel="stylesheet" href="./style.css"><script defer src="./app.js"></script></head>
+<body><section id="file-help" hidden><h2>请从启动入口打开地图</h2><p>关闭此页，双击项目根目录的 <strong>start_map.cmd</strong>。它会启动地图服务并自动打开浏览器。</p><p>如果服务已经启动，可以<a href="http://127.0.0.1:8765/">进入本地地图</a>。直接打开 HTML 文件无法提供地图数据和路线计算。</p></section><noscript>此页面需要 JavaScript。请启用脚本，并使用项目根目录的 start_map.cmd 启动。</noscript><header><div><span class="eyebrow">SUNROUTE / HONG KONG</span><h1>让步行路线多一个选择</h1><p>比较距离与直晒，探索城市里的步行路网。</p></div><span id="badge" class="badge">加载路网…</span></header>
 <main><aside><form id="query"><h2>规划一次步行</h2><p class="hint">在图上点击已有节点，或从列表选择。高度不同的节点分别列出。</p>
 <label for="origin">起点</label><div class="endpoint"><select id="origin" required><option value="">选择起点</option></select><button type="button" id="pick-origin">图上选</button></div>
 <label for="destination">终点</label><div class="endpoint"><select id="destination" required><option value="">选择终点</option></select><button type="button" id="pick-destination">图上选</button></div>

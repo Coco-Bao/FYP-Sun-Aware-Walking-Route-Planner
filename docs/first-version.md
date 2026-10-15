@@ -4,6 +4,8 @@
 
 ## 1. 环境与回归
 
+Windows 日常打开地图：双击项目根目录 `start_map.cmd`，自动启动服务并打开浏览器；本机有 batch-2 网络时优先显示真实路网。请不要直接打开 web/index.html，后者没有地图/路由 API。终端也可用 `python scripts/serve.py --open-browser`。
+
 共享契约、路由、HTTP 地图和实验核心需要 Python 3.10+，仅依赖标准库。读取原始 GIS 的固定依赖需要 Python 3.12+；不安装 GIS 时，相关 3 项适配测试明确跳过。
 
 ```powershell

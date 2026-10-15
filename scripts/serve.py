@@ -4,6 +4,9 @@ from datetime import datetime
 import json
 from pathlib import Path
 import sys
+import os
+import webbrowser
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -14,16 +17,35 @@ from sunroute.network.io import load_package
 from demo_exposure_routes import artificial_graph
 
 
+def open_map_browser(url):
+    chrome_paths = [Path(os.environ.get("PROGRAMFILES", "C:/Program Files")) / "Google/Chrome/Application/chrome.exe",
+                    Path(os.environ.get("LOCALAPPDATA", ".")) / "Google/Chrome/Application/chrome.exe"]
+    chrome = next((path for path in chrome_paths if path.is_file()), None)
+    if chrome:
+        webbrowser.BackgroundBrowser(str(chrome)).open(url)
+    else:
+        webbrowser.open(url)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    group = parser.add_mutually_exclusive_group(required=True)
+    group = parser.add_mutually_exclusive_group()
     group.add_argument("--network", type=Path)
     group.add_argument("--demo", action="store_true", help="artificial geometry and mock exposure")
     parser.add_argument("--exposure", type=Path)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--open-browser", action="store_true", help="open Chrome when installed, otherwise the default browser")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535: parser.error("port must be 0–65535")
     if args.demo and args.exposure: parser.error("--demo already includes artificial exposure")
+    if not args.demo and args.network is None:
+        local_network = ROOT / "data/processed/batch-2"
+        if (local_network / "manifest.json").is_file():
+            args.network = local_network
+        else:
+            if args.exposure: parser.error("provide --network when using an exposure file")
+            args.demo = True
+            print("No prepared local network found; opening the labelled artificial demo.", flush=True)
     if args.demo:
         path = ROOT / "examples/ab-interface-v1.json"
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -37,8 +59,26 @@ def main(argv=None):
             data = json.loads(args.exposure.read_text(encoding="utf-8"))
             instant = datetime.fromisoformat(data.get("exposure", data)["timestamp"])
             exposure = load_snapshot(args.exposure, network_version=network.version, segment_ids=[s.segment_id for s in network.segments], timestamp=instant)
-    server = make_server(Application(graph, exposure, artificial_geometry=args.demo), args.port)
-    print(f"Local route map: http://127.0.0.1:{server.server_port}", flush=True)
+    application = Application(graph, exposure, artificial_geometry=args.demo)
+    try:
+        server = make_server(application, args.port)
+    except OSError:
+        if args.open_browser and args.port:
+            url = f"http://127.0.0.1:{args.port}"
+            try:
+                with urlopen(url + "/api/network", timeout=2) as response:
+                    current = json.load(response)
+                if all(current.get(key) == application.map[key] for key in ("network_version", "exposure", "artificial_geometry")):
+                    print(f"Matching map service is already running: {url}", flush=True)
+                    open_map_browser(url)
+                    return
+            except (OSError, ValueError):
+                pass
+        raise
+    url = f"http://127.0.0.1:{server.server_port}"
+    print(f"Local route map: {url}", flush=True)
+    if args.open_browser:
+        open_map_browser(url)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -4,6 +4,12 @@ API 和地图演示已实现，调用同一个 RoutingService，不重新实现�
 
 ## 启动
 
+**Windows 推荐：双击仓库根目录 `start_map.cmd`，不要双击 `index.html`。** 它优先使用项目 .venv，在本机已有 `data/processed/batch-2` 时打开真实路网；没有该网络时打开明确标记的人工演示。启动后自动打开 Chrome（未安装时使用系统默认浏览器）。保持服务窗口运行，Ctrl+C 停止。
+
+直接打开 HTML 只会展示样式和启动说明，无法在 file:// 下提供地图 API。启动入口重复运行时，会检查并打开相同网络/暴露的现有服务；Windows 端口禁止多个实例共享。若指定另一份网络/暴露且端口被占用，请先停止原服务或使用 `--port`。
+
+命令行也可运行 `python scripts/serve.py --open-browser`，默认选择规则与双击入口相同。
+
 不需要新依赖，不需要在线底图或地图密钥。人工演示：
 
 ```powershell

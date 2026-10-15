@@ -2,7 +2,9 @@
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import os
 from pathlib import Path
+import socket
 import traceback
 
 from .contracts import ContractError, ExposureUnavailable, aware_utc
@@ -104,4 +106,14 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
             super().setup()
             self.connection.settimeout(15)
 
-    return HTTPServer(("127.0.0.1", port), Handler)
+    class LocalHTTPServer(HTTPServer):
+        # Windows SO_REUSEADDR may permit two listeners on one port, causing
+        # requests to reach different app instances after a repeated launch.
+        allow_reuse_address = os.name != "nt"
+
+        def server_bind(self):
+            if os.name == "nt":
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            super().server_bind()
+
+    return LocalHTTPServer(("127.0.0.1", port), Handler)
