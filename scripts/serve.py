@@ -35,6 +35,7 @@ def main(argv=None):
     parser.add_argument("--exposure", type=Path)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--open-browser", action="store_true", help="open Chrome when installed, otherwise the default browser")
+    parser.add_argument("--map-context", type=Path, help="optional version-bound regional building outlines")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535: parser.error("port must be 0–65535")
     if args.demo and args.exposure: parser.error("--demo already includes artificial exposure")
@@ -59,7 +60,14 @@ def main(argv=None):
             data = json.loads(args.exposure.read_text(encoding="utf-8"))
             instant = datetime.fromisoformat(data.get("exposure", data)["timestamp"])
             exposure = load_snapshot(args.exposure, network_version=network.version, segment_ids=[s.segment_id for s in network.segments], timestamp=instant)
-    application = Application(graph, exposure, artificial_geometry=args.demo)
+    context = None
+    context_path = args.map_context or (ROOT / "data/processed/map-context.json" if not args.demo else None)
+    if context_path and context_path.is_file():
+        candidate = json.loads(context_path.read_text(encoding="utf-8"))
+        if args.map_context or candidate.get("network_version") == graph.network.version: context = candidate
+    elif args.map_context:
+        parser.error("map context file does not exist")
+    application = Application(graph, exposure, artificial_geometry=args.demo, map_context=context)
     try:
         server = make_server(application, args.port)
     except OSError:
@@ -68,7 +76,7 @@ def main(argv=None):
             try:
                 with urlopen(url + "/api/network", timeout=2) as response:
                     current = json.load(response)
-                if all(current.get(key) == application.map[key] for key in ("network_version", "exposure", "artificial_geometry")):
+                if all(current.get(key) == application.map[key] for key in ("network_version", "exposure", "artificial_geometry", "ui_version", "map_context_sha256")):
                     print(f"Matching map service is already running: {url}", flush=True)
                     open_map_browser(url)
                     return

@@ -6,11 +6,14 @@ import os
 from pathlib import Path
 import socket
 import traceback
+from urllib.parse import parse_qs, urlsplit
 
 from .contracts import ContractError, ExposureUnavailable, aware_utc
 from .exposure_io import ExposureSnapshot, _constant, _object
 from .network.graph import DirectedMultiGraph
 from .routing.service import RoutingRequest, RoutingService
+from .places import PlaceCatalog
+from .routing.endpoints import EndpointUnmatched
 
 WEB = Path(__file__).resolve().parent / "web"
 HTTP_STATUS = {"ok": 200, "no_path": 404, "endpoint_unmatched": 422,
@@ -18,24 +21,41 @@ HTTP_STATUS = {"ok": 200, "no_path": 404, "endpoint_unmatched": 422,
 
 
 class Application:
-    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False):
+    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False, map_context=None):
         if exposure is not None and (exposure.network_version != graph.network.version or exposure.known_segment_ids != frozenset(s.segment_id for s in graph.network.segments)):
             raise ContractError("API exposure must correspond to the loaded network")
         self.graph, self.exposure = graph, exposure
+        self.places = PlaceCatalog(graph, artificial_geometry=artificial_geometry)
+        if map_context is not None and map_context.get("network_version") != graph.network.version:
+            raise ContractError("map context belongs to a different network")
         self.map = dict(network_version=graph.network.version, horizontal_crs="EPSG:2326", vertical_crs="EPSG:5738",
+                        ui_version="named-places-v1", map_context_sha256=(map_context or {}).get("features_sha256"),
                         artificial_geometry=artificial_geometry, field_validation_complete=False,
                         nodes=[dict(node_id=nid, point_3d=point) for nid, point in sorted(graph.nodes.items())],
                         segments=[dict(segment_id=s.segment_id, geometry_3d=s.geometry_3d) for s in graph.network.segments],
+                        places=self.places.map_places(), buildings=(map_context or {}).get("buildings", []),
                         exposure=dict(timestamp=exposure.timestamp.isoformat(), exposure_version=exposure.exposure_version,
                                       coverage=exposure.coverage()) if exposure else None)
 
     def query(self, data, *, compare=False):
         try:
-            required = {"network_version", "origin", "destination", "timestamp"}
+            named = isinstance(data, dict) and ("origin_place" in data or "destination_place" in data)
+            required = {"network_version", "timestamp"} | ({"origin_place", "destination_place"} if named else {"origin", "destination"})
             optional = {"alpha", "mode", "unknown_policy", "objective"}
+            if named: optional |= {"origin_entry", "destination_entry"}
             if not isinstance(data, dict) or not required <= data.keys() or set(data) - required - optional:
                 raise ContractError("request requires version, origin, destination, timestamp and known optional fields")
-            request = RoutingRequest(**{**data, "timestamp": datetime.fromisoformat(data["timestamp"])})
+            values = {**data, "timestamp": datetime.fromisoformat(data["timestamp"])}
+            endpoints = None
+            if named:
+                if values["network_version"] != self.graph.network.version:
+                    raise ContractError("request network version does not match loaded network")
+                snapshot = self.graph.snapshot(values["timestamp"], unknown_policy=values.get("unknown_policy", "exclude"))
+                endpoints = {}
+                for role in ("origin", "destination"):
+                    pid, entry = values.pop(role + "_place"), values.pop(role + "_entry", None)
+                    values[role], endpoints[role] = self.places.resolve(pid, snapshot, role, entry)
+            request = RoutingRequest(**values)
             if self.exposure is not None:
                 if aware_utc(request.timestamp) != aware_utc(self.exposure.timestamp):
                     raise ContractError("configured exposure snapshot does not match request instant")
@@ -43,7 +63,11 @@ class Application:
                     self.exposure.require_evaluation_ready()
             service = RoutingService(self.graph, exposure_provider=self.exposure)
             result = service.compare(request) if compare else service.route(request)
-            return HTTP_STATUS[result.status], result.to_dict()
+            payload = result.to_dict()
+            if endpoints is not None: payload["endpoints"] = endpoints
+            return HTTP_STATUS[result.status], payload
+        except EndpointUnmatched as error:
+            return 422, dict(status="endpoint_unmatched", message=str(error))
         except ExposureUnavailable as error:
             return 409, dict(status="exposure_unavailable", message=str(error))
         except (ContractError, ValueError, TypeError) as error:
@@ -75,10 +99,26 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
 
         def do_GET(self):
             if not self._local(): return
+            url = urlsplit(self.path)
+            if url.path in {"/api/places", "/api/place"}:
+                try:
+                    params = parse_qs(url.query, keep_blank_values=True)
+                    allowed = {"q", "limit"} if url.path == "/api/places" else {"place_id"}
+                    if set(params) - allowed or any(len(v) != 1 for v in params.values()):
+                        raise ContractError("invalid place query parameters")
+                    if url.path == "/api/places":
+                        self._send(200, dict(places=application.places.search(params.get("q", [""])[0], int(params.get("limit", ["12"])[0]))))
+                    else:
+                        self._send(200, application.places.detail(params.get("place_id", [""])[0]))
+                except EndpointUnmatched as error:
+                    self._send(404, dict(status="endpoint_unmatched", message=str(error)))
+                except (ValueError, TypeError) as error:
+                    self._send(400, dict(status="invalid_input", message=str(error)))
+                return
             if self.path == "/api/network":
                 self._send(200, application.map)
-            elif self.path in {"/", "/app.js", "/style.css"}:
-                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[self.path]
+            elif self.path in {"/", "/app.js", "/label-layout.js", "/style.css"}:
+                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[self.path]
                 self._send(200, (WEB / name).read_bytes(), kind + "; charset=utf-8")
             else:
                 self._send(404, dict(status="not_found", message="unknown endpoint"))
@@ -91,6 +131,10 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
                 self._send(415, dict(status="invalid_input", message="Content-Type must be application/json")); return
             raw_length = self.headers.get("Content-Length", "")
             if not raw_length.isdigit() or not 0 < int(raw_length) <= 32768 or self.headers.get("Transfer-Encoding"):
+                # Drain small oversized bodies before closing. Unread request
+                # bytes can otherwise reset the Windows socket before 413 arrives.
+                if raw_length.isascii() and raw_length.isdigit() and 32768 < int(raw_length) <= 65536 and not self.headers.get("Transfer-Encoding"):
+                    self.rfile.read(int(raw_length))
                 self._send(413, dict(status="invalid_input", message="JSON body must be 1–32768 bytes")); return
             try:
                 data = json.loads(self.rfile.read(int(raw_length)).decode("utf-8"), object_pairs_hook=_object, parse_constant=_constant)

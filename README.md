@@ -14,6 +14,7 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 - [Batch 5: local HTTP API and offline walking-network map](docs/api-map.md) (中文)
 - [Batch 6: reproducible experiments and performance](docs/experiments.md) (中文)
 - [First version: runbook and remaining acceptance](docs/first-version.md) (中文)
+- [Place search and zoom-dependent map labels](docs/place-search-map.md) (中文)
 
 Raw GIS data, local assessment utilities, generated audit outputs, browser
 previews, environments, and caches are excluded from this repository. The
@@ -122,7 +123,10 @@ python scripts/serve.py --demo
 Open `http://127.0.0.1:8765`. For the real network use
 `python scripts/serve.py --network data/processed/batch-2`, optionally adding
 `--exposure snapshot.json`. The offline map retains projected coordinates and
-offers explicit node/height selection. See batch 5 for HTTP requests and limits.
+offers Chinese/English place search and zoom-dependent place labels. Type IFC
+and Hong Kong Station; the UI keeps names while the server resolves source-related
+3D access nodes. See the place search document for optional local building
+outlines, HTTP extensions and acceptance limits.
 
 Run an independent deterministic OD sample with an alpha sweep:
 

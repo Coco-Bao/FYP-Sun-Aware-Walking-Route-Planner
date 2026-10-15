@@ -137,6 +137,16 @@ class ApiTests(unittest.TestCase):
         with self.assertRaises(OSError):
             make_server(self.app, self.server.server_port)
 
+    def test_place_search_and_detail_http_contract(self):
+        code,_,body=self.http('/api/places?q=demo')
+        self.assertEqual(code,200)
+        place=json.loads(body)['places'][0]
+        code,_,body=self.http('/api/place?place_id='+place['place_id'])
+        self.assertEqual(code,200)
+        self.assertEqual(json.loads(body)['name'],place['name'])
+        self.assertEqual(self.http('/api/places?q=a&q=b')[0],400)
+        self.assertEqual(self.http('/api/places?limit=0')[0],400)
+
 
 if __name__ == "__main__":
     unittest.main()

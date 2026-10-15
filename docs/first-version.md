@@ -15,7 +15,7 @@ python scripts/demo_exposure_routes.py
 python scripts/serve.py --demo
 ```
 
-浏览器打开 http://127.0.0.1:8765 。人工演示选节点 1 → 3、alpha=2，应看到 7 m / 15 m 两条路线；人工标签始终保留。Ctrl+C 停止本地服务器。
+浏览器打开 http://127.0.0.1:8765 。人工演示选“示例地点 A”→“示例地点 C”、alpha=2，应看到 7 m / 15 m 两条路线；人工标签始终保留。Ctrl+C 停止本地服务器。真实网络输入 IFC → 香港站；地名搜索和建筑背景准备见 [地名地图说明](place-search-map.md)。
 
 ## 2. 真实路网准备与搜索
 

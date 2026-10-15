@@ -148,6 +148,8 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ## 8. 版本与协作
 
+地名地图扩展在 A 的 HTTP 层新增 place_id 搜索与接入解析，最终仍传既有三维 node_id 给 RoutingService。B Provider、Cost、分段 ID 与网络版本均不变；本地建筑显示背景也不是 B 阴影结果。详见 [地名地图说明](place-search-map.md)。
+
 第五批提供本地 HTTP `/api/route`、`/api/compare` 和基础地图，见 [API/地图说明](api-map.md)。启动参数配置同一网络和 B 快照；页面区分人工/计算/缺失。Provider 签名及分段版本不变，B 不需维护网页或 HTTP 服务。真实收益演示仍需真实快照与误差核验。
 
 第六批增加批量实验与 timings_ms/provider_reads 结果字段，见 [实验协议](experiments.md)。这些是 A 输出的兼容扩展，不修改 B 的 Provider 签名、Cost 单位或分段。Provider 调用耗时是搜索/指标的嵌套部分，B 离线预计算仍需单独记录。真实 B 联调、现场与实际收益验收仍未闭合，运行交接见 [第一版指南](first-version.md)。
