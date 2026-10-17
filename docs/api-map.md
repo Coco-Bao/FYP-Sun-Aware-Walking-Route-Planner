@@ -28,6 +28,22 @@ python scripts/serve.py --network data/processed/batch-2
 
 拿到 B 的文件后增加 `--exposure <snapshot.json>`；端口可用 `--port 8766` 改变。服务器启动时只读加载当前网络和可选暴露快照；换包须重启，不能复用旧网络节点。退出用 Ctrl+C。
 
+若同时有 B 的 `route-height-shadow` 试点输出，可用 `--shade-output <输出目录>` 加载其中的 `summary.json` 和 `samples.csv`。服务会核对路网版本、源数据指纹、时间、模型版本、取样位置及每段的暴露比例；不匹配则拒绝启动。`GET /api/shade` 返回每个不超过 5 米的取样区间几何与直晒、遮阴或不确定状态，地图可切换显示三色图层。该图层只在页面时间等于快照时刻时显示；最短路与避晒路线仍以独立线型叠加。它是固定时刻的建筑模型结果，不是现场核验或实时天气结果。
+
+当前中环试点在 macOS 上从仓库根目录启动的例子：
+
+```sh
+../my_ds_env/bin/python scripts/serve.py \
+  --network data/processed/network-2026-10-16 \
+  --exposure ../route_height_shadow_pilot_output/exposure_snapshot.development.json \
+  --shade-output ../route_height_shadow_pilot_output \
+  --map-context data/processed/map-context.json
+```
+
+打开 `http://127.0.0.1:8765/`，保持服务进程运行。可用“利基商業大廈 → 中環街市”、2026-10-13 10:00、α=5 做一组能显示路线差异的开发样例；具体收益仍以当次页面计算值为准。
+
+`map-context.json` 可由 `scripts/prepare_map_context.py` 从同版本路网及 `Building_Outline.gdb` 生成。建筑底面以可独立开关的浅灰图层放在路网、遮荫和规划路线之下；它只帮助查看建筑与路网的位置关系，不参与浏览器端阴影计算。当前背景按路网范围外扩 50 米裁取，因此不代表阴影模型考虑的全部远处遮挡建筑。
+
 服务器绑定 127.0.0.1，使用标准库 HTTPServer 顺序处理本地请求；这是本地开发演示，未提供公网部署、身份认证或并发吞吐能力。静态文件使用明确白名单，不通过 API 接受文件路径。无额外数据库或生成地图文件上传。
 
 ## 地图交互

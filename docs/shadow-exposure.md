@@ -1,0 +1,113 @@
+# B module: route-height direct-sun exposure
+
+Canonical implementation: `src/sunroute/shadow.py`; CLI: `scripts/compute_exposure.py`;
+checks: `scripts/check_shadow_output.py`; tests: `tests/test_shadow*.py`.
+This is a development geometry model under the existing A/B v1 contract.
+
+## Environment and inputs
+
+Python 3.12+ with `requirements-shadow.txt`. Recorded test environment: Python
+3.14.0, GeoPandas 1.1.4, Pyogrio 0.13.0, PyProj 3.8.0, Shapely 2.1.2, NumPy 2.5.3.
+This is an alternative complete GIS environment to `requirements-network.txt`;
+do not install the conflicting pins together. Fresh installs on other operating
+systems have not been tested.
+
+Inputs are a complete versioned network directory, Building FileGDB and a
+timezone-aware daytime instant. Required Building fields: BuildingID, BaseHeight,
+TopHeight, BuildingBlockType, Status. XY is EPSG:2326; road Z is EPSG:5738/HKPD.
+The study core is read from the loaded network's settings.bbox_wgs84, not a mutable
+checkout config. Building vertical datum compatibility remains unverified.
+
+From the repository root:
+
+```sh
+python scripts/compute_exposure.py \
+  --network data/processed/network-2026-10-16 \
+  --buildings ../Building_Outline.gdb \
+  --timestamp 2026-10-13T10:00:00+08:00 \
+  --sample-spacing-m 5 \
+  --receiver-offset-m 1.5 \
+  --output data/processed/exposure-new-run
+
+python scripts/check_shadow_output.py \
+  --network data/processed/network-2026-10-16 \
+  --output data/processed/exposure-new-run
+```
+
+Output directories must be new. The outer workspace's old script is only a
+compatibility wrapper; this repository runs without it.
+
+## Algorithm
+
+1. Calculate approximate solar elevation/azimuth at the core centre using the
+   [NOAA equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF).
+   Azimuth is clockwise from north.
+2. Approximate buildings by opaque, solid footprint prisms spanning BaseHeight
+   to TopHeight. No vertical datum transformation is applied.
+3. Extend actual network XY bounds toward the sun. A height-based cap uses the
+   maximum known territory-wide top and lowest receiver height. Read intersecting
+   buildings, repair invalid geometry and index known/unknown-height parts separately.
+4. Divide each segment into ceil(length/spacing) equal 3D arc-length intervals.
+   Sample their midpoints at road Z plus the receiver offset.
+5. Ray height at horizontal distance d is receiver_z+d*tan(elevation). Positive
+   overlap of footprint crossing and building-height intervals means shaded.
+6. Without known obstruction, intersection with an unknown-height building gives
+   uncertain; otherwise sunlit. A known obstruction is sufficient to establish shade.
+7. With no uncertain intervals, return n_sunlit/n. Otherwise export missing/null.
+   CSV bounds are n_sunlit/n and (n_sunlit+n_uncertain)/n.
+
+Equal 3D interval lengths make count ratios approximate length ratios. α is not
+an input. WeatherProof=1 remains candidate_covered and does not skip geometry.
+The current model emits computed or missing, not confirmed_covered.
+
+## Outputs and dictionary
+
+| File | Purpose |
+|---|---|
+| exposure_snapshot.development.json | A/B v1 metadata and segment_id-keyed records |
+| samples.csv | Midpoints, road/receiver heights and sunlit/shaded/uncertain |
+| segments.csv | Segment lengths, height statistics, counts and fraction bounds |
+| summary.json | Versions, source fingerprints, time, solar angles, caster region, limitations |
+| route_heights.svg | Core-area source route Z illustration |
+| route_direct_sun.svg | Core-area sample classification illustration |
+| execution.json | Python/dependencies, source fingerprint, phase timings and hashes of the six outputs |
+
+| Sample column | Meaning |
+|---|---|
+| segment_id / sample_index | Physical identity / zero-based interval number |
+| x / y | EPSG:2326 easting/northing, metres |
+| route_z_m / receiver_z_m | Road elevation / road Z plus offset, metres |
+| direct_sun_status | sunlit / shaded / uncertain |
+
+| Segment column | Meaning |
+|---|---|
+| segment_id / source_route_id | Physical identity / original government record |
+| length_3d_m | 3D arc length |
+| route_z_min_m / route_z_max_m / route_z_mean_m | Source elevation statistics; mean weighted by leg length |
+| shelter_class | Retained network attribute, not applied as a shelter override |
+| samples_sunlit / samples_shaded / samples_uncertain | Interval counts |
+| sun_fraction | Available ratio; empty CSV field when uncertain |
+| sun_fraction_lower / sun_fraction_upper | Uncertainty bounds, not statistical confidence intervals |
+
+The snapshot uses the strict contract in docs/ab-interface-v1.md. Missing is never
+zero. The checker validates hashes, identities, sample locations and exposure
+agreement; it does not provide independent accuracy evidence.
+
+## Validation and limits
+
+```sh
+python -m unittest discover -s tests -p 'test_shadow*.py' -v
+python -m unittest discover -s tests -p 'test_*.py'
+node --test tests/test_place_labels.js
+```
+
+HTTP tests need temporary localhost socket permission. Model limitations include
+unconfirmed height datum/fixed cover, missing heights, solid prisms, omitted
+trees/terrain/small shelters/clouds, sampling sensitivity and absent field checks.
+Nighttime is rejected. Degenerate all-collinear XY network bounds are not covered
+by current region-construction validation. Unknown buildings taller than the
+largest known top can fall outside the heuristic search cap.
+
+Use --exposure and --shade-output in serve.py for map integration. Grey building
+context is display geometry, not the whole caster set. See SUBMISSION.md.
+Computed means model output, not field accuracy, UV dose or health benefit.

@@ -1,0 +1,7 @@
+# Tested together on Python 3.14.0, 2026-10-17.
+# Alternative tested GIS environment to requirements-network.txt; install one set.
+geopandas==1.1.4
+pyogrio==0.13.0
+pyproj==3.8.0
+shapely==2.1.2
+numpy==2.5.3

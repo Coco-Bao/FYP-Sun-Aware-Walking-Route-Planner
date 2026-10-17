@@ -7,6 +7,7 @@ data/processed/
 reports/experiments/
 *.gdb/
 *.zip
+.DS_Store
 
 # Local assessment utilities and generated previews are not shared deliverables.
 /reports/data-audit/

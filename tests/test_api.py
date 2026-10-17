@@ -53,6 +53,34 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(data["nodes"][0]["point_3d"]), 3)
         self.assertTrue(data["artificial_geometry"])
         self.assertFalse(data["field_validation_complete"])
+        self.assertIsNone(data["shade_map"])
+        self.assertEqual(self.http("/api/shade")[0], 404)
+
+    def test_shade_layer_is_bound_to_the_loaded_exposure(self):
+        shade = dict(network_version=self.graph.network.version, exposure_version=self.exposure.exposure_version,
+                     timestamp=self.exposure.timestamp.isoformat(), sample_spacing_max_3d_m=5,
+                     receiver_offset_above_route_m=1.5, counts={"sunlit": 1, "shaded": 0, "uncertain": 0},
+                     pieces=[dict(status="sunlit", geometry_2d=[[0, 0], [3, 0]])])
+        with self.assertRaisesRegex(Exception, "shade map belongs"):
+            Application(self.graph, self.exposure, shade_map={**shade, "network_version": "other"})
+        app = Application(self.graph, self.exposure, shade_map=shade)
+        server = make_server(app, 0)
+        server.RequestHandlerClass.log_message = lambda *args: None
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+            conn.request("GET", "/api/shade")
+            response = conn.getresponse()
+            payload = json.loads(response.read())
+            conn.close()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(payload["pieces"], shade["pieces"])
+            self.assertEqual(app.map["shade_map"]["counts"], shade["counts"])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
 
     def test_compare_wire_result_is_mock_and_switches_route(self):
         code, _, body = self.http("/api/compare", self.request)

@@ -21,13 +21,16 @@ HTTP_STATUS = {"ok": 200, "no_path": 404, "endpoint_unmatched": 422,
 
 
 class Application:
-    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False, map_context=None):
+    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False, map_context=None, shade_map=None):
         if exposure is not None and (exposure.network_version != graph.network.version or exposure.known_segment_ids != frozenset(s.segment_id for s in graph.network.segments)):
             raise ContractError("API exposure must correspond to the loaded network")
         self.graph, self.exposure = graph, exposure
         self.places = PlaceCatalog(graph, artificial_geometry=artificial_geometry)
         if map_context is not None and map_context.get("network_version") != graph.network.version:
             raise ContractError("map context belongs to a different network")
+        if shade_map is not None and (exposure is None or shade_map.get("network_version") != graph.network.version or shade_map.get("exposure_version") != exposure.exposure_version or shade_map.get("timestamp") != exposure.timestamp.isoformat()):
+            raise ContractError("shade map belongs to a different network or exposure snapshot")
+        self.shade_map = shade_map
         self.map = dict(network_version=graph.network.version, horizontal_crs="EPSG:2326", vertical_crs="EPSG:5738",
                         ui_version="named-places-v1", map_context_sha256=(map_context or {}).get("features_sha256"),
                         artificial_geometry=artificial_geometry, field_validation_complete=False,
@@ -35,7 +38,9 @@ class Application:
                         segments=[dict(segment_id=s.segment_id, geometry_3d=s.geometry_3d) for s in graph.network.segments],
                         places=self.places.map_places(), buildings=(map_context or {}).get("buildings", []),
                         exposure=dict(timestamp=exposure.timestamp.isoformat(), exposure_version=exposure.exposure_version,
-                                      coverage=exposure.coverage()) if exposure else None)
+                                      coverage=exposure.coverage()) if exposure else None,
+                        shade_map=dict(timestamp=shade_map["timestamp"], sample_spacing_max_3d_m=shade_map["sample_spacing_max_3d_m"],
+                                       receiver_offset_above_route_m=shade_map["receiver_offset_above_route_m"], counts=shade_map["counts"]) if shade_map else None)
 
     def query(self, data, *, compare=False):
         try:
@@ -117,6 +122,8 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
                 return
             if self.path == "/api/network":
                 self._send(200, application.map)
+            elif self.path == "/api/shade" and application.shade_map is not None:
+                self._send(200, application.shade_map)
             elif self.path in {"/", "/app.js", "/label-layout.js", "/style.css"}:
                 name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[self.path]
                 self._send(200, (WEB / name).read_bytes(), kind + "; charset=utf-8")

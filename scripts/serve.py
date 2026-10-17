@@ -14,6 +14,7 @@ from sunroute.api import Application, make_server
 from sunroute.exposure_io import load_snapshot
 from sunroute.network.graph import DirectedMultiGraph
 from sunroute.network.io import load_package
+from sunroute.shade_map import load_shade_map
 from demo_exposure_routes import artificial_graph
 
 
@@ -36,9 +37,11 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--open-browser", action="store_true", help="open Chrome when installed, otherwise the default browser")
     parser.add_argument("--map-context", type=Path, help="optional version-bound regional building outlines")
+    parser.add_argument("--shade-output", type=Path, help="route-height-shadow pilot output directory (summary.json and samples.csv)")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535: parser.error("port must be 0–65535")
     if args.demo and args.exposure: parser.error("--demo already includes artificial exposure")
+    if args.shade_output and (args.demo or not args.exposure): parser.error("--shade-output requires a real network and --exposure")
     if not args.demo and args.network is None:
         local_network = ROOT / "data/processed/batch-2"
         if (local_network / "manifest.json").is_file():
@@ -67,7 +70,8 @@ def main(argv=None):
         if args.map_context or candidate.get("network_version") == graph.network.version: context = candidate
     elif args.map_context:
         parser.error("map context file does not exist")
-    application = Application(graph, exposure, artificial_geometry=args.demo, map_context=context)
+    shade_map = load_shade_map(args.shade_output, graph.network, exposure) if args.shade_output else None
+    application = Application(graph, exposure, artificial_geometry=args.demo, map_context=context, shade_map=shade_map)
     try:
         server = make_server(application, args.port)
     except OSError:

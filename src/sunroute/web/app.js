@@ -4,7 +4,7 @@ const selections={origin:null,destination:null};
 const searches={origin:{serial:0,index:-1,hits:[]},destination:{serial:0,index:-1,hits:[]}};
 const kindName={station:"港铁车站",transport:"交通设施",site:"地标 / 场所",building:"建筑",street:"街道"};
 const messages={no_path:"当前接入位置与开放规则下没有可用路线，可尝试更换接入位置。",endpoint_unmatched:"地点或接入位置不可用，请重新选择。",exposure_unavailable:"暴露数据不完整，无法正式比较。",invalid_input:"查询参数或暴露快照不匹配。"};
-let data,view,fullView,initialTime,target="origin",generation=0,controller,drag,frame,resolved;
+let data,view,fullView,initialTime,target="origin",generation=0,controller,drag,frame,resolved,shadeReady=false;
 let lastLayout={placed:[],omitted:[]};
 const metres=value=>value==null?"未提供":`${value.toFixed(2)} m`;
 function status(text,error=false){$("status").textContent=text;$("status").dataset.error=String(error);}
@@ -105,7 +105,7 @@ function renderLabels(){
     const points=[...line.points].map(p=>{const q=new DOMPoint(p.x,p.y).matrixTransform(matrix);return[q.x-rect.left,q.y-rect.top];});
     for(let i=1;i<points.length;i++)roads.push([points[i-1],points[i]]);
   }
-  const buildings=[];for(const b of data.buildings)for(const polygon of b.geometry_2d)buildings.push(polygon.map(ring=>ring.map(project)));
+  const buildings=[];if($("show-buildings").checked)for(const b of data.buildings)for(const polygon of b.geometry_2d)buildings.push(polygon.map(ring=>ring.map(project)));
   const legend=document.querySelector(".map-key").getBoundingClientRect();
   const reserved=[{x:legend.left-rect.left-5,y:legend.top-rect.top-5,w:legend.width+10,h:legend.height+10}];
   for(const role of["origin","destination"]){const point=resolved?.[role]?.entry.point_3d||selections[role]?.point_3d;if(point){const[x,y]=project(point);reserved.push({x:x-9,y:y-9,w:18,h:18});}}
@@ -131,10 +131,32 @@ function selectNear(clientX,clientY){
   $("candidates").hidden=false;
 }
 function draw(route,className){if(route?.status==="ok")$("routes").append(element("polyline",{points:route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`route-line ${className}`}));}
+function sunShare(route){return route?.sunlit_distance_m==null||!route.distance_m?"比例未提供":`${(100*route.sunlit_distance_m/route.distance_m).toFixed(1)}%`;}
+function syncBuildings(){
+  const shown=Boolean(data?.buildings?.length)&&$("show-buildings").checked;
+  $("buildings").style.display=shown?"":"none";$("building-key").hidden=!shown;scheduleMap();
+}
+function syncShade(){
+  const available=shadeReady&&$("time").value===initialTime;
+  $("shade-control").hidden=!available;$("shade-key").hidden=!available||!$("show-shade").checked;
+  $("shade-layer").style.display=available&&$("show-shade").checked?"":"none";
+}
+function drawShade(shade){
+  const paths={sunlit:[],shaded:[],uncertain:[]};
+  for(const piece of shade.pieces){
+    if(!Object.hasOwn(paths,piece.status)||!piece.geometry_2d?.length)continue;
+    paths[piece.status].push(piece.geometry_2d.map((p,i)=>`${i?"L":"M"}${p[0]},${-p[1]}`).join(" "));
+  }
+  $("shade-layer").replaceChildren();
+  for(const [kind,parts] of Object.entries(paths))$("shade-layer").append(element("path",{d:parts.join(" "),class:`shade-line shade-${kind}`}));
+  $("shade-info").textContent=`${shade.sample_spacing_max_3d_m} m 取样 · 固定时刻模型`;
+  shadeReady=true;syncShade();
+}
 function show(result){
   const b=result.baseline,c=result.candidate,m=result.metrics;resolved=result.endpoints||null;
   $("routes").replaceChildren();draw(b,"baseline-line");draw(c,"candidate-line");$("results").hidden=false;
   $("baseline-distance").textContent=metres(b?.distance_m);$("candidate-distance").textContent=metres(c?.distance_m);$("baseline-sun").textContent=metres(b?.sunlit_distance_m);$("candidate-sun").textContent=metres(c?.sunlit_distance_m);
+  $("baseline-share").textContent=sunShare(b);$("candidate-share").textContent=sunShare(c);
   $("reduction").textContent=m?.sunlit_reduction_m==null?"直晒变化未知":`减少 ${metres(m.sunlit_reduction_m)}`;$("detour").textContent=m?`绕行变化 ${metres(m.detour_distance_m)}`:"比较未完成";
   const mock=m?.evidence==="mock"||b?.exposure_status==="mock"||c?.exposure_status==="mock";
   $("evidence").textContent=(mock?"人工暴露结果，仅供测试。":m?.evidence==="computed"?"使用计算暴露快照。":"暴露不完整；未知直晒显示为未提供，候选可能使用长度回退。")+" 接入位置来自源数据，尚未现场核验。";
@@ -157,7 +179,9 @@ $("query").addEventListener("submit",async event=>{
     }finally{if(version===generation)$("submit").disabled=false;}
   }catch(error){if(error.name!=="AbortError")status("无法连接本地路线服务，请检查服务是否仍在运行。",true);}
 });
-for(const id of["time","alpha","mode"])$(id).addEventListener("change",invalidate);
+for(const id of["time","alpha","mode"])$(id).addEventListener("change",()=>{invalidate();if(id==="time")syncShade();});
+$("show-shade").addEventListener("change",syncShade);
+$("show-buildings").addEventListener("change",syncBuildings);
 $("pick-origin").onclick=()=>picking("origin");$("pick-destination").onclick=()=>picking("destination");
 $("swap").onclick=()=>{
   const a=selections.origin,b=selections.destination,at=$("origin").value,bt=$("destination").value;selections.origin=null;selections.destination=null;$("origin").value=bt;$("destination").value=at;
@@ -176,11 +200,20 @@ svg.addEventListener("pointerup",e=>{if(drag){const moved=drag.moved;drag=null;i
     const response=await fetch("/api/network");if(!response.ok)throw Error("network");data=await response.json();if(data.ui_version!=="named-places-v1")throw Error("restart old server");
     const buildings=document.createDocumentFragment();
     for(const b of data.buildings)for(const polygon of b.geometry_2d){const d=polygon.map(ring=>ring.map((p,i)=>`${i?"L":"M"}${p[0]},${-p[1]}`).join(" ")+" Z").join(" ");buildings.append(element("path",{d,class:"building-shape","fill-rule":"evenodd"}));}
-    $("buildings").append(buildings);const lines=document.createDocumentFragment();
+    $("buildings").append(buildings);$("building-control").hidden=!data.buildings.length;
+    $("building-info").textContent=`${data.buildings.length} 栋 · 简化轮廓`;syncBuildings();
+    const lines=document.createDocumentFragment();
     for(const s of data.segments)lines.append(element("polyline",{points:s.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:"network-line"}));
     $("network").append(lines);fullView=bounds(data.nodes.map(n=>n.point_3d));setView([...fullView]);
     const stamp=data.exposure?.timestamp||new Date().toISOString();$("time").value=new Date(new Date(stamp).getTime()+8*3600000).toISOString().slice(0,19);initialTime=$("time").value;
     const mock=data.exposure?.coverage.statuses.mock>0;$("badge").textContent=data.artificial_geometry?"人工路网 · 人工暴露":mock?"本地路网 · 人工暴露":data.exposure?"本地路网 · 计算暴露":"本地路网 · 暴露未接入";
     $("versions").textContent=`网络 ${data.network_version}；暴露 ${data.exposure?.exposure_version||"未接入"}。`;$("submit").disabled=false;status("输入起点和终点地名，例如 IFC → 香港站。");
+    if(data.shade_map){
+      try{
+        const response=await fetch("/api/shade");if(!response.ok)throw Error("shade");const shade=await response.json();
+        if(shade.network_version!==data.network_version||shade.exposure_version!==data.exposure.exposure_version||shade.timestamp!==data.exposure.timestamp)throw Error("shade version");
+        drawShade(shade);
+      }catch{status("路网和路线比较可用，但道路遮荫图层加载失败。",true);}
+    }
   }catch{data=null;$("badge").textContent="加载失败";status("地图加载失败。请停止旧服务，再双击 start_map.cmd 重新启动。",true);}
 })();

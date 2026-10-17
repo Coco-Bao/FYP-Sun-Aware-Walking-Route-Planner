@@ -1,6 +1,16 @@
 # FYP-Sun-Aware-Walking-Route-Planner-for-High-Density-Urban-Environments
 Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong Case Study
 
+## Current B handoff (2026-10-17)
+
+The route-height shadow implementation is now in this repository:
+`src/sunroute/shadow.py`, `scripts/compute_exposure.py` and `scripts/check_shadow_output.py`.
+See [submission runbook](SUBMISSION.md), [B algorithm](docs/shadow-exposure.md),
+[acceptance status](docs/b-delivery-status.md) and [data inventory](data/README.md).
+The real pilot snapshot is integrated and reproducible. Height datum, fixed-cover
+confirmation, sampling sensitivity and field checks remain incomplete.
+Earlier batch notes below describe historical acceptance, not current B integration status.
+
 ## Project documents
 
 - [A-part code plan and live progress checklist](docs/a-part-design.md) (中文)
@@ -54,8 +64,8 @@ an explicit fallback marker. Evaluation mode rejects missing or mock exposure.
 The demo compares two predefined candidates. Network preparation, endpoint
 junction splitting, access snapshots and a directed multigraph are implemented.
 Dijkstra and fixed-node snapshot routing are implemented; field validation
-remains pending. Exposure loading and paired comparison metrics are implemented;
-real B snapshots and shade accuracy validation remain pending.
+remains pending. Exposure loading and paired comparison metrics are implemented.
+A real B development snapshot is integrated; shade accuracy validation remains pending.
 
 ## Prepare a network from local GIS data
 
@@ -84,9 +94,9 @@ The shared contract and cost demo run independently of B and GIS data.
 
 The six planned batches have passed A-side software
 acceptance, with field checks tracked separately. The earlier shared contract/
-default-cost work is batch 0. Real B integration, field checks and real exposure
-benefit experiments remain incomplete and are tracked separately
-from mocked testing. See the [code checklist](docs/a-part-design.md) for completed,
+default-cost work is batch 0. Real B development integration is available;
+field checks and formal exposure-benefit experiments remain incomplete and are
+tracked separately from mocked testing. See the [code checklist](docs/a-part-design.md) for completed,
 partial, and pending modules; update it with each batch.
 
 Run real-network shortest-route regression with an independent distance check:
