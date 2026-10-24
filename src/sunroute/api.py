@@ -124,8 +124,8 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
                 self._send(200, application.map)
             elif self.path == "/api/shade" and application.shade_map is not None:
                 self._send(200, application.shade_map)
-            elif self.path in {"/", "/app.js", "/label-layout.js", "/style.css"}:
-                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[self.path]
+            elif url.path in {"/", "/app.js", "/label-layout.js", "/style.css"}:
+                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[url.path]
                 self._send(200, (WEB / name).read_bytes(), kind + "; charset=utf-8")
             else:
                 self._send(404, dict(status="not_found", message="unknown endpoint"))

@@ -13,6 +13,10 @@ Earlier batch notes below describe historical acceptance, not current B integrat
 
 ## Project documents
 
+For the merged A/B browser demo, double-click `start_integrated_demo.cmd` after
+preparing the matching local snapshot. See [integrated preview](docs/integrated-preview.md)
+for regeneration, fixed-time examples and current validation limits.
+
 - [A-part code plan and live progress checklist](docs/a-part-design.md) (中文)
 - [A/B interface v1.0 — share with partner](docs/ab-interface-v1.md) (中文)
 - [Data suitability and candidate study area](docs/data-assessment.md) (中文)

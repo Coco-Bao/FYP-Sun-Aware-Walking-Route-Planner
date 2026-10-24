@@ -215,5 +215,13 @@ svg.addEventListener("pointerup",e=>{if(drag){const moved=drag.moved;drag=null;i
         drawShade(shade);
       }catch{status("路网和路线比较可用，但道路遮荫图层加载失败。",true);}
     }
+    // Named query links reopen a reproducible preview without exposing node IDs.
+    const preset=new URLSearchParams(location.search),from=preset.get("from"),to=preset.get("to");
+    if(from&&to&&from.length<=100&&to.length<=100){
+      $("origin").value=from;$("destination").value=to;
+      const weight=preset.get("alpha");
+      if(weight!==null&&weight.trim()!==""&&Number.isFinite(Number(weight))&&Number(weight)>=0)$("alpha").value=String(Number(weight));
+      $("query").requestSubmit();
+    }
   }catch{data=null;$("badge").textContent="加载失败";status("地图加载失败。请停止旧服务，再双击 start_map.cmd 重新启动。",true);}
 })();

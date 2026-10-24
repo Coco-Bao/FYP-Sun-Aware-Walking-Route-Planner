@@ -80,7 +80,7 @@ def main(argv=None):
             try:
                 with urlopen(url + "/api/network", timeout=2) as response:
                     current = json.load(response)
-                if all(current.get(key) == application.map[key] for key in ("network_version", "exposure", "artificial_geometry", "ui_version", "map_context_sha256")):
+                if all(current.get(key) == application.map[key] for key in ("network_version", "exposure", "artificial_geometry", "ui_version", "map_context_sha256", "shade_map")):
                     print(f"Matching map service is already running: {url}", flush=True)
                     open_map_browser(url)
                     return
