@@ -1,5 +1,7 @@
 """Source-backed place names, aliases and directed multi-level access."""
 from datetime import datetime
+from pathlib import Path
+import re
 import unittest
 from test_topology_graph import source, draft
 from sunroute.api import Application
@@ -7,6 +9,7 @@ from sunroute.contracts import ContractError
 from sunroute.network.graph import DirectedMultiGraph
 from sunroute.network.identifiers import node_id
 from sunroute.places import PlaceCatalog
+from sunroute.name_variants import TO_SIMPLIFIED
 from sunroute.routing.endpoints import EndpointUnmatched
 
 STAMP=datetime.fromisoformat("2026-10-13T12:00:00+08:00")
@@ -47,6 +50,7 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual(detail["name"],"IFC")
         self.assertFalse(detail["entry"]["field_verified"])
         self.assertIn("一樓",detail["entry"]["label"])
+        self.assertEqual(detail["entry"]["access_details"][0]["floor_en"],"1/F")
 
     def test_entry_membership_and_unknown_place_rejected(self):
         with self.assertRaises(EndpointUnmatched): self.catalog.resolve("missing",self.graph.snapshot(STAMP),"origin")
@@ -60,6 +64,12 @@ class PlaceTests(unittest.TestCase):
     def test_search_validation(self):
         for q,limit in (("x"*101,12),("ifc",0),("ifc",31),("ifc",True)):
             with self.assertRaises(ContractError): self.catalog.search(q,limit)
+
+    def test_displayed_simplified_names_remain_searchable(self):
+        self.assertEqual(self.catalog.search("另一栋楼")[0]["name"],"另一棟樓")
+        source=(Path(__file__).resolve().parents[1]/"src/sunroute/web/i18n.js").read_text(encoding="utf-8")
+        pairs=re.search(r'const variants="([^"]+)";',source).group(1).split()
+        self.assertEqual(TO_SIMPLIFIED,str.maketrans({pair[0]:pair[1] for pair in pairs}))
 
     def test_named_api_keeps_names_and_rejects_mixed_endpoints(self):
         app=Application(self.graph)

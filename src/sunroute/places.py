@@ -7,8 +7,9 @@ import unicodedata
 
 from .contracts import ContractError
 from .routing.endpoints import EndpointUnmatched
+from .name_variants import TO_SIMPLIFIED
 
-_HAN = str.maketrans("國際場廣環廈樓頭門灣東華園號銀貿碼鐵橋匯車站臺區幹輔興榮樂護", "国际场广环厦楼头门湾东华园号银贸码铁桥汇车站台区干辅兴荣乐护")
+_HAN = TO_SIMPLIFIED
 
 
 def normalized(text):
@@ -48,6 +49,7 @@ class PlaceCatalog:
                 self.incident[nid].add(rid)
                 self.route_nodes.setdefault(rid, set()).add(nid)
         self.floors = {str(int(r["FloorID"])): _text(r, "ChineseName", "EnglishName") for r in network.related_tables.get("PedRouteRelFloorPoly", [])}
+        self.floor_names = {str(int(r["FloorID"])): r for r in network.related_tables.get("PedRouteRelFloorPoly", [])}
         groups = []
         for table, field, kind, priority in (("PedRouteRelTerminalPoly", "TerminalID", "station", 100),
                 ("PedRouteRelSitePoly", "SiteID", "site", 75), ("PedRouteRelBldgPoly", "BuildingID", "building", 50)):
@@ -135,16 +137,20 @@ class PlaceCatalog:
     def entry(self, place, nid):
         attrs = self.graph.network.source_attributes
         routes = sorted(self.incident[nid] & place.route_ids)
-        labels = []
+        labels, details = [], []
         for rid in routes:
             row = attrs[str(rid)]
             street = _text(row, "StreetNameTC", "StreetNameEN")
             floor = self.floors.get(str(int(row["FloorID"]))) if row.get("FloorID") else None
             label = " · ".join(s for s in (street, floor) if s)
             if label and label not in labels: labels.append(label)
+            floor_row = self.floor_names.get(str(int(row["FloorID"])), {}) if row.get("FloorID") else {}
+            detail = dict(street=_text(row, "StreetNameTC", "StreetNameEN"), street_en=_text(row, "StreetNameEN"),
+                          floor=_text(floor_row, "ChineseName", "EnglishName"), floor_en=_text(floor_row, "EnglishName"))
+            if any(detail.values()) and detail not in details: details.append(detail)
         detail = " / ".join(labels[:2]) or "接入通道（待现场核验）"
         return dict(entry_id=nid, label=f"{place.name} · {detail} · 高度 {self.graph.nodes[nid][2]:.2f} m",
-                    point_3d=self.graph.nodes[nid], method="source_relation_existing_node", field_verified=False)
+                    point_3d=self.graph.nodes[nid], access_details=details[:2], method="source_relation_existing_node", field_verified=False)
 
     def detail(self, pid):
         if pid not in self.places: raise EndpointUnmatched("未找到所选地点，请重新搜索。")

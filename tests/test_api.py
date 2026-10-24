@@ -152,7 +152,7 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.http("/api/compare", self.request, headers={"Origin": "https://other.example"})[0], 403)
 
     def test_static_assets_and_path_allowlist(self):
-        for path, kind in (("/", "text/html"), ("/?from=IFC&to=Hong+Kong+Station&alpha=5", "text/html"), ("/app.js", "text/javascript"), ("/style.css", "text/css")):
+        for path, kind in (("/", "text/html"), ("/?from=IFC&to=Hong+Kong+Station&alpha=5", "text/html"), ("/app.js", "text/javascript"), ("/i18n.js", "text/javascript"), ("/style.css", "text/css")):
             code, headers, body = self.http(path)
             self.assertEqual(code, 200)
             self.assertTrue(headers["Content-Type"].startswith(kind))

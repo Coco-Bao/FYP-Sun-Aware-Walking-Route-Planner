@@ -32,7 +32,7 @@ class Application:
             raise ContractError("shade map belongs to a different network or exposure snapshot")
         self.shade_map = shade_map
         self.map = dict(network_version=graph.network.version, horizontal_crs="EPSG:2326", vertical_crs="EPSG:5738",
-                        ui_version="named-places-v1", map_context_sha256=(map_context or {}).get("features_sha256"),
+                        ui_version="multilingual-places-v1", map_context_sha256=(map_context or {}).get("features_sha256"),
                         artificial_geometry=artificial_geometry, field_validation_complete=False,
                         nodes=[dict(node_id=nid, point_3d=point) for nid, point in sorted(graph.nodes.items())],
                         segments=[dict(segment_id=s.segment_id, geometry_3d=s.geometry_3d) for s in graph.network.segments],
@@ -124,8 +124,8 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
                 self._send(200, application.map)
             elif self.path == "/api/shade" and application.shade_map is not None:
                 self._send(200, application.shade_map)
-            elif url.path in {"/", "/app.js", "/label-layout.js", "/style.css"}:
-                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[url.path]
+            elif url.path in {"/", "/app.js", "/label-layout.js", "/i18n.js", "/style.css"}:
+                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[url.path]
                 self._send(200, (WEB / name).read_bytes(), kind + "; charset=utf-8")
             else:
                 self._send(404, dict(status="not_found", message="unknown endpoint"))
