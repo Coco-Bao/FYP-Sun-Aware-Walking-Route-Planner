@@ -5,7 +5,7 @@
 <label for="origin">起点</label><div class="endpoint"><input id="origin" type="search" role="combobox" aria-autocomplete="list" aria-controls="origin-suggestions" aria-expanded="false" autocomplete="off" placeholder="搜索起点，如 IFC" required><button type="button" id="pick-origin">图上选</button></div><div id="origin-suggestions" class="suggestions" role="listbox" hidden></div><details id="origin-access" class="access-choice" hidden><summary>更换接入位置</summary><select id="origin-entry" aria-label="起点接入位置"></select></details>
 <label for="destination">终点</label><div class="endpoint"><input id="destination" type="search" role="combobox" aria-autocomplete="list" aria-controls="destination-suggestions" aria-expanded="false" autocomplete="off" placeholder="搜索终点，如 香港站" required><button type="button" id="pick-destination">图上选</button></div><div id="destination-suggestions" class="suggestions" role="listbox" hidden></div><details id="destination-access" class="access-choice" hidden><summary>更换接入位置</summary><select id="destination-entry" aria-label="终点接入位置"></select></details>
 <button type="button" id="swap" class="text-button">交换起终点 ↕</button>
-<label for="time">日期与时间 · 香港时间</label><input id="time" type="datetime-local" step="1" required>
+<label for="time">日期与时间 · 香港时间</label><input id="time" type="datetime-local" step="60" required>
 <label for="alpha">避晒权重 α</label><input id="alpha" type="number" min="0" step="0.1" value="2" required><p class="hint">0 只比较距离；较高值更重视减少直晒。</p>
 <label for="mode">用途</label><select id="mode"><option value="development">开发演示</option><option value="evaluation">正式暴露评估</option></select>
 <button id="submit" class="primary" type="submit" disabled>比较两条路线</button></form>

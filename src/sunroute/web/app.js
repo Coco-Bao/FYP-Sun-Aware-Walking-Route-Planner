@@ -205,7 +205,7 @@ svg.addEventListener("pointerup",e=>{if(drag){const moved=drag.moved;drag=null;i
     const lines=document.createDocumentFragment();
     for(const s of data.segments)lines.append(element("polyline",{points:s.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:"network-line"}));
     $("network").append(lines);fullView=bounds(data.nodes.map(n=>n.point_3d));setView([...fullView]);
-    const stamp=data.exposure?.timestamp||new Date().toISOString();$("time").value=new Date(new Date(stamp).getTime()+8*3600000).toISOString().slice(0,19);initialTime=$("time").value;
+    const stamp=data.exposure?.timestamp||new Date().toISOString();$("time").value=new Date(new Date(stamp).getTime()+8*3600000).toISOString().slice(0,16);initialTime=$("time").value;
     const mock=data.exposure?.coverage.statuses.mock>0;$("badge").textContent=data.artificial_geometry?"人工路网 · 人工暴露":mock?"本地路网 · 人工暴露":data.exposure?"本地路网 · 计算暴露":"本地路网 · 暴露未接入";
     $("versions").textContent=`网络 ${data.network_version}；暴露 ${data.exposure?.exposure_version||"未接入"}。`;$("submit").disabled=false;status("输入起点和终点地名，例如 IFC → 香港站。");
     if(data.shade_map){
