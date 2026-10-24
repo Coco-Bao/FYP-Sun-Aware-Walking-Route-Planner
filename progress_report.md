@@ -1,4 +1,8 @@
-# FYP Progress Report
+# Mid-term Progress Report
+
+Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong Case Study
+
+**Team Members:** Bao Jingke, Shui Xinyu
 
 ## 1. Completed Work
 
