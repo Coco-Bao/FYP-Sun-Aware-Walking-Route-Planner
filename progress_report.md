@@ -1,46 +1,60 @@
-# FYP Progress Report
+# Mid-term Progress Report
 
-## 1. 已完成的工作
+Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong Case Study
 
-1. **建筑数据整理与试点区域确定**  
-   完成香港公开建筑数据的初步检查，提取建筑轮廓、底部及顶部高程，识别高度缺失等异常。结合中环试点路网，按太阳方向与建筑高度确定潜在遮挡建筑范围，避免遗漏研究区外建筑产生的阴影。
+**Team Members:** Bao Jingke, Shui Xinyu
 
-2. **建立考虑道路高度的建筑遮挡模型**  
-   将建筑近似为竖直柱体，依据指定日期和时间计算太阳位置。沿道路三维弧长划分不超过 5 米的等长区间，在路面上方 1.5 米处取样，通过朝太阳方向的射线检测建筑遮挡，从而区分不同高度道路的直晒情况。
+## Research Objectives and Questions
 
-3. **生成路段暴露数据与不确定性记录**  
-   将取样结果汇总为物理路段的直晒长度比例，并与路网的 `segment_id` 对齐。对于建筑高度缺失造成的不确定结果，保留不确定状态及暴露上下界，不将未知情况视为零暴露。
+The project aims to develop a practical sun-aware routing method for Hong Kong's multilevel pedestrian network and evaluate how much direct-sun exposure can be reduced for a given increase in walking distance. The next phase will address three connected research questions:
 
-4. **完成真实数据试点与系统集成**  
-   在 **2026 年 10 月 13 日上午 10 时**的快照中，处理了 **7,412 条物理路段、22,243 个样本**，其中 5,820 条路段得到完整模型结果，1,592 条仍存在不确定性。暴露快照已接入路线规划服务，支持最短路线与避晒候选路线的比较。
+1. **Routing effectiveness:** How do the benefits of sun-aware routing vary across origin–destination pairs, sun-avoidance weights, times of day and seasons?
+2. **Parameter selection and uncertainty:** How do sampling resolution, temporal resolution, modelling assumptions and missing building heights affect exposure estimates and route recommendations, and what evidence supports the selected settings?
+3. **Field validity:** How closely do predicted sunlit and shaded conditions agree with observations in the study area, and which site characteristics explain differences?
 
-5. **建立可视化检查工具**  
-   在网页中加入建筑底面、道路直晒／遮阴／不确定三色图层，并叠加两条规划路线，便于检查建筑、道路高度与遮荫结果之间的关系，以及解释路线差异。
+Together, these questions connect exposure modelling, route optimisation and empirical evaluation.
 
-6. **完善复现、测试和交付流程**  
-   将 B 模块源码、命令行入口、测试和运行说明纳入共享仓库并完成代码提交。完整重算后的六个原有成果逐字节一致；项目已有 148 项 Python 测试及 5 项 JavaScript 测试通过。本机一次全区离线计算约为 **22.65 秒**，已记录阶段耗时与运行环境。
+## 1. Completed Work
 
-7. **完成可视化 Demo**\
-   完成交互式步行路线规划网页，支持地名搜索、起终点选择、香港时间与避晒权重设置，以及最短路线和避晒候选路线的比较。页面提供建筑轮廓、道路直晒判定、路线指标与地图操作，并支持英文、繁体中文和简体中文显示切换。
+1. **Building data preparation and pilot-area selection**\
+   Completed an initial inspection of Hong Kong's public building data, extracting building footprints and base and top elevations and identifying issues such as missing heights. Using the Central pilot walking network, determined the potential shadow-casting region from the sun direction and building heights to account for shadows cast by buildings outside the study area.
 
-## 2. 试点范围与技术方法
+2. **A building-occlusion model that accounts for road elevation**\
+   Approximated buildings as vertical prisms and calculated the sun position for a specified date and time. Divided roads into equal intervals of no more than 5 metres along their 3D arc length, sampled at 1.5 metres above the road surface, and tested rays towards the sun for building obstruction, allowing roads at different elevations to receive different direct-sun classifications.
 
-### 2.1 研究区域与坐标系统
+3. **Segment exposure data and uncertainty records**\
+   Aggregated sample classifications into direct-sun length fractions for physical road segments, aligned with the network's `segment_id`. Where missing building heights cause uncertainty, retained the uncertain status and exposure bounds rather than treating unknown exposure as zero.
 
-选择香港中环一带作为试点，核心研究区采用以下 WGS84 经纬度矩形边界：
+4. **A real-data pilot and system integration**\
+   Processed **7,412 physical segments and 22,243 samples** in the snapshot for **13 October 2026 at 10:00 a.m.**, obtaining complete model results for 5,820 segments while 1,592 remained uncertain. Integrated the exposure snapshot into the route-planning service to support comparisons between the shortest route and a sun-aware candidate route.
 
-| 边界 | 经纬度 |
+5. **Visual inspection tools**\
+   Added building footprints and a three-colour road layer for direct sun, shade and uncertainty to the web interface, with both planned routes overlaid. This supports inspection of the relationship between buildings, road elevations and shade results, and helps explain route differences.
+
+6. **Reproducibility, testing and delivery procedures**\
+   Added the B module's source code, command-line entry points, tests and operating instructions to the shared repository and committed the code. A complete recalculation reproduced the six original outputs byte for byte. The project has passed 148 Python tests and 5 JavaScript tests. One offline run over the full pilot area took approximately **22.65 seconds** on the local machine; phase timings and the runtime environment were recorded.
+
+7. **An interactive visualisation demo**\
+   Completed an interactive walking-route planning webpage supporting place-name search, origin and destination selection, Hong Kong time and sun-avoidance weight settings, and comparisons between the shortest route and a sun-aware candidate. The page provides building footprints, road direct-sun classifications, route metrics and map controls, with display-language switching between English, Traditional Chinese and Simplified Chinese.
+
+## 2. Pilot Scope and Technical Methods
+
+### 2.1 Study Area and Coordinate Systems
+
+The pilot focuses on Central, Hong Kong. The core study area uses the following rectangular boundary in WGS84 longitude and latitude:
+
+| Boundary | Coordinate |
 |---|---:|
-| 西界 | 114.1540° E |
-| 东界 | 114.1625° E |
-| 南界 | 22.2795° N |
-| 北界 | 22.2870° N |
+| West | 114.1540° E |
+| East | 114.1625° E |
+| South | 22.2795° N |
+| North | 22.2870° N |
 
-核心矩形约为东西 876 米、南北 830 米，面积约 0.73 平方公里。路网提取时，在核心区外围增加 **250 米缓冲区**，允许推荐路线适度绕出核心矩形。与缓冲区相交的源道路保留完整几何，因此最终路网范围可能进一步超出该选择边界。
+The core rectangle is approximately 876 metres east-west and 830 metres north-south, covering about 0.73 square kilometres. A **250-metre buffer** is added around the core when extracting the walking network, allowing recommended routes to make modest detours beyond the core rectangle. Source roads intersecting the buffer retain their full geometry, so the resulting network may extend beyond the selection boundary.
 
-当前路网包含 7,412 条物理路段。水平计算采用 EPSG:2326，即香港 1980 方格网；坐标按东坐标 X、北坐标 Y 排列，单位为米。道路 Z 使用 EPSG:5738，即 HKPD 高程，单位同样为米。Z 表示高程，不能统一解释为距当地地面的高度。
+The current network contains 7,412 physical road segments. Horizontal calculations use EPSG:2326, the Hong Kong 1980 Grid System, with coordinates ordered as easting X and northing Y in metres. Road Z uses EPSG:5738, or HKPD elevation, also in metres. Z represents elevation and must not uniformly be interpreted as height above the local ground.
 
-道路长度保留三维弧长：
+Road lengths retain their 3D arc length:
 
 \[
 L_e=\sum_{k=1}^{m-1}\sqrt{
@@ -48,99 +62,99 @@ L_e=\sum_{k=1}^{m-1}\sqrt{
 }.
 \]
 
-这样可以保留坡道、楼梯和近竖直连接的长度，避免因删除 Z 而把跨层道路当作同一平面。
+This preserves the lengths of ramps, stairs and near-vertical connections, avoiding the treatment of roads on different levels as coplanar when Z is removed.
 
-### 2.2 建筑数据与几何建模
+### 2.2 Building Data and Geometric Modelling
 
-建筑输入为 `Building_Outline.gdb` 中的 `Building` 图层，主要读取建筑底面轮廓、`BuildingID`、`BaseHeight` 和 `TopHeight`，同时保留 `BuildingBlockType`、`Status` 等属性。
+The building input is the `Building` layer in `Building_Outline.gdb`. The main inputs are building footprints, `BuildingID`, `BaseHeight` and `TopHeight`; attributes such as `BuildingBlockType` and `Status` are also retained.
 
-对于底面多边形 \(P_i\)，将建筑近似为竖直实体：
+For a footprint polygon \(P_i\), a building is approximated as a vertical solid:
 
 \[
 B_i=\{(x,y,z)\mid (x,y)\in P_i,\ b_i\leq z\leq t_i\},
 \]
 
-其中 \(b_i\) 和 \(t_i\) 分别为建筑底部和顶部高程。这相当于沿竖直方向拉伸建筑轮廓，并假设楼体实体不透过直射阳光。模型保留轮廓的凹形部分、内部孔洞及多部件；无效几何通过 `make_valid` 尝试修复。当前所选建筑记录未触发几何修复。
+where \(b_i\) and \(t_i\) are the building's base and top elevations. This extrudes the footprint vertically and assumes that the building solid is opaque to direct sunlight. The model preserves concave footprint sections, internal holes and multipart geometry. Invalid geometry is passed to `make_valid` for attempted repair. None of the currently selected building records required geometry repair.
 
-遮挡判断使用底部和顶部高程区间，而不只使用相对楼高 \(t_i-b_i\)。判断高架或地下道路的遮挡时，需要知道建筑与道路在竖直方向上的位置关系。建筑高度只有在两项均为有限数值且 `TopHeight > BaseHeight` 时视为可用，其余建筑保留为高度未知的潜在遮挡体。
+Occlusion tests use the base-to-top elevation interval rather than only the relative building height \(t_i-b_i\). Evaluating obstruction for elevated or underground roads requires the vertical relationship between the building and the road. Building heights are considered usable only when both values are finite and `TopHeight > BaseHeight`; all other buildings are retained as potential obstructions with unknown heights.
 
-建筑高程字段与道路 HKPD 基准的兼容性尚待官方字段说明核验；当前没有执行垂直基准转换。这是模型验证中的关键待办。
+The compatibility of the building elevation fields with the roads' HKPD datum still requires verification against official field documentation. No vertical datum transformation is currently applied. This is a key outstanding model-validation task.
 
-### 2.3 遮挡建筑范围的确定
+### 2.3 Determining the Shadow-Casting Building Region
 
-核心研究区、路由范围与遮挡建筑范围分别处理。由于外围建筑也可能挡住研究区内道路接收到的太阳光，建筑筛选从**整个实际路网的 XY 外包矩形**出发，沿太阳方向延伸。
+The core study area, routing area and shadow-casting building region are handled separately. Buildings outside the study area may obstruct sunlight reaching roads within it, so building selection starts from **the XY bounding rectangle of the entire actual walking network** and extends towards the sun.
 
-设全港数据中已知的最大建筑顶部高程为 \(H_{\max}\)，路网最低接收点高程为 \(z_{\min}\)，太阳高度角为 \(\theta\)，最大水平搜索距离为：
+Let \(H_{\max}\) be the maximum known building top elevation in the territory-wide dataset, \(z_{\min}\) the lowest receiver elevation in the network, and \(\theta\) the solar elevation angle. The maximum horizontal search distance is:
 
 \[
 d_{\max}=\max\left(0,\frac{H_{\max}-z_{\min}}{\tan\theta}\right).
 \]
 
-程序合并原路网矩形及其朝太阳方向平移的矩形，并取凸包作为候选建筑搜索区。这里的凸包仅用于构造搜索范围，单栋建筑的遮挡计算仍使用其原有多边形形状。
+The program combines the original network rectangle with a copy translated towards the sun and takes their convex hull as the candidate building search region. This convex hull is used only to construct the search region; occlusion calculations for individual buildings still use their original polygon shapes.
 
-| 建筑筛选参数 | 当前试点数值 |
+| Building-selection parameter | Current pilot value |
 |---|---:|
-| 全港已知最大建筑顶部高程 | 957.4 m |
-| 沿太阳方向的最大延伸距离 | 约 906.68 m |
-| 纳入的建筑记录 | 3,237 |
-| 高度可用的多边形部件 | 3,017 |
-| 高度缺失或无效的多边形部件 | 220 |
+| Territory-wide maximum known building top elevation | 957.4 m |
+| Maximum extension towards the sun | Approximately 906.68 m |
+| Building records included | 3,237 |
+| Polygon parts with usable heights | 3,017 |
+| Polygon parts with missing or invalid heights | 220 |
 
-957.4 米为数据中的顶部高程，不能表述为某栋建筑的相对楼高。对筛选后的高度完整建筑，程序再使用局部最高顶部高程缩短实际检测射线。未知高度建筑使用上述范围上限；若其实际顶部高于全部已知顶部，该范围仍可能不足。
+The value of 957.4 metres is a top elevation in the dataset, not the relative height of a particular building. For the selected buildings with complete heights, the program further shortens the actual test rays using the local maximum top elevation. Buildings with unknown heights use the search limit above; this region may still be insufficient if their actual tops exceed every known top elevation.
 
-程序为已知高度和未知高度建筑分别建立 `STRtree` 空间索引，先筛出可能与射线相交的候选，再进行几何求交，减少逐点遍历全部建筑的开销。
+Separate `STRtree` spatial indexes are built for buildings with known and unknown heights. Potential ray-intersection candidates are selected before geometric intersection tests, reducing the cost of examining every building for every sample.
 
-### 2.4 太阳位置与时间模型
+### 2.4 Solar Position and Time Model
 
-首轮试点使用 **2026 年 10 月 13 日上午 10:00，香港时间 UTC+8**。程序根据日期、时间和核心区中心经纬度，采用 NOAA 近似太阳位置公式计算太阳高度角和方位角。
+The first pilot uses **13 October 2026 at 10:00 a.m., Hong Kong time (UTC+8)**. The program calculates solar elevation and azimuth using the NOAA approximate solar-position equations, based on the date, time and centre coordinates of the core area.
 
-| 参数 | 当前值 |
+| Parameter | Current value |
 |---|---:|
-| 区域中心经度 | 114.15825° E |
-| 区域中心纬度 | 22.28325° N |
-| 太阳高度角 \(\theta\) | 约 46.55° |
-| 太阳方位角 \(\phi\) | 约 129.49° |
+| Area-centre longitude | 114.15825° E |
+| Area-centre latitude | 22.28325° N |
+| Solar elevation angle \(\theta\) | Approximately 46.55° |
+| Solar azimuth \(\phi\) | Approximately 129.49° |
 
-方位角从北顺时针计算：北为 0°，东为 90°，南为 180°。该时刻太阳位于东南方向。
+Azimuth is measured clockwise from north: north is 0°, east is 90° and south is 180°. At this time, the sun is in the southeast.
 
-当前采用固定时刻快照，一次搜索中的所有路段使用同一时刻的暴露结果，尚未根据沿途到达时间更新太阳位置。当前程序仅处理太阳位于地平线以上的情形。
+The current model uses a fixed-time snapshot: all segments in a route search use exposure results for the same instant. Solar position is not yet updated according to arrival times along the route. The program currently handles only periods when the sun is above the horizon.
 
-### 2.5 道路三维取样与行人接收点
+### 2.5 3D Road Sampling and Pedestrian Receivers
 
-对三维长度为 \(L_e\) 的路段，设置最大区间长度 \(\delta=5\) 米。区间数量和实际长度为：
+For a segment with 3D length \(L_e\), the maximum interval length is \(\delta=5\) metres. The interval count and actual interval length are:
 
 \[
 n_e=\max\left(1,\left\lceil\frac{L_e}{\delta}\right\rceil\right),
 \qquad \Delta s_e=\frac{L_e}{n_e}\leq5\text{ m}.
 \]
 
-程序把路段划分成等三维弧长区间，在各区间中点取样。例如，12 米道路划为三个 4 米区间，取样位置为累计弧长 2、6、10 米处。
+The program divides each segment into equal 3D arc-length intervals and samples their midpoints. For example, a 12-metre road is divided into three 4-metre intervals, with samples at cumulative arc lengths of 2, 6 and 10 metres.
 
-取样点通过沿完整 XYZ 折线插值得到，保留道路转弯和高度变化。对于路面点 \((x,y,z_{\mathrm{road}})\)，行人接收点为：
+Sample positions are interpolated along the complete XYZ polyline, preserving road bends and elevation changes. For a road-surface point \((x,y,z_{\mathrm{road}})\), the pedestrian receiver is:
 
 \[
 p=(x,y,z_{\mathrm{road}}+1.5).
 \]
 
-1.5 米为当前接收高度假设。因此，相同 XY 上的地面道路与高架道路可以得到不同遮荫结果。有限间距取样是对连续路段的近似，可能遗漏较短的直晒或遮阴区间，需要后续进行采样敏感性分析。
+The current receiver-height assumption is 1.5 metres. Ground-level and elevated roads at the same XY position can therefore receive different shade results. Finite-spacing sampling approximates a continuous segment and may miss short sunlit or shaded intervals; a sampling-sensitivity analysis is required.
 
-### 2.6 太阳射线与建筑遮挡判定
+### 2.6 Solar Rays and Building-Occlusion Tests
 
-当前算法对每个道路接收点进行朝向太阳的射线遮挡检测。设接收点为 \((x,y,z_r)\)，太阳高度角为 \(\theta\)，方位角为 \(\phi\)，以水平距离 \(d\) 为参数，射线表示为：
+The algorithm tests a ray towards the sun from each road receiver. Let the receiver be \((x,y,z_r)\), the solar elevation angle be \(\theta\), and the azimuth be \(\phi\). Parameterising the ray by horizontal distance \(d\) gives:
 
 \[
 r(d)=\left(x+d\sin\phi,\ y+d\cos\phi,\ z_r+d\tan\theta\right),
 \qquad d\geq0.
 \]
 
-实现过程如下：
+The implementation proceeds as follows:
 
-1. 建立射线的 XY 投影，用空间索引筛出可能相交的建筑。
-2. 求 XY 射线穿过建筑底面轮廓的距离区间 \([d_{\mathrm{near}},d_{\mathrm{far}}]\)。凹形建筑可能对应多个区间，分别判断。
-3. 计算射线高程落在建筑 \([b_i,t_i]\) 内的距离区间。
-4. 若平面区间与高度区间存在正长度重叠，则判定该建筑遮挡太阳。
+1. Construct the ray's XY projection and use the spatial index to identify potentially intersecting buildings.
+2. Find the distance interval \([d_{\mathrm{near}},d_{\mathrm{far}}]\) over which the XY ray passes through a building footprint. Concave buildings may produce multiple intervals, which are checked separately.
+3. Calculate the distance interval over which the ray elevation lies within the building interval \([b_i,t_i]\).
+4. Classify the building as obstructing the sun if the horizontal and elevation intervals overlap over a positive length.
 
-核心条件为：
+The core condition is:
 
 \[
 \max\left(0,d_{\mathrm{near}},\frac{b_i-z_r}{\tan\theta}\right)
@@ -148,26 +162,26 @@ r(d)=\left(x+d\sin\phi,\ y+d\cos\phi,\ z_r+d\tan\theta\right),
 \min\left(d_{\mathrm{far}},\frac{t_i-z_r}{\tan\theta}\right).
 \]
 
-例如，太阳高度为 45°、接收点高程为 1.5 米，射线在水平距离 4–6 米处穿过一栋底高 0、顶高 10 米的建筑轮廓。该区间内射线高程为 5.5–7.5 米，位于楼体内，因此判定遮阴。若道路抬高，使接收点高于建筑顶部，射线则可能从楼体上方通过。
+For example, with a solar elevation of 45° and a receiver elevation of 1.5 metres, suppose the ray passes through a building footprint at horizontal distances of 4-6 metres, and the building has a base elevation of 0 and a top elevation of 10 metres. The ray elevation over this interval is 5.5-7.5 metres, within the building solid, so the sample is classified as shaded. If the road is raised so that the receiver is above the building top, the ray may instead pass over the building.
 
-| 样本状态 | 判定依据 |
+| Sample status | Classification criterion |
 |---|---|
-| `shaded` | 存在高度已知且确定阻挡太阳射线的建筑 |
-| `uncertain` | 未发现确定遮挡，但射线经过搜索范围内的未知高度建筑 |
-| `sunlit` | 在当前几何模型和搜索范围内未发现遮挡 |
+| `shaded` | A building with known heights definitely obstructs the solar ray. |
+| `uncertain` | No definite obstruction is found, but the ray passes through a building with unknown heights within the search region. |
+| `sunlit` | No obstruction is found within the current geometric model and search region. |
 
-只要已有建筑能够确定遮挡，该样本即可判为 shaded；其他未知高度建筑不会推翻这一确定遮挡。当前方法直接使用轮廓进行射线求交，未将单栋建筑整体替换为凸包。轮廓简化仅用于部分显示成果，不是当前射线计算的必要步骤。
+Once a building establishes definite obstruction, the sample can be classified as shaded; other buildings with unknown heights do not invalidate that definite obstruction. The method directly intersects rays with footprints rather than replacing each building with its convex hull. Footprint simplification is used only for some visual outputs and is not a necessary step in the current ray calculations.
 
-### 2.7 路段暴露比例与不确定性传播
+### 2.7 Segment Exposure Fractions and Uncertainty Propagation
 
-由于同一路段的各区间三维长度相等，采用样本计数估计直晒长度比例：
+Because the sampling intervals within each segment have equal 3D lengths, sample counts estimate the direct-sun length fraction:
 
 \[
 \widehat f_e=\frac{n_{\mathrm{sunlit}}}{n_e},
 \qquad \widehat S_e=L_e\widehat f_e.
 \]
 
-若含不确定样本，则计算：
+If uncertain samples are present, the bounds are:
 
 \[
 f_e^{\mathrm{lower}}=\frac{n_{\mathrm{sunlit}}}{n_e},
@@ -176,61 +190,150 @@ f_e^{\mathrm{upper}}=
 \frac{n_{\mathrm{sunlit}}+n_{\mathrm{uncertain}}}{n_e}.
 \]
 
-上下界表示在当前取样结果中将未知样本全部视为遮阴或直晒时的范围，不是统计置信区间，也未包含采样遗漏或几何误差。它们保存在 `segments.csv`。
+These bounds describe the range obtained by treating all uncertain samples in the current sampling results as either shaded or sunlit. They are not statistical confidence intervals and do not account for missed sampling features or geometric error. They are stored in `segments.csv`.
 
-没有不确定样本时，交换快照输出 `computed` 及 0–1 范围内的 `sun_fraction`；只要存在不确定样本，当前整段输出 `missing`、`sun_fraction=null`，避免把未知暴露默认为零。
+When there are no uncertain samples, the exchange snapshot outputs `computed` and a `sun_fraction` between 0 and 1. If any uncertain sample is present, the current implementation marks the entire segment as `missing` with `sun_fraction=null`, avoiding the treatment of unknown exposure as zero.
 
-快照按物理 `segment_id` 对齐。同一物理路段的正反向边共享暴露结果，并通过 `network_version`、`exposure_version` 和 `timestamp` 检查匹配关系。
+Snapshots are aligned by physical `segment_id`. Forward and reverse edges of the same physical segment share exposure results. Matching is checked through `network_version`, `exposure_version` and `timestamp`.
 
-### 2.8 路线集成、结果与复现
+### 2.8 Route Integration, Results and Reproducibility
 
-共享路线模块将每条边的距离与直晒比例转换为成本：
+The shared routing module converts each edge's length and direct-sun fraction into a cost:
 
 \[
 c_e=L_e(1+\alpha f_e),
 \qquad C(P)=D(P)+\alpha S(P).
 \]
 
-其中 \(D(P)\) 是路线总三维长度，\(S(P)\) 是估计直晒距离，\(\alpha\) 是避晒偏好。
+Here, \(D(P)\) is the route's total 3D length, \(S(P)\) is its estimated direct-sun distance, and \(\alpha\) is the sun-avoidance preference weight.
 
-| 全区计算结果 | 数量 |
+Segments with unknown exposure retain `status=missing` and `sun_fraction=null` in the data. In development mode, routing assigns these segments a distance-only cost \(c_e=L_e\), so they receive no sunlight penalty during search, although their recorded exposure remains unknown. Routes containing such segments are returned with their total distance and an incomplete-exposure flag; total direct-sun distance and exposure-reduction metrics are left null, while exposure over known segments is reported separately. Evaluation mode rejects this distance-only fallback.
+
+| Results across the pilot area | Count |
 |---|---:|
-| 物理路段 | 7,412 |
-| 采样区间 | 22,243 |
-| 直晒样本 | 4,709 |
-| 遮阴样本 | 13,191 |
-| 不确定样本 | 4,343 |
-| 完整数值路段 | 5,820 |
-| 存在不确定性的路段 | 1,592 |
+| Physical segments | 7,412 |
+| Sampling intervals | 22,243 |
+| Sunlit samples | 4,709 |
+| Shaded samples | 13,191 |
+| Uncertain samples | 4,343 |
+| Segments with complete numerical results | 5,820 |
+| Segments containing uncertainty | 1,592 |
 
-输出包括暴露快照、逐样本和逐路段 CSV、高度及遮荫 SVG、计算摘要，以及记录依赖、源码指纹、输出哈希和阶段耗时的执行记录。
+Outputs include the exposure snapshot, sample-level and segment-level CSV files, elevation and shade SVGs, a computation summary, and an execution record containing dependencies, source-code fingerprints, output hashes and phase timings.
 
-现阶段，网页demo会展示建筑底面与三色道路遮荫状态图层，并可与两条规划路线叠加检查。
+The web demo currently displays building footprints and a three-colour road shade-status layer, which can be inspected with the two planned routes overlaid.
 
-单个开发样例“利基商業大廈 → 中環街市”，在该快照且 \(\alpha=5\) 时，最短路线约 512.67 米，避晒候选约 575.02 米，增加约 62.35 米；模型估计直晒距离减少约 149.87 米。
+For one development example, **Lee Kee Commercial Building → Central Market**, at this snapshot with \(\alpha=5\), the shortest route is approximately 515.24 metres and the sun-aware candidate is approximately 575.63 metres, an increase of about 60.38 metres. The model estimates a reduction in direct-sun distance of approximately 131.15 metres.
 
-### 2.9 交互式路线规划 Demo
+### 2.9 Interactive Route-Planning Demo
 
-开发了面向用户的交互式网页，将地名输入、路线计算、暴露指标与地图展示连接起来。用户可以输入中英文地名选择起终点，系统在后台解析对应的三维路网接入位置；前端保留地名显示，并支持设置香港时间和避晒权重，比较最短路线与避晒候选的距离、直晒比例、绕行和直晒变化。
+Developed an interactive user-facing webpage connecting place-name input, route calculations, exposure metrics and map visualisation. Users can enter Chinese or English place names to select an origin and destination. The system resolves the corresponding 3D network access points in the backend while retaining place names in the interface. Users can set Hong Kong time and the sun-avoidance weight, and compare the shortest route with the sun-aware candidate in terms of distance, direct-sun fraction, detour and change in direct-sun exposure.
 
-地图支持缩放、平移、建筑与道路直晒图层开关，并按缩放级别显示不同详细程度的地名，减少标注重叠。页面支持英文、繁体中文和简体中文即时切换，切换时保留已选地点与路线结果。
+The map supports zooming, panning and toggling the building and road direct-sun layers. Place labels are displayed at different levels of detail according to zoom level to reduce overlap. The page supports immediate switching between English, Traditional Chinese and Simplified Chinese while preserving selected places and route results.
 
-![交互式步行路线规划 Demo：地名输入、地图图层与路线比较](docs/figures/lee-kee-central-market-demo.png)
+![Interactive walking-route planning demo: place-name input, map layers and route comparison](docs/figures/lee-kee-central-market-demo.png)
 
-## 3. 当前阶段成果与局限
+## 3. Current Achievements and Limitations
 
-目前已完成“真实三维路网 → 建筑遮挡估计 → 路段暴露快照 → 路线比较 → 可视化”的端到端开发流程。
+The end-to-end development workflow is now complete: real 3D walking network → estimated building obstruction → segment exposure snapshot → route comparison → visualisation.
 
-但模型仍采用固定时刻和简化建筑几何。建筑高程基准尚待确认，有盖通道尚未依据语义属性直接判为遮阴，采样精度与现场准确性也未完成系统验证。
+However, the model still uses a fixed time and simplified building geometry. The building elevation datum remains to be confirmed, covered passages have not yet been classified directly as shaded using semantic attributes, and sampling accuracy and field accuracy have not yet been systematically validated.
 
-## 4. 下一步计划
+## 4. Next Steps
 
-| 优先级 | 工作 |
+| Priority | Task |
 |---|---|
-| 1 | 核对建筑高程含义，处理建筑高度的缺失问题 |
-| 2 | 核验室内通道、有盖天桥等固定遮盖属性，制定分类规则并接入计算 |
-| 3 | 比较 1、2、5 米采样间距，以及不同太阳角度、道路高度下的结果 |
-| 4 | 扩展到多个时刻，并在小范围内研究不同日期、季节在同一时刻的路面日晒暴露差异，制定最终预计算间隔。 |
-| 5 | 扩大试点范围，估计计算和储存成本 |
-| 6 | 进一步优化阴影计算算法，讨论避晒路径所导致的绕行成本的的长度边界，并进行用户友好设计 |
+| 1 | Verify the meaning of the building elevation fields and address missing building heights. |
+| 2 | Verify fixed-cover attributes for indoor passages, covered footbridges and similar facilities, establish classification rules and incorporate them into the calculations. |
+| 3 | Compare results at sampling spacings of 1, 2 and 5 metres, and under different solar angles and road elevations. |
+| 4 | Extend calculations to multiple times. Within a small area, investigate differences in road direct-sun exposure at the same time of day across dates and seasons, and determine the final precomputation interval. |
+| 5 | Expand the pilot area and estimate computation and storage costs. |
+| 6 | Further optimise the shadow-computation algorithm, discuss length limits on the detours introduced by sun-aware routes, and improve user-friendly design. |
+
+### 4.1 Routing Effectiveness and Scenario Analysis
+
+The next phase will extend the current route example to a systematic comparison across multiple origin–destination (OD) pairs. The OD set will cover different walking distances, road orientations and combinations of ground-level and elevated infrastructure. The same endpoints and network access nodes will be used across comparable experiments so that changes in route choice can be attributed to the experimental settings.
+
+Experiments will vary the sun-avoidance weight \(\alpha\), date and time of day. The initial weight sweep will include \(\alpha=0\) as the shortest-route baseline and values such as 1, 2, 3, 4 and 5, with the range refined after preliminary experiments. Representative dates across seasons and morning, midday and afternoon periods will be selected to examine different solar elevations and azimuths. The final OD sample size and temporal coverage will be determined during experiment design.
+
+Let \(P_0\) denote the shortest route and \(P_\alpha\) the sun-aware route. With route length \(D(P)\) and direct-sun distance \(S(P)\), the main evaluation measures will be:
+
+| Measure | Definition or purpose |
+|---|---|
+| Direct-sun distance reduction | \(S(P_0)-S(P_\alpha)\): how many metres of direct-sun exposure are avoided. |
+| Relative direct-sun reduction | \([S(P_0)-S(P_\alpha)]/S(P_0)\), for baselines with positive direct-sun distance. |
+| Detour ratio | \([D(P_\alpha)-D(P_0)]/D(P_0)\): the additional walking distance relative to the shortest route. |
+| Shaded fraction | \(1-S(P_\alpha)/D(P_\alpha)\): the proportion of the recommended route estimated to be shaded. |
+| Route-change and improvement rates | The proportions of OD cases with a changed recommendation or reduced direct-sun exposure. |
+| Exposure-data coverage | The extent to which route exposure can be evaluated from available data. |
+| Query time | The time required to produce a route recommendation. |
+
+Shaded fraction will be interpreted alongside absolute exposure reduction and detour, allowing the analysis to distinguish a genuine reduction in direct-sun distance from an increase in shaded walking distance. Cases where the shortest route already has zero direct-sun exposure will be reported separately.
+
+Results will be presented through detour–exposure trade-off curves, comparisons across weights, and time-of-day and seasonal summaries. The analysis will examine both beneficial cases and cases with little or no improvement. For example, it will investigate whether high solar elevations leave fewer useful alternatives for some OD pairs, and whether covered infrastructure provides benefits at those times. These are questions to be tested through the experiments.
+
+To assess the contribution of individual model components, planned comparisons will consider distance-only routing, routing using verified fixed-cover information, and routing that additionally incorporates time-dependent building shade. A further comparison will examine the contribution of road elevation to exposure estimates and route selection. The detailed comparison settings will be established as these components become available.
+
+The experiments will also inform the treatment of acceptable detours: which weights provide useful trade-offs, and whether an explicit detour constraint should be incorporated into the routing formulation.
+
+### 4.2 Parameter Selection and Uncertainty Analysis
+
+The project will develop an evidence-based rationale for numerical settings and data-processing choices. User preference, numerical resolution and physical modelling assumptions will be considered separately, since they serve different purposes.
+
+| Setting or decision | Planned investigation |
+|---|---|
+| Sun-avoidance weight \(\alpha\) | Examine how preference weights change direct-sun exposure, detours and route choice. |
+| Spatial sampling interval | Compare the existing 5-metre setting with 1- and 2-metre sampling, measuring changes in exposure estimates, selected routes and computation time. |
+| Exposure precomputation interval | Compare candidate intervals between shadow snapshots to determine the temporal resolution needed for useful route recommendations. |
+| Seasonal representation | Investigate how exposure changes across dates and how densely dates need to be represented in the precomputed data. |
+| Daily calculation period | Use sunrise, sunset and solar position to define the relevant daylight period, and investigate computation near low solar elevations. |
+| Receiver height | Examine the rationale for the current 1.5-metre receiver and the sensitivity of selected cases to this assumption. |
+| Missing building heights | Investigate suitable recovery or estimation methods and their effects on shade and routing results. |
+| Uncertain segment exposure | Determine how exposure uncertainty should enter route costs and comparisons. |
+
+For spatial and temporal resolution, finer calculations will provide a common numerical reference for comparing candidate settings. Routes selected under different resolutions will be evaluated against that reference to examine whether computational savings materially affect route quality. Field observations will provide a separate assessment of agreement with real conditions.
+
+Seasonal analysis will use date-specific solar positions. An open design question is how to represent the year efficiently: for example, through representative dates or a denser date schedule. Similarly, the precomputation study will determine how frequently exposure snapshots should be generated and how a query time should be matched to the available snapshots. The resulting choices will be supported by exposure error, route stability, computation time and storage requirements.
+
+For missing building heights, the first step will be to inspect the missing records and available supporting attributes. Candidate approaches may include recovering heights from related records, spatial or attribute-based estimation, and retaining exposure ranges where a single estimate is not justified. The choice of method remains part of the research. Where estimation is tested, held-out known-height buildings can support evaluation of both height error and its downstream effects on shade classification and route choice.
+
+The routing treatment of uncertain exposure will be examined alongside height estimation. Candidate approaches include using exposure bounds or estimated values with an explicit treatment of uncertainty. Their effects on recommended routes and exposure-data coverage will be compared before selecting a final approach.
+
+The deliverable will be a parameter and data-treatment record specifying the selected settings, supporting experiments and reasons for each choice.
+
+### 4.3 Field Validation and Error Analysis
+
+Field observations will be collected in Central to compare predicted direct-sun conditions with actual conditions at known locations and times. A small preliminary visit will first be used to refine the observation procedure and assess the practicality of the sampling plan.
+
+The intended sampling design will cover open streets, streets between tall buildings, slopes or stairs, elevated walkways and covered passages. Locations will be selected within these categories to represent different conditions in the pilot area. The final number of sites, repeat visits and observation times will be determined after the preliminary visit.
+
+Each observation will record:
+
+- The location and corresponding network segment or sample point.
+- The road level and observation height, aligned with the modelled receiver.
+- The actual date and local time.
+- Observed sunlit or shaded status, supported by photographs.
+- Weather conditions and the identifiable source of shade.
+- Notes needed to interpret the site, such as a canopy, tree or multilevel connection.
+
+Predictions will be generated for the recorded observation times. The comparison will use a confusion matrix and classification measures such as accuracy, precision and recall, together with the proportion of observations for which the model provides a definite prediction. Results will also be examined by site category to identify recurring sources of disagreement.
+
+The initial observations will focus on point-level classification. Selected short road sections or route pairs may subsequently be observed to assess segment exposure fractions and route-level benefits. The detailed protocol for these observations, including how to sample shade along a route, remains to be designed.
+
+Observations used to refine the procedure or modelling choices will be distinguished from those used for the final assessment. The fieldwork will produce an observation dataset, photographic evidence and an analysis linking prediction errors to site conditions.
+
+### 4.4 Work Allocation and Planned Deliverables
+
+The next phase will build on the existing division between the network/routing module and the exposure-modelling module.
+
+| Work package | Lead responsibility | Planned deliverable |
+|---|---|---|
+| Multi-OD routing experiments and preference-weight analysis | Bao Jingke, with joint interpretation | Reproducible batch comparisons, route metrics and detour–exposure trade-off plots. |
+| Spatial and temporal resolution studies | Shui Xinyu | Comparisons of exposure error, route stability and computational requirements, with a rationale for selected settings. |
+| Building-height data treatment and exposure uncertainty | Shui Xinyu, with Bao Jingke integrating routing strategies | Evaluated data-treatment approaches and their effects on route recommendations. |
+| Field sampling and observations | Joint | An agreed observation protocol, recorded observations and photographic evidence. |
+| Field accuracy and error analysis | Shui Xinyu, with joint review | Classification results and analysis by site type and error source. |
+| Routing efficiency and system integration | Bao Jingke | Timing results and integration of the selected exposure and routing settings. |
+
+Work will begin with data checks, the preliminary field visit and the experimental framework. Parameter studies and observations will then support the broader OD and seasonal comparisons. The existing tasks on area expansion, computational optimisation and interface improvements will be developed alongside the findings from this evaluation.
 
