@@ -219,7 +219,7 @@ Developed an interactive user-facing webpage connecting place-name input, route 
 
 The map supports zooming, panning and toggling the building and road direct-sun layers. Place labels are displayed at different levels of detail according to zoom level to reduce overlap. The page supports immediate switching between English, Traditional Chinese and Simplified Chinese while preserving selected places and route results.
 
-![Interactive walking-route planning demo: place-name input, map layers and route comparison](docs/figures/lee-kee-central-market-demo.png)
+![Interactive walking-route planning demo: place-name input, map layers and route comparison](https://github.com/Coco-Bao/FYP-Sun-Aware-Walking-Route-Planner/blob/main/docs/figures/lee-kee-central-market-demo.png?raw=true)
 
 ## 3. Current Achievements and Limitations
 
