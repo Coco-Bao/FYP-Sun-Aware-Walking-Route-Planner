@@ -211,7 +211,7 @@ Outputs include the exposure snapshot, sample-level and segment-level CSV files,
 
 The web demo currently displays building footprints and a three-colour road shade-status layer, which can be inspected with the two planned routes overlaid.
 
-For one development example, **Lee Kee Commercial Building → Central Market**, at this snapshot with \(\alpha=5\), the shortest route is approximately 512.67 metres and the sun-aware candidate is approximately 575.02 metres, an increase of about 62.35 metres. The model estimates a reduction in direct-sun distance of approximately 149.87 metres.
+For one development example, **Lee Kee Commercial Building → Central Market**, at this snapshot with \(\alpha=5\), the shortest route is approximately 515.24 metres and the sun-aware candidate is approximately 575.63 metres, an increase of about 60.38 metres. The model estimates a reduction in direct-sun distance of approximately 131.15 metres.
 
 ### 2.9 Interactive Route-Planning Demo
 
