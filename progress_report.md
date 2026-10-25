@@ -4,6 +4,16 @@ Sun-Aware Walking Route Planner for High-Density Urban Environments: A Hong Kong
 
 **Team Members:** Bao Jingke, Shui Xinyu
 
+## Research Objectives and Questions
+
+The project aims to develop a practical sun-aware routing method for Hong Kong's multilevel pedestrian network and evaluate how much direct-sun exposure can be reduced for a given increase in walking distance. The next phase will address three connected research questions:
+
+1. **Routing effectiveness:** How do the benefits of sun-aware routing vary across origin–destination pairs, sun-avoidance weights, times of day and seasons?
+2. **Parameter selection and uncertainty:** How do sampling resolution, temporal resolution, modelling assumptions and missing building heights affect exposure estimates and route recommendations, and what evidence supports the selected settings?
+3. **Field validity:** How closely do predicted sunlit and shaded conditions agree with observations in the study area, and which site characteristics explain differences?
+
+Together, these questions connect exposure modelling, route optimisation and empirical evaluation.
+
 ## 1. Completed Work
 
 1. **Building data preparation and pilot-area selection**\
@@ -197,6 +207,8 @@ c_e=L_e(1+\alpha f_e),
 
 Here, \(D(P)\) is the route's total 3D length, \(S(P)\) is its estimated direct-sun distance, and \(\alpha\) is the sun-avoidance preference weight.
 
+Segments with unknown exposure retain `status=missing` and `sun_fraction=null` in the data. In development mode, routing assigns these segments a distance-only cost \(c_e=L_e\), so they receive no sunlight penalty during search, although their recorded exposure remains unknown. Routes containing such segments are returned with their total distance and an incomplete-exposure flag; total direct-sun distance and exposure-reduction metrics are left null, while exposure over known segments is reported separately. Evaluation mode rejects this distance-only fallback.
+
 | Results across the pilot area | Count |
 |---|---:|
 | Physical segments | 7,412 |
@@ -237,3 +249,90 @@ However, the model still uses a fixed time and simplified building geometry. The
 | 4 | Extend calculations to multiple times. Within a small area, investigate differences in road direct-sun exposure at the same time of day across dates and seasons, and determine the final precomputation interval. |
 | 5 | Expand the pilot area and estimate computation and storage costs. |
 | 6 | Further optimise the shadow-computation algorithm, discuss length limits on the detours introduced by sun-aware routes, and improve user-friendly design. |
+
+### 4.1 Routing Effectiveness and Scenario Analysis
+
+The next phase will extend the current route example to a systematic comparison across multiple origin–destination (OD) pairs. The OD set will cover different walking distances, road orientations and combinations of ground-level and elevated infrastructure. The same endpoints and network access nodes will be used across comparable experiments so that changes in route choice can be attributed to the experimental settings.
+
+Experiments will vary the sun-avoidance weight \(\alpha\), date and time of day. The initial weight sweep will include \(\alpha=0\) as the shortest-route baseline and values such as 1, 2, 3, 4 and 5, with the range refined after preliminary experiments. Representative dates across seasons and morning, midday and afternoon periods will be selected to examine different solar elevations and azimuths. The final OD sample size and temporal coverage will be determined during experiment design.
+
+Let \(P_0\) denote the shortest route and \(P_\alpha\) the sun-aware route. With route length \(D(P)\) and direct-sun distance \(S(P)\), the main evaluation measures will be:
+
+| Measure | Definition or purpose |
+|---|---|
+| Direct-sun distance reduction | \(S(P_0)-S(P_\alpha)\): how many metres of direct-sun exposure are avoided. |
+| Relative direct-sun reduction | \([S(P_0)-S(P_\alpha)]/S(P_0)\), for baselines with positive direct-sun distance. |
+| Detour ratio | \([D(P_\alpha)-D(P_0)]/D(P_0)\): the additional walking distance relative to the shortest route. |
+| Shaded fraction | \(1-S(P_\alpha)/D(P_\alpha)\): the proportion of the recommended route estimated to be shaded. |
+| Route-change and improvement rates | The proportions of OD cases with a changed recommendation or reduced direct-sun exposure. |
+| Exposure-data coverage | The extent to which route exposure can be evaluated from available data. |
+| Query time | The time required to produce a route recommendation. |
+
+Shaded fraction will be interpreted alongside absolute exposure reduction and detour, allowing the analysis to distinguish a genuine reduction in direct-sun distance from an increase in shaded walking distance. Cases where the shortest route already has zero direct-sun exposure will be reported separately.
+
+Results will be presented through detour–exposure trade-off curves, comparisons across weights, and time-of-day and seasonal summaries. The analysis will examine both beneficial cases and cases with little or no improvement. For example, it will investigate whether high solar elevations leave fewer useful alternatives for some OD pairs, and whether covered infrastructure provides benefits at those times. These are questions to be tested through the experiments.
+
+To assess the contribution of individual model components, planned comparisons will consider distance-only routing, routing using verified fixed-cover information, and routing that additionally incorporates time-dependent building shade. A further comparison will examine the contribution of road elevation to exposure estimates and route selection. The detailed comparison settings will be established as these components become available.
+
+The experiments will also inform the treatment of acceptable detours: which weights provide useful trade-offs, and whether an explicit detour constraint should be incorporated into the routing formulation.
+
+### 4.2 Parameter Selection and Uncertainty Analysis
+
+The project will develop an evidence-based rationale for numerical settings and data-processing choices. User preference, numerical resolution and physical modelling assumptions will be considered separately, since they serve different purposes.
+
+| Setting or decision | Planned investigation |
+|---|---|
+| Sun-avoidance weight \(\alpha\) | Examine how preference weights change direct-sun exposure, detours and route choice. |
+| Spatial sampling interval | Compare the existing 5-metre setting with 1- and 2-metre sampling, measuring changes in exposure estimates, selected routes and computation time. |
+| Exposure precomputation interval | Compare candidate intervals between shadow snapshots to determine the temporal resolution needed for useful route recommendations. |
+| Seasonal representation | Investigate how exposure changes across dates and how densely dates need to be represented in the precomputed data. |
+| Daily calculation period | Use sunrise, sunset and solar position to define the relevant daylight period, and investigate computation near low solar elevations. |
+| Receiver height | Examine the rationale for the current 1.5-metre receiver and the sensitivity of selected cases to this assumption. |
+| Missing building heights | Investigate suitable recovery or estimation methods and their effects on shade and routing results. |
+| Uncertain segment exposure | Determine how exposure uncertainty should enter route costs and comparisons. |
+
+For spatial and temporal resolution, finer calculations will provide a common numerical reference for comparing candidate settings. Routes selected under different resolutions will be evaluated against that reference to examine whether computational savings materially affect route quality. Field observations will provide a separate assessment of agreement with real conditions.
+
+Seasonal analysis will use date-specific solar positions. An open design question is how to represent the year efficiently: for example, through representative dates or a denser date schedule. Similarly, the precomputation study will determine how frequently exposure snapshots should be generated and how a query time should be matched to the available snapshots. The resulting choices will be supported by exposure error, route stability, computation time and storage requirements.
+
+For missing building heights, the first step will be to inspect the missing records and available supporting attributes. Candidate approaches may include recovering heights from related records, spatial or attribute-based estimation, and retaining exposure ranges where a single estimate is not justified. The choice of method remains part of the research. Where estimation is tested, held-out known-height buildings can support evaluation of both height error and its downstream effects on shade classification and route choice.
+
+The routing treatment of uncertain exposure will be examined alongside height estimation. Candidate approaches include using exposure bounds or estimated values with an explicit treatment of uncertainty. Their effects on recommended routes and exposure-data coverage will be compared before selecting a final approach.
+
+The deliverable will be a parameter and data-treatment record specifying the selected settings, supporting experiments and reasons for each choice.
+
+### 4.3 Field Validation and Error Analysis
+
+Field observations will be collected in Central to compare predicted direct-sun conditions with actual conditions at known locations and times. A small preliminary visit will first be used to refine the observation procedure and assess the practicality of the sampling plan.
+
+The intended sampling design will cover open streets, streets between tall buildings, slopes or stairs, elevated walkways and covered passages. Locations will be selected within these categories to represent different conditions in the pilot area. The final number of sites, repeat visits and observation times will be determined after the preliminary visit.
+
+Each observation will record:
+
+- The location and corresponding network segment or sample point.
+- The road level and observation height, aligned with the modelled receiver.
+- The actual date and local time.
+- Observed sunlit or shaded status, supported by photographs.
+- Weather conditions and the identifiable source of shade.
+- Notes needed to interpret the site, such as a canopy, tree or multilevel connection.
+
+Predictions will be generated for the recorded observation times. The comparison will use a confusion matrix and classification measures such as accuracy, precision and recall, together with the proportion of observations for which the model provides a definite prediction. Results will also be examined by site category to identify recurring sources of disagreement.
+
+The initial observations will focus on point-level classification. Selected short road sections or route pairs may subsequently be observed to assess segment exposure fractions and route-level benefits. The detailed protocol for these observations, including how to sample shade along a route, remains to be designed.
+
+Observations used to refine the procedure or modelling choices will be distinguished from those used for the final assessment. The fieldwork will produce an observation dataset, photographic evidence and an analysis linking prediction errors to site conditions.
+
+### 4.4 Work Allocation and Planned Deliverables
+
+The next phase will build on the existing division between the network/routing module and the exposure-modelling module.
+
+| Work package | Lead responsibility | Planned deliverable |
+|---|---|---|
+| Multi-OD routing experiments and preference-weight analysis | Bao Jingke, with joint interpretation | Reproducible batch comparisons, route metrics and detour–exposure trade-off plots. |
+| Spatial and temporal resolution studies | Shui Xinyu | Comparisons of exposure error, route stability and computational requirements, with a rationale for selected settings. |
+| Building-height data treatment and exposure uncertainty | Shui Xinyu, with Bao Jingke integrating routing strategies | Evaluated data-treatment approaches and their effects on route recommendations. |
+| Field sampling and observations | Joint | An agreed observation protocol, recorded observations and photographic evidence. |
+| Field accuracy and error analysis | Shui Xinyu, with joint review | Classification results and analysis by site type and error source. |
+| Routing efficiency and system integration | Bao Jingke | Timing results and integration of the selected exposure and routing settings. |
+
+Work will begin with data checks, the preliminary field visit and the experimental framework. Parameter studies and observations will then support the broader OD and seasonal comparisons. The existing tasks on area expansion, computational optimisation and interface improvements will be developed alongside the findings from this evaluation.
