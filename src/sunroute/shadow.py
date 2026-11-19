@@ -36,6 +36,7 @@ from .network.readers import fingerprint_database
 
 HK_TIME = timezone(timedelta(hours=8))
 MODEL_VERSION = "vertical-prism-route-ray-sampling-v1"
+ZERO_HEIGHT_MODEL_VERSION = "vertical-prism-route-ray-sampling-zero-missing-v1"
 
 
 def solar_position(when: datetime, latitude: float, longitude: float) -> tuple[float, float]:
@@ -138,7 +139,8 @@ class BuildingIndex:
 
 
 def load_building_index(path: Path, route_bounds: tuple[float, float, float, float],
-                        minimum_receiver_z: float, elevation: float, azimuth: float):
+                        minimum_receiver_z: float, elevation: float, azimuth: float,
+                        missing_height_policy: str = "uncertain"):
     import numpy as np
     from pyproj import CRS
 
@@ -159,6 +161,9 @@ def load_building_index(path: Path, route_bounds: tuple[float, float, float, flo
     frame = frame[frame.geometry.intersects(full_region)]
     known_shapes, known_base_top, unknown_shapes = [], [], []
     repaired = 0
+    if missing_height_policy not in {"zero", "uncertain"}:
+        raise ValueError("missing_height_policy must be zero or uncertain")
+    ignored_parts = 0
     for row in frame.itertuples():
         geometry = row.geometry
         if not geometry.is_valid:
@@ -170,6 +175,10 @@ def load_building_index(path: Path, route_bounds: tuple[float, float, float, flo
             if known:
                 known_shapes.append(polygon)
                 known_base_top.append((float(base), float(top)))
+            elif missing_height_policy == "zero":
+                # Zero relative height means no shadow-casting solid; TopHeight
+                # itself is an absolute elevation and must not be set to zero.
+                ignored_parts += 1
             else:
                 unknown_shapes.append(polygon)
     max_known_top = max((v[1] for v in known_base_top), default=minimum_receiver_z)
@@ -180,7 +189,8 @@ def load_building_index(path: Path, route_bounds: tuple[float, float, float, flo
     metadata = {
         "building_records_in_caster_region": len(frame),
         "known_polygon_parts": len(known_shapes),
-        "height_missing_or_invalid_polygon_parts": len(unknown_shapes),
+        "height_missing_or_invalid_polygon_parts": len(unknown_shapes) + ignored_parts,
+        "height_missing_or_invalid_ignored_polygon_parts": ignored_parts,
         "geometry_repaired_records": repaired,
         "global_known_top_m": global_known_top,
         "local_known_top_m": max_known_top,
@@ -240,6 +250,8 @@ def main(argv=None):
     parser.add_argument("--timestamp", required=True, help="ISO 8601 instant including timezone")
     parser.add_argument("--sample-spacing-m", type=float, default=5.0)
     parser.add_argument("--receiver-offset-m", type=float, default=1.5)
+    parser.add_argument("--missing-height-policy", choices=("zero", "uncertain"), default="zero",
+                        help="zero: missing-height buildings cast no shadow (default); uncertain: preserve unknown rays")
     parser.add_argument("--output", type=Path, required=True, help="new output directory")
     args = parser.parse_args(argv)
     if args.output.exists():
@@ -269,7 +281,8 @@ def main(argv=None):
     print(f"Loading buildings for solar elevation {elevation:.2f}°, azimuth {azimuth:.2f}°...", flush=True)
     stage_started = perf_counter()
     model, buildings_meta = load_building_index(args.buildings, (min(xs), min(ys), max(xs), max(ys)),
-                                                min(zs) + args.receiver_offset_m, elevation, azimuth)
+                                                min(zs) + args.receiver_offset_m, elevation, azimuth,
+                                                args.missing_height_policy)
     timings["building_load_and_index_s"] = perf_counter() - stage_started
     args.output.mkdir(parents=True)
     samples_csv = args.output / "samples.csv"
@@ -316,7 +329,8 @@ def main(argv=None):
     timings["classification_and_csv_s"] = perf_counter() - stage_started
     stage_started = perf_counter()
     meta = {
-        "model_version": MODEL_VERSION,
+        "model_version": ZERO_HEIGHT_MODEL_VERSION if args.missing_height_policy == "zero" else MODEL_VERSION,
+        "missing_height_policy": args.missing_height_policy,
         "network_version": network.version,
         "network_source_sha256": network.source_sha256,
         "building_source_sha256": fingerprint_database(args.buildings),
@@ -336,6 +350,7 @@ def main(argv=None):
             "Building BaseHeight/TopHeight vertical datum needs source confirmation",
             "building footprints are solid vertical prisms; roof setbacks, underpasses and overhangs are omitted",
             "candidate_covered route attributes are not forced to zero direct sun",
+            "missing-height buildings are assumed not to cast shadows" if args.missing_height_policy == "zero" else
             "missing-height buildings beyond the known-height cap are not assessed",
             "trees, terrain, clouds and small shelters are omitted",
             "midpoint sampling approximates sunlit length on each 3D segment",
@@ -348,7 +363,7 @@ def main(argv=None):
                                                 "sample_spacing_max_3d_m", "receiver_offset_above_route_m"]}
     version_suffix = hashlib.sha256(json.dumps(version_inputs, sort_keys=True).encode("utf-8")).hexdigest()[:16]
     exposure = {"interface_version": "1.0", "network_version": network.version,
-                "exposure_version": MODEL_VERSION + "-" + version_suffix,
+                "exposure_version": meta["model_version"] + "-" + version_suffix,
                 "timestamp": when.isoformat(), "records": records}
     (args.output / "exposure_snapshot.development.json").write_text(json.dumps(exposure, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     all_shapes = model.known_shapes + model.unknown_shapes

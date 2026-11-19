@@ -27,6 +27,7 @@ python scripts/compute_exposure.py \
   --timestamp 2026-10-13T10:00:00+08:00 \
   --sample-spacing-m 5 \
   --receiver-offset-m 1.5 \
+  --missing-height-policy zero \
   --output data/processed/exposure-new-run
 
 python scripts/check_shadow_output.py \
@@ -36,6 +37,13 @@ python scripts/check_shadow_output.py \
 
 Output directories must be new. The outer workspace's old script is only a
 compatibility wrapper; this repository runs without it.
+
+`--missing-height-policy zero` is the default. A building whose BaseHeight or
+TopHeight is missing or invalid is treated as having zero relative height and
+does not cast a shadow; its absolute TopHeight is never filled with the number
+zero. The summary records how many polygon parts were ignored, and this policy
+has its own model/exposure version. Use `--missing-height-policy uncertain` to
+reproduce the original treatment and compare its exposure and routing results.
 
 ## Algorithm
 
@@ -51,8 +59,9 @@ compatibility wrapper; this repository runs without it.
    Sample their midpoints at road Z plus the receiver offset.
 5. Ray height at horizontal distance d is receiver_z+d*tan(elevation). Positive
    overlap of footprint crossing and building-height intervals means shaded.
-6. Without known obstruction, intersection with an unknown-height building gives
-   uncertain; otherwise sunlit. A known obstruction is sufficient to establish shade.
+6. Under the default zero policy, missing-height buildings cast no shadow.
+   Under the uncertain policy, a ray intersecting one without known obstruction
+   gives uncertain; otherwise sunlit. A known obstruction establishes shade.
 7. With no uncertain intervals, return n_sunlit/n. Otherwise export missing/null.
    CSV bounds are n_sunlit/n and (n_sunlit+n_uncertain)/n.
 
@@ -89,8 +98,9 @@ The current model emits computed or missing, not confirmed_covered.
 | sun_fraction | Available ratio; empty CSV field when uncertain |
 | sun_fraction_lower / sun_fraction_upper | Uncertainty bounds, not statistical confidence intervals |
 
-The snapshot uses the strict contract in docs/ab-interface-v1.md. Missing is never
-zero. The checker validates hashes, identities, sample locations and exposure
+The snapshot uses the strict contract in docs/ab-interface-v1.md. Under the zero
+policy the assumption is recorded in summary.json; any remaining missing exposure
+still has a null fraction. The checker validates hashes, identities, sample locations and exposure
 agreement; it does not provide independent accuracy evidence.
 
 ## Validation and limits
