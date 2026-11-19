@@ -35,7 +35,7 @@
     mapAria:["Buildings, places, walking network, direct sun and planned routes","建築、地名、步行路網、道路直曬判定和規劃路線","建筑、地名、步行路网、道路直晒判定和规划路线"],
     shortest:["Shortest route","最短路線","最短路线"],candidate:["Sun-aware candidate","避曬候選","避晒候选"],buildingKey:["Buildings","建築底面","建筑底面"],sunlit:["Direct sun","直曬","直晒"],shaded:["Shade","遮陰","遮阴"],uncertain:["Uncertain","不確定","不确定"],north:["N ↑","北 ↑","北 ↑"],
     routeChange:["Route change","路線變化","路线变化"],unavailable:["Unavailable","未提供","未提供"],shareUnavailable:["Share unavailable","比例未提供","比例未提供"],
-    unknownChange:["Sun-exposure change unknown","直曬變化未知","直晒变化未知"],reduction:["{distance} less direct sun","直曬減少 {distance}","直晒减少 {distance}"],detour:["Distance change {distance}","繞行變化 {distance}","绕行变化 {distance}"],unfinished:["Comparison incomplete","比較未完成","比较未完成"],
+    unknownChange:["Sun-exposure change unknown","直曬變化未知","直晒变化未知"],reduction:["Less direct sun: {distance}","減少直曬：{distance}","减少直晒：{distance}"],detour:["Extra distance: {distance}","增加繞行：{distance}","增加绕行：{distance}"],unfinished:["Comparison incomplete","比較未完成","比较未完成"],
     mockEvidence:["Mock exposure results for testing only.","人工暴露結果，僅供測試。","人工暴露结果，仅供测试。"],computedEvidence:["Using a computed exposure snapshot.","使用計算暴露快照。","使用计算暴露快照。"],
     partialEvidence:["Exposure is incomplete. Unknown totals are unavailable; the candidate may use distance-only fallback.","暴露不完整；未知直曬顯示為未提供，候選可能使用長度回退。","暴露不完整；未知直晒显示为未提供，候选可能使用长度回退。"],entryEvidence:["Access points come from source data and have not been field-verified.","接入位置來自源資料，尚未現場核驗。","接入位置来自源数据，尚未现场核验。"],
     no_path:["No route is available for these access points and access rules. Try a different access point.","目前接入位置與開放規則下沒有可用路線，可嘗試更換接入位置。","当前接入位置与开放规则下没有可用路线，可尝试更换接入位置。"],

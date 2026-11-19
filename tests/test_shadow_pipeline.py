@@ -16,6 +16,34 @@ GIS_AVAILABLE = all(find_spec(name) is not None for name in ("geopandas", "pyogr
 
 @unittest.skipUnless(GIS_AVAILABLE, "install requirements-shadow.txt for pipeline checks")
 class ShadowPipelineTests(unittest.TestCase):
+    def test_missing_height_policy_changes_classification_and_preserves_old_mode(self):
+        import geopandas as gpd
+        import pyogrio
+        from shapely.geometry import Polygon
+        from sunroute.shadow import load_building_index
+
+        if "w" not in pyogrio.list_drivers().get("OpenFileGDB", ""):
+            self.skipTest("OpenFileGDB write support required for synthetic input")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "buildings.gdb"
+            footprint = Polygon([(4, -2), (6, -2), (6, 2), (4, 2)])
+            reference = Polygon([(-100, 100), (-98, 100), (-98, 102), (-100, 102)])
+            frame = gpd.GeoDataFrame(
+                dict(BuildingID=[1, 2], BaseHeight=[0.0, 0.0],
+                     TopHeight=[float("nan"), 30.0],
+                     BuildingBlockType=["Tower", "Tower"], Status=["Active", "Active"]),
+                geometry=[footprint, reference], crs=2326)
+            pyogrio.write_dataframe(frame, path, layer="Building", driver="OpenFileGDB",
+                                    layer_options={"TARGET_ARCGIS_VERSION": "ARCGIS_PRO_3_2_OR_LATER"})
+            bounds = (0, -3, 7, 3)
+            zero, zero_meta = load_building_index(path, bounds, 1.5, 45, 90, "zero")
+            uncertain, uncertain_meta = load_building_index(path, bounds, 1.5, 45, 90, "uncertain")
+            self.assertEqual(zero.classify((0, 0, 0), 1.5), "sunlit")
+            self.assertEqual(uncertain.classify((0, 0, 0), 1.5), "uncertain")
+            self.assertEqual(zero_meta["height_missing_or_invalid_polygon_parts"], 1)
+            self.assertEqual(zero_meta["height_missing_or_invalid_ignored_polygon_parts"], 1)
+            self.assertEqual(uncertain_meta["height_missing_or_invalid_ignored_polygon_parts"], 0)
+
     def test_cli_exports_matching_snapshot_samples_and_checksums(self):
         import geopandas as gpd
         import pyogrio

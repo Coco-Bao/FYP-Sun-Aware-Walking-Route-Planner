@@ -49,10 +49,8 @@ function applyLanguage(){
   for(const[id,key]of[["zoom-in","zoomIn"],["zoom-out","zoomOut"],["map","mapAria"]])$(id).setAttribute("aria-label",t(key));
   picking(target);chips();renderNearby();renderResult();renderStatus();
   if(data){
-    const mock=data.exposure?.coverage.statuses.mock>0;$("badge").textContent=t(data.artificial_geometry?"artificial":mock?"mockBadge":data.exposure?"computedBadge":"noExposure");
     $("building-info").textContent=t("buildingInfo",{count:data.buildings.length});
-    $("versions").textContent=t("versions",{network:data.network_version,exposure:data.exposure?.exposure_version||t("notLoaded")});
-  }else $("badge").textContent=t(location.protocol==="file:"?"fileBadge":lastStatus.key==="loadError"?"loadFailed":"loading");
+  }
   if(shadeData)$("shade-info").textContent=t("shadeInfo",{spacing:shadeData.sample_spacing_max_3d_m});scheduleMap();
 }
 $("language").addEventListener("change",()=>{language=$("language").value;try{localStorage.setItem("sunroute.language",language);}catch{}applyLanguage();});
@@ -161,7 +159,6 @@ function renderLabels(){
     const q=new DOMPoint(rect.left+p.box.x+p.box.w/2,rect.top+p.box.y+p.box.h/2).matrixTransform(matrix.inverse());
     $("label-leaders").append(element("line",{x1:p.point_3d[0],y1:-p.point_3d[1],x2:q.x,y2:q.y,class:"label-leader"}));
   }
-  $("label-note").textContent=t("labelNote",{shown:lastLayout.placed.length,total:data.places.length});
 }
 function selectNear(clientX,clientY){
   if(!data)return;const matrix=svg.getScreenCTM(),hits=[];
@@ -184,7 +181,7 @@ function syncShade(){
   $("shade-layer").style.display=available&&$("show-shade").checked?"":"none";
 }
 function drawShade(shade){
-  const paths={sunlit:[],shaded:[],uncertain:[]};
+  const paths={sunlit:[],shaded:[]};
   for(const piece of shade.pieces){
     if(!Object.hasOwn(paths,piece.status)||!piece.geometry_2d?.length)continue;
     paths[piece.status].push(piece.geometry_2d.map((p,i)=>`${i?"L":"M"}${p[0]},${-p[1]}`).join(" "));
@@ -199,9 +196,8 @@ function renderResult(){
   const b=lastResult.baseline,c=lastResult.candidate,m=lastResult.metrics;
   $("baseline-distance").textContent=metres(b?.distance_m);$("candidate-distance").textContent=metres(c?.distance_m);$("baseline-sun").textContent=metres(b?.sunlit_distance_m);$("candidate-sun").textContent=metres(c?.sunlit_distance_m);
   $("baseline-share").textContent=sunShare(b);$("candidate-share").textContent=sunShare(c);
-  $("reduction").textContent=m?.sunlit_reduction_m==null?t("unknownChange"):t("reduction",{distance:metres(m.sunlit_reduction_m)});$("detour").textContent=m?t("detour",{distance:metres(m.detour_distance_m)}):t("unfinished");
-  const mock=m?.evidence==="mock"||b?.exposure_status==="mock"||c?.exposure_status==="mock";
-  $("evidence").textContent=t(mock?"mockEvidence":m?.evidence==="computed"?"computedEvidence":"partialEvidence")+" "+t("entryEvidence");
+  $("reduction").textContent=t("reduction",{distance:metres(m?.sunlit_reduction_m)});
+  $("detour").textContent=t("detour",{distance:metres(m?.detour_distance_m)});
 }
 function show(result){
   lastResult=result;const b=result.baseline,c=result.candidate;resolved=result.endpoints||null;
@@ -215,12 +211,6 @@ function queryError(result){
   if(data?.exposure&&new Date(queryTime()).getTime()!==new Date(data.exposure.timestamp).getTime()){
     status("timeError",{time:initialTime.replace("T"," ")},true);return;
   }
-  const coverage=data?.exposure?.coverage;
-  if($("mode").value==="evaluation"&&coverage){
-    if(coverage.statuses.mock){status("mockError",{},true);return;}
-    const missing=coverage.omitted_segments+coverage.statuses.missing+coverage.statuses.failed;
-    if(missing){status("coverageError",{total:coverage.network_segments,missing},true);return;}
-  }
   status(i18n.strings[result.status]?result.status:"failed",{},true);
 }
 $("query").addEventListener("submit",async event=>{
@@ -230,14 +220,14 @@ $("query").addEventListener("submit",async event=>{
     if(!selections.origin||!selections.destination||["origin","destination"].some(role=>$(role).value!==placeName(selections[role]))){status("changed",{},true);return;}
     invalidate();hideSuggestions("origin");hideSuggestions("destination");const version=generation;controller=new AbortController();$("submit").disabled=true;status("calculating");
     try{
-      const body={network_version:data.network_version,origin_place:selections.origin.place_id,destination_place:selections.destination.place_id,timestamp:queryTime(),alpha:Number($("alpha").value),mode:$("mode").value,unknown_policy:"exclude"};
+      const body={network_version:data.network_version,origin_place:selections.origin.place_id,destination_place:selections.destination.place_id,timestamp:queryTime(),alpha:Number($("alpha").value),mode:"development",unknown_policy:"exclude"};
       for(const role of["origin","destination"])if($(role+"-entry").value)body[role+"_entry"]=$(role+"-entry").value;
       const response=await fetch("/api/compare",{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify(body)});
       const result=await response.json();if(version!==generation)return;if(result.baseline)show(result);else queryError(result);
     }finally{if(version===generation)$("submit").disabled=false;}
   }catch(error){if(error.name!=="AbortError")status("connectionError",{},true);}
 });
-for(const id of["time","alpha","mode"])$(id).addEventListener("change",()=>{invalidate();if(id==="time")syncShade();});
+for(const id of["time","alpha"])$(id).addEventListener("change",()=>{invalidate();if(id==="time")syncShade();});
 $("show-shade").addEventListener("change",syncShade);
 $("show-buildings").addEventListener("change",syncBuildings);
 $("pick-origin").onclick=()=>picking("origin");$("pick-destination").onclick=()=>picking("destination");
