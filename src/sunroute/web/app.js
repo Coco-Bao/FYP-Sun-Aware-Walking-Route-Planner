@@ -12,7 +12,7 @@ let lastResult=null,lastStatus={key:"loading",params:{},error:false},nearbyPlace
 const metres=value=>value==null?t("unavailable"):`${value.toFixed(2)} m`;
 function renderStatus(){
   const params=Object.fromEntries(Object.entries(lastStatus.params).map(([k,v])=>[k,v?.place_id?placeName(v):v]));
-  $("status").textContent=t(lastStatus.key,params);$("status").dataset.error=String(lastStatus.error);
+  $("status").textContent=lastStatus.key?t(lastStatus.key,params):"";$("status").dataset.error=String(lastStatus.error);
 }
 function status(key,params={},error=false){lastStatus={key,params,error};renderStatus();}
 function renderSuggestions(role){
@@ -51,7 +51,7 @@ function bounds(points){
 }
 function scheduleMap(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=null;renderLabels();markers();});}
 function setView(v){view=v;svg.setAttribute("viewBox",v.join(" "));scheduleMap();}
-function picking(role){target=role;$("pick-state").textContent=t(role==="origin"?"pickOrigin":"pickDestination");}
+function picking(role){target=role;}
 function chips(){
   $("selected-places").replaceChildren();
   for(const role of ["origin","destination"]){
@@ -172,18 +172,22 @@ function drawShade(shade){
   shadeData=shade;$("shade-info").textContent=t("shadeInfo",{spacing:shade.sample_spacing_max_3d_m});
   shadeReady=true;syncShade();
 }
+function distanceChange(distance,ratio){
+  const value=metres(distance);
+  return Number.isFinite(ratio)?value+" ("+(ratio*100).toFixed(1)+"%)":value;
+}
 function renderResult(){
   if(!lastResult)return;
   const b=lastResult.baseline,c=lastResult.candidate,m=lastResult.metrics;
   $("baseline-distance").textContent=metres(b?.distance_m);$("candidate-distance").textContent=metres(c?.distance_m);$("baseline-sun").textContent=metres(b?.sunlit_distance_m);$("candidate-sun").textContent=metres(c?.sunlit_distance_m);
   $("baseline-share").textContent=sunShare(b);$("candidate-share").textContent=sunShare(c);
-  $("reduction").textContent=t("reduction",{distance:metres(m?.sunlit_reduction_m)});
-  $("detour").textContent=t("detour",{distance:metres(m?.detour_distance_m)});
+  $("reduction").textContent=t("reduction",{distance:distanceChange(m?.sunlit_reduction_m,m?.sunlit_reduction_ratio)});
+  $("detour").textContent=t("detour",{distance:distanceChange(m?.detour_distance_m,m?.detour_ratio)});
 }
 function show(result){
   lastResult=result;const b=result.baseline,c=result.candidate;resolved=result.endpoints||null;
   $("routes").replaceChildren();draw(b,"baseline-line");draw(c,"candidate-line");$("results").hidden=false;renderResult();
-  status("complete",{from:selections.origin,to:selections.destination});
+  status(null);
   const points=[...(b?.geometry_3d||[]),...(c?.geometry_3d||[])];for(const p of Object.values(selections).filter(Boolean))points.push(p.point_3d);
   if(points.length)setView(bounds(points));else scheduleMap();
 }
