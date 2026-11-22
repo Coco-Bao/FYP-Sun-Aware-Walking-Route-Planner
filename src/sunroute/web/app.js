@@ -8,7 +8,7 @@ let language=i18n.chooseLanguage(savedLanguage,navigator.language);
 const t=(key,params)=>i18n.translate(language,key,params),placeName=place=>i18n.placeName(place,language);
 let data,view,fullView,initialTime,target="origin",generation=0,controller,drag,frame,resolved,shadeReady=false;
 let lastLayout={placed:[],omitted:[]};
-let lastResult=null,lastStatus={key:"loading",params:{},error:false},nearbyPlaces=[],shadeData;
+let lastResult=null,lastStatus={key:"loading",params:{},error:false},shadeData;
 const metres=value=>value==null?t("unavailable"):`${value.toFixed(2)} m`;
 function renderStatus(){
   const params=Object.fromEntries(Object.entries(lastStatus.params).map(([k,v])=>[k,v?.place_id?placeName(v):v]));
@@ -24,10 +24,6 @@ function renderSuggestions(role){
   }
   if(!state.hits.length){const p=document.createElement("p");p.textContent=t("noPlaces");list.append(p);}
 }
-function renderNearby(){
-  $("candidate-list").replaceChildren();
-  for(const place of nearbyPlaces){const button=document.createElement("button");button.type="button";button.textContent=placeName(place);button.onclick=()=>{selectPlace(target,place);picking(target==="origin"?"destination":"origin");};$("candidate-list").append(button);}
-}
 function applyLanguage(){
   document.documentElement.lang=language;document.title=t("title");$("language").value=language;
   document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
@@ -36,7 +32,7 @@ function applyLanguage(){
     if(selections[role])$(role).value=placeName(selections[role]);renderSuggestions(role);
   }
   for(const[id,key]of[["zoom-in","zoomIn"],["zoom-out","zoomOut"],["map","mapAria"]])$(id).setAttribute("aria-label",t(key));
-  picking(target);chips();renderNearby();renderResult();renderStatus();
+  picking(target);chips();renderResult();renderStatus();
   if(data){
     $("building-info").textContent=t("buildingInfo",{count:data.buildings.length});
   }
@@ -70,7 +66,7 @@ function markers(){
   }
 }
 function invalidate(){
-  generation++;controller?.abort();resolved=null;lastResult=null;$("routes").replaceChildren();$("results").hidden=true;$("candidates").hidden=true;
+  generation++;controller?.abort();resolved=null;lastResult=null;$("routes").replaceChildren();$("results").hidden=true;
   $("submit").disabled=!data;chips();scheduleMap();status("ready");
 }
 function hideSuggestions(role){
@@ -140,15 +136,6 @@ function renderLabels(){
     const q=new DOMPoint(rect.left+p.box.x+p.box.w/2,rect.top+p.box.y+p.box.h/2).matrixTransform(matrix.inverse());
     $("label-leaders").append(element("line",{x1:p.point_3d[0],y1:-p.point_3d[1],x2:q.x,y2:q.y,class:"label-leader"}));
   }
-}
-function selectNear(clientX,clientY){
-  if(!data)return;const matrix=svg.getScreenCTM(),hits=[];
-  for(const place of data.places){const p=new DOMPoint(place.point_3d[0],-place.point_3d[1]).matrixTransform(matrix),d=Math.hypot(p.x-clientX,p.y-clientY);if(d<16)hits.push([d,place]);}
-  hits.sort((a,b)=>a[0]-b[0]||b[1].importance-a[1].importance);
-  if(!hits.length){status("mapPickHint");return;}
-  if(hits.length===1){selectPlace(target,hits[0][1]);picking(target==="origin"?"destination":"origin");return;}
-  nearbyPlaces=hits.map(hit=>hit[1]);renderNearby();
-  $("candidates").hidden=false;
 }
 function draw(route,className){if(route?.status==="ok")$("routes").append(element("polyline",{points:route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`route-line ${className}`}));}
 function sunShare(route){return route?.sunlit_distance_m==null||!route.distance_m?t("shareUnavailable"):`${(100*route.sunlit_distance_m/route.distance_m).toFixed(1)}%`;}
@@ -224,7 +211,7 @@ $("zoom-in").onclick=()=>zoom(.7);$("zoom-out").onclick=()=>zoom(1/.7);$("reset"
 document.querySelector(".map-shell").addEventListener("wheel",e=>{if(view){e.preventDefault();zoom(e.deltaY>0?1.2:1/1.2);}},{passive:false});
 svg.addEventListener("pointerdown",e=>{if(view){drag={x:e.clientX,y:e.clientY,view:[...view],matrix:svg.getScreenCTM().inverse(),moved:false};svg.setPointerCapture(e.pointerId);}});
 svg.addEventListener("pointermove",e=>{if(!drag)return;const a=new DOMPoint(drag.x,drag.y).matrixTransform(drag.matrix),b=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.matrix);if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(drag.moved)setView([drag.view[0]+a.x-b.x,drag.view[1]+a.y-b.y,drag.view[2],drag.view[3]]);});
-svg.addEventListener("pointerup",e=>{if(drag){const moved=drag.moved;drag=null;if(!moved)selectNear(e.clientX,e.clientY);}});svg.addEventListener("pointercancel",()=>{drag=null;});window.addEventListener("resize",scheduleMap);
+svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});window.addEventListener("resize",scheduleMap);
 applyLanguage();
 (async()=>{
   if(location.protocol==="file:"){$("file-help").hidden=false;status("fileStatus",{},true);applyLanguage();return;}
@@ -238,7 +225,7 @@ applyLanguage();
     for(const s of data.segments)lines.append(element("polyline",{points:s.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:"network-line"}));
     $("network").append(lines);fullView=bounds(data.nodes.map(n=>n.point_3d));setView([...fullView]);
     const stamp=data.exposure?.timestamp||new Date().toISOString();$("time").value=new Date(new Date(stamp).getTime()+8*3600000).toISOString().slice(0,16);initialTime=$("time").value;
-    $("submit").disabled=false;status("startHint");applyLanguage();
+    $("submit").disabled=false;status(null);applyLanguage();
     if(data.shade_map){
       try{
         const response=await fetch("/api/shade");if(!response.ok)throw Error("shade");const shade=await response.json();
