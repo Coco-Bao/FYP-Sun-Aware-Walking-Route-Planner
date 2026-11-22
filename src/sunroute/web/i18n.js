@@ -38,7 +38,7 @@
     unknownChange:["Sun-exposure change unknown","直曬變化未知","直晒变化未知"],reduction:["Less direct sun: {distance}","減少直曬：{distance}","减少直晒：{distance}"],detour:["Extra distance: {distance}","增加繞行：{distance}","增加绕行：{distance}"],unfinished:["Comparison incomplete","比較未完成","比较未完成"],
     mockEvidence:["Mock exposure results for testing only.","人工暴露結果，僅供測試。","人工暴露结果，仅供测试。"],computedEvidence:["Using a computed exposure snapshot.","使用計算暴露快照。","使用计算暴露快照。"],
     partialEvidence:["Exposure is incomplete. Unknown totals are unavailable; the candidate may use distance-only fallback.","暴露不完整；未知直曬顯示為未提供，候選可能使用長度回退。","暴露不完整；未知直晒显示为未提供，候选可能使用长度回退。"],entryEvidence:["Access points come from source data and have not been field-verified.","接入位置來自源資料，尚未現場核驗。","接入位置来自源数据，尚未现场核验。"],
-    no_path:["No route is available for these access points and access rules. Try a different access point.","目前接入位置與開放規則下沒有可用路線，可嘗試更換接入位置。","当前接入位置与开放规则下没有可用路线，可尝试更换接入位置。"],
+    no_path:["No open route with complete sun exposure data connects these access points.","目前接入位置之間沒有日曬資料完整的開放路線。","当前接入位置之间没有日晒数据完整的开放路线。"],
     endpoint_unmatched:["The place or access point is unavailable. Please select again.","地點或接入位置不可用，請重新選擇。","地点或接入位置不可用，请重新选择。"],
     exposure_unavailable:["Exposure data is incomplete; strict evaluation is unavailable.","暴露資料不完整，無法進行嚴格評估。","暴露数据不完整，无法进行严格评估。"],
     coverageError:["Strict evaluation requires complete exposure for all {total} segments; {missing} are missing or failed. Use development mode for this snapshot.","嚴格評估要求全部 {total} 條分段都有完整暴露；目前 {missing} 條缺失或失敗。此快照請使用開發模式。","严格评估要求全部 {total} 条分段都有完整暴露；目前 {missing} 条缺失或失败。此快照请使用开发模式。"],

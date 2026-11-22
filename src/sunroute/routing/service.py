@@ -49,6 +49,22 @@ class RoutingService:
                  calendar: HolidayCalendar | None = None, exposure_provider: ExposureProvider | None = None):
         self.graph, self.provider, self.calendar, self.exposure = graph, cost_provider, calendar, exposure_provider
 
+    def routing_snapshot(self, timestamp, unknown_policy, exposure):
+        def eligible(segment_id):
+            if exposure is None:
+                return False
+            record = exposure.get_exposure(network_version=self.graph.network.version,
+                                           segment_id=segment_id, timestamp=timestamp)
+            if record is None:
+                return False
+            if (record.segment_id != segment_id or record.network_version != self.graph.network.version
+                    or aware_utc(record.timestamp) != aware_utc(timestamp)):
+                raise ContractError("exposure identity does not match routing snapshot")
+            return record.sun_fraction is not None and record.status not in {"missing", "failed"}
+
+        return self.graph.snapshot(timestamp, calendar=self.calendar, unknown_policy=unknown_policy,
+                                   segment_allowed=eligible)
+
     def route(self, request: RoutingRequest) -> RouteResult:
         return self._route(request)
 
@@ -74,7 +90,7 @@ class RoutingService:
                 raise ContractError("request network version does not match loaded network")
             origin, destination = _timed(timings, "endpoint_resolution", lambda: (resolve_node(self.graph, request.origin), resolve_node(self.graph, request.destination)))
             if snapshot is None:
-                snapshot = _timed(timings, "snapshot_setup", lambda: self.graph.snapshot(request.timestamp, calendar=self.calendar, unknown_policy=request.unknown_policy))
+                snapshot = _timed(timings, "snapshot_setup", lambda: self.routing_snapshot(request.timestamp, request.unknown_policy, exposure))
             query = RouteQuery(request.network_version, request.timestamp, alpha)
             # Baselines use the shared distance-only adapter even if a provider
             # was injected; alpha>0 may use the partner's CostProvider.
@@ -102,8 +118,8 @@ class RoutingService:
         def finish(*args):
             return ComparisonResult(*args, timings_ms={**timings, "total": (perf_counter() - started) * 1000})
 
-        snapshot = _timed(timings, "snapshot_setup", lambda: self.graph.snapshot(request.timestamp, calendar=self.calendar, unknown_policy=request.unknown_policy))
         exposure = CachedExposure(self.exposure) if self.exposure is not None else None
+        snapshot = _timed(timings, "snapshot_setup", lambda: self.routing_snapshot(request.timestamp, request.unknown_policy, exposure))
         baseline = self._route(replace(request, objective="shortest"), snapshot, exposure)
         if baseline.status != "ok":
             return finish(baseline.status, request.alpha, request.mode, baseline, None, None, baseline.message)

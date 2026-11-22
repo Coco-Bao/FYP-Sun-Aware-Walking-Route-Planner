@@ -51,11 +51,12 @@ class Application:
             if not isinstance(data, dict) or not required <= data.keys() or set(data) - required - optional:
                 raise ContractError("request requires version, origin, destination, timestamp and known optional fields")
             values = {**data, "timestamp": datetime.fromisoformat(data["timestamp"])}
+            service = RoutingService(self.graph, exposure_provider=self.exposure)
             endpoints = None
             if named:
                 if values["network_version"] != self.graph.network.version:
                     raise ContractError("request network version does not match loaded network")
-                snapshot = self.graph.snapshot(values["timestamp"], unknown_policy=values.get("unknown_policy", "exclude"))
+                snapshot = service.routing_snapshot(values["timestamp"], values.get("unknown_policy", "exclude"), self.exposure)
                 endpoints = {}
                 for role in ("origin", "destination"):
                     pid, entry = values.pop(role + "_place"), values.pop(role + "_entry", None)
@@ -66,7 +67,6 @@ class Application:
                     raise ContractError("configured exposure snapshot does not match request instant")
                 if request.mode == "evaluation":
                     self.exposure.require_evaluation_ready()
-            service = RoutingService(self.graph, exposure_provider=self.exposure)
             result = service.compare(request) if compare else service.route(request)
             payload = result.to_dict()
             if endpoints is not None: payload["endpoints"] = endpoints

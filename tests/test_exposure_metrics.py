@@ -133,26 +133,25 @@ class ExposureMetricsTests(unittest.TestCase):
         self.assertEqual(result.metrics.sunlit_reduction_m, 0)
         self.assertEqual(result.metrics.detour_distance_m, 0)
 
-    def test_missing_metrics_keep_partial_known_length_and_null_total(self):
-        self.data["records"][1].update(status="failed", sun_fraction=None)
-        service = RoutingService(self.g, exposure_provider=self.load())
-        result = service.compare(self.req)
-        self.assertEqual(result.status, "ok")
-        self.assertIsNone(result.baseline.sunlit_distance_m)
-        self.assertEqual(result.baseline.known_sunlit_distance_m, 3)
-        self.assertEqual(result.baseline.exposure_known_distance_m, 3)
-        self.assertEqual(result.baseline.exposure_status, "partial")
-        self.assertIsNone(result.metrics.sunlit_reduction_m)
-        self.assertIsNone(result.metrics.weighted_cost_change_m)
-        self.assertEqual(result.metrics.evidence, "incomplete")
+    def test_missing_segments_excluded_in_both_directions(self):
+        for fault in ("omit", "missing", "failed"):
+            data = envelope(self.g, "computed")
+            if fault == "omit":
+                data["records"].pop(1)
+            else:
+                data["records"][1].update(status=fault, sun_fraction=None)
+            service = RoutingService(self.g, exposure_provider=self.load(data))
+            for start, end in ((A, C), (C, A)):
+                for weight in (0, 2):
+                    result = service.compare(replace(self.req, origin=node_id(start),
+                                                     destination=node_id(end), alpha=weight))
+                    self.assertEqual(result.status, "ok")
+                    for route in (result.baseline, result.candidate):
+                        self.assertEqual(route.distance_m, 15)
+                        self.assertEqual(route.sunlit_distance_m, 0)
 
-    def test_no_provider_comparison_never_claims_sunlit_zero(self):
-        result = RoutingService(self.g).compare(self.req)
-        self.assertEqual(result.status, "ok")
-        self.assertIsNone(result.baseline.sunlit_distance_m)
-        self.assertIsNone(result.candidate.sunlit_distance_m)
-        self.assertEqual(result.metrics.evidence, "incomplete")
-        self.assertFalse(result.metrics.evaluation_eligible)
+    def test_no_provider_excludes_every_segment(self):
+        self.assertEqual(RoutingService(self.g).compare(self.req).status, "no_path")
 
     def test_zero_sun_and_zero_distance_denominators(self):
         for record in self.data["records"]: record.update(status="confirmed_covered", sun_fraction=0)
@@ -211,12 +210,9 @@ class ExposureMetricsTests(unittest.TestCase):
         snapshot = self.load()
         self.assertEqual(snapshot.coverage()["omitted_segments"], 3)
         result = RoutingService(self.g, exposure_provider=snapshot).compare(self.req)
-        self.assertEqual(result.metrics.evidence, "incomplete")
-        self.assertEqual(len(result.baseline.exposure_missing_edge_ids), 2)
+        self.assertEqual(result.status, "no_path")
         strict = RoutingService(self.g, exposure_provider=snapshot).compare(replace(self.req, mode="evaluation", alpha=0))
-        self.assertEqual(strict.status, "exposure_unavailable")
-        # Distance-only routing still works without B, including evaluation.
-        self.assertEqual(RoutingService(self.g).route(replace(self.req, mode="evaluation")).status, "ok")
+        self.assertEqual(strict.status, "no_path")
 
     def test_negative_reduction_and_overflow_are_not_hidden(self):
         result = RoutingService(self.g, exposure_provider=self.load()).compare(self.req)

@@ -128,14 +128,11 @@ class ApiTests(unittest.TestCase):
         self.assertIsNone(data["candidate"])
         self.assertIsNone(data["metrics"])
 
-    def test_no_exposure_fallback_and_strict_failure(self):
-        app = Application(self.graph)
-        code, data = app.query(self.request, compare=True)
-        self.assertEqual(code, 200)
-        self.assertIsNone(data["candidate"]["sunlit_distance_m"])
-        self.assertEqual(data["metrics"]["evidence"], "incomplete")
-        code, data = app.query({**self.request, "mode": "evaluation"}, compare=True)
-        self.assertEqual((code, data["status"]), (409, "exposure_unavailable"))
+    def test_no_snapshot_has_no_routable_edges(self):
+        for mode in ("development", "evaluation"):
+            code, data = Application(self.graph).query({**self.request, "mode": mode}, compare=True)
+            self.assertEqual((code, data["status"]), (404, "no_path"))
+            self.assertIsNone(data["metrics"])
 
     def test_malformed_duplicate_and_nonfinite_json_rejected(self):
         for raw in ("{", "[]", '{"alpha":NaN}', '{"alpha":1,"alpha":2}', '"text"'):

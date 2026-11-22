@@ -61,8 +61,8 @@ class DirectedMultiGraph:
         self.outgoing = MappingProxyType({nid:tuple(edges) for nid,edges in self.outgoing.items()})
 
     def snapshot(self, when: datetime, *, calendar: HolidayCalendar | None = None,
-                 unknown_policy: str = "exclude") -> GraphSnapshot:
-        return GraphSnapshot(self,when,calendar,unknown_policy)
+                 unknown_policy: str = "exclude", segment_allowed=None) -> GraphSnapshot:
+        return GraphSnapshot(self,when,calendar,unknown_policy,segment_allowed)
 
     def weak_components(self) -> list[set[str]]:
         neighbours = {n:set() for n in self.nodes}
@@ -85,7 +85,8 @@ class DirectedMultiGraph:
 
 
 class GraphSnapshot:
-    def __init__(self, graph: DirectedMultiGraph, when: datetime, calendar, unknown_policy: str):
+    def __init__(self, graph: DirectedMultiGraph, when: datetime, calendar, unknown_policy: str, segment_allowed=None):
+        self.segment_allowed = segment_allowed
         aware_utc(when)
         if unknown_policy not in {"exclude","error","allow"}:
             raise ContractError("unknown access policy must be exclude, error, or allow")
@@ -98,6 +99,10 @@ class GraphSnapshot:
             raise ContractError("edge is not part of this graph")
         if edge.edge_id in self.decisions:
             return self.decisions[edge.edge_id]
+        if self.segment_allowed is not None and not self.segment_allowed(edge.segment.segment_id):
+            result = EdgeAccess(edge.edge_id, "closed", False, ("exposure_unavailable",))
+            self.decisions[edge.edge_id] = result
+            return result
         provenance = self.graph.network.provenance[edge.segment.segment_id]
         route_ids = provenance.get("access_route_ids",[edge.segment.source_route_id])
         if not route_ids:

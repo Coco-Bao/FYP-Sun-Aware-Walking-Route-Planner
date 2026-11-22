@@ -5,7 +5,8 @@ import re
 import unittest
 from test_topology_graph import source, draft
 from sunroute.api import Application
-from sunroute.contracts import ContractError
+from sunroute.exposure_io import ExposureSnapshot
+from sunroute.contracts import ContractError, ExposureRecord
 from sunroute.network.graph import DirectedMultiGraph
 from sunroute.network.identifiers import node_id
 from sunroute.places import PlaceCatalog
@@ -72,8 +73,12 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual(TO_SIMPLIFIED,str.maketrans({pair[0]:pair[1] for pair in pairs}))
 
     def test_named_api_keeps_names_and_rejects_mixed_endpoints(self):
-        app=Application(self.graph)
+        network = self.graph.network
+        records = {s.segment_id: ExposureRecord(network.version, "fixture", s.segment_id, STAMP, "computed", 0)
+                   for s in network.segments}
+        app = Application(self.graph, ExposureSnapshot(network.version, "fixture", STAMP, records, frozenset(records)))
         request=dict(network_version=self.graph.network.version,origin_place="site:1",destination_place="station:2",timestamp=STAMP.isoformat())
+        self.assertEqual(Application(self.graph).query(request,compare=True)[0],422)
         code,result=app.query(request,compare=True)
         self.assertEqual(code,200)
         self.assertEqual(result["endpoints"]["origin"]["name"],"IFC")
