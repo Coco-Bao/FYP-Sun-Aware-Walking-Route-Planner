@@ -9,23 +9,12 @@ const t=(key,params)=>i18n.translate(language,key,params),placeName=place=>i18n.
 let data,view,fullView,initialTime,target="origin",generation=0,controller,drag,frame,resolved,shadeReady=false;
 let lastLayout={placed:[],omitted:[]};
 let lastResult=null,lastStatus={key:"loading",params:{},error:false},nearbyPlaces=[],shadeData;
-const entryDetails={origin:[],destination:[]};
 const metres=value=>value==null?t("unavailable"):`${value.toFixed(2)} m`;
 function renderStatus(){
   const params=Object.fromEntries(Object.entries(lastStatus.params).map(([k,v])=>[k,v?.place_id?placeName(v):v]));
   $("status").textContent=t(lastStatus.key,params);$("status").dataset.error=String(lastStatus.error);
 }
 function status(key,params={},error=false){lastStatus={key,params,error};renderStatus();}
-function entryLabel(entry,place){
-  const detail=(entry.access_details||[]).map(row=>["street","floor"].map(key=>language==="en"?(row[key+"_en"]||row[key]):language==="zh-Hans"?i18n.toSimplified(row[key]):row[key]).filter(Boolean).join(" · ")).filter(Boolean).join(" / ")||t("accessChannel");
-  return `${placeName(place)} · ${detail} · ${t("height",{height:entry.point_3d[2].toFixed(2)})}`;
-}
-function renderEntries(role){
-  const select=$(role+"-entry"),value=select.value;
-  select.replaceChildren(new Option(t("autoAccess"),""));
-  if(selections[role])for(const entry of entryDetails[role])select.append(new Option(entryLabel(entry,selections[role]),entry.entry_id));
-  select.value=[...select.options].some(o=>o.value===value)?value:"";
-}
 function renderSuggestions(role){
   const state=searches[role],list=$(role+"-suggestions");list.replaceChildren();
   for(const[index,place]of state.hits.entries()){
@@ -43,8 +32,8 @@ function applyLanguage(){
   document.documentElement.lang=language;document.title=t("title");$("language").value=language;
   document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
   for(const[role,key]of[["origin","originPlaceholder"],["destination","destinationPlaceholder"]]){
-    $(role).placeholder=t(key);$(role+"-entry").setAttribute("aria-label",t(role+"Access"));
-    if(selections[role])$(role).value=placeName(selections[role]);renderEntries(role);renderSuggestions(role);
+    $(role).placeholder=t(key);
+    if(selections[role])$(role).value=placeName(selections[role]);renderSuggestions(role);
   }
   for(const[id,key]of[["zoom-in","zoomIn"],["zoom-out","zoomOut"],["map","mapAria"]])$(id).setAttribute("aria-label",t(key));
   picking(target);chips();renderNearby();renderResult();renderStatus();
@@ -87,16 +76,9 @@ function invalidate(){
 function hideSuggestions(role){
   $(role+"-suggestions").hidden=true;$(role).setAttribute("aria-expanded","false");$(role).removeAttribute("aria-activedescendant");searches[role].index=-1;searches[role].serial++;
 }
-async function selectPlace(role,place){
+function selectPlace(role,place){
   place=data.places.find(p=>p.place_id===place.place_id)||place;
   selections[role]=place;$(role).value=placeName(place);hideSuggestions(role);searches[role].serial++;invalidate();
-  const revision=searches[role].entryRevision=(searches[role].entryRevision||0)+1;
-  entryDetails[role]=[];$(role+"-entry").value="";renderEntries(role);$(role+"-access").hidden=false;
-  try{
-    const response=await fetch("/api/place?place_id="+encodeURIComponent(place.place_id));if(!response.ok)throw Error("place");
-    const detail=await response.json();if(selections[role]?.place_id!==place.place_id||searches[role].entryRevision!==revision)return;
-    entryDetails[role]=detail.entries;renderEntries(role);
-  }catch{if(selections[role]?.place_id===place.place_id)status("entryError",{},true);}
 }
 async function suggestions(role){
   const state=searches[role],serial=++state.serial,query=$(role).value.trim();
@@ -112,12 +94,12 @@ async function ensureSelection(role){
   const query=$(role).value.trim(),response=await fetch("/api/places?q="+encodeURIComponent(query));if(!response.ok)throw Error("search");
   const result=await response.json();if($(role).value.trim()!==query)return false;
   const exact=result.places.filter(p=>p.exact_match);
-  if(exact.length===1){await selectPlace(role,exact[0]);return true;}
+  if(exact.length===1){selectPlace(role,exact[0]);return true;}
   await suggestions(role);status(exact.length>1?"ambiguous":"chooseSuggestion",{},true);return false;
 }
 for(const role of["origin","destination"]){
   let timer;
-  $(role).addEventListener("input",()=>{selections[role]=null;searches[role].serial++;$(role+"-access").hidden=true;invalidate();clearTimeout(timer);timer=setTimeout(()=>suggestions(role),140);});
+  $(role).addEventListener("input",()=>{selections[role]=null;searches[role].serial++;invalidate();clearTimeout(timer);timer=setTimeout(()=>suggestions(role),140);});
   $(role).addEventListener("focus",()=>{if(!selections[role])suggestions(role);});
   $(role).addEventListener("keydown",event=>{
     const state=searches[role],list=$(role+"-suggestions");
@@ -127,7 +109,6 @@ for(const role of["origin","destination"]){
       [...list.children].forEach((el,i)=>el.setAttribute("aria-selected",String(i===state.index)));$(role).setAttribute("aria-activedescendant",`${role}-hit-${state.index}`);list.children[state.index].scrollIntoView({block:"nearest"});
     }else if(event.key==="Enter"&&!list.hidden&&state.index>=0){event.preventDefault();selectPlace(role,state.hits[state.index]);}
   });
-  $(role+"-entry").onchange=invalidate;
 }
 document.addEventListener("click",event=>{for(const role of["origin","destination"])if(event.target!==$(role)&&!$(role+"-suggestions").contains(event.target))hideSuggestions(role);});
 
@@ -202,7 +183,7 @@ function renderResult(){
 function show(result){
   lastResult=result;const b=result.baseline,c=result.candidate;resolved=result.endpoints||null;
   $("routes").replaceChildren();draw(b,"baseline-line");draw(c,"candidate-line");$("results").hidden=false;renderResult();
-  if(result.status==="ok")status("complete",{from:selections.origin,to:selections.destination});else queryError(result);
+  status("complete",{from:selections.origin,to:selections.destination});
   const points=[...(b?.geometry_3d||[]),...(c?.geometry_3d||[])];for(const p of Object.values(selections).filter(Boolean))points.push(p.point_3d);
   if(points.length)setView(bounds(points));else scheduleMap();
 }
@@ -221,9 +202,8 @@ $("query").addEventListener("submit",async event=>{
     invalidate();hideSuggestions("origin");hideSuggestions("destination");const version=generation;controller=new AbortController();$("submit").disabled=true;status("calculating");
     try{
       const body={network_version:data.network_version,origin_place:selections.origin.place_id,destination_place:selections.destination.place_id,timestamp:queryTime(),alpha:Number($("alpha").value),mode:"development",unknown_policy:"exclude"};
-      for(const role of["origin","destination"])if($(role+"-entry").value)body[role+"_entry"]=$(role+"-entry").value;
       const response=await fetch("/api/compare",{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,body:JSON.stringify(body)});
-      const result=await response.json();if(version!==generation)return;if(result.baseline)show(result);else queryError(result);
+      const result=await response.json();if(version!==generation)return;if(response.ok&&result.status==="ok")show(result);else queryError(result);
     }finally{if(version===generation)$("submit").disabled=false;}
   }catch(error){if(error.name!=="AbortError")status("connectionError",{},true);}
 });
@@ -233,7 +213,6 @@ $("show-buildings").addEventListener("change",syncBuildings);
 $("pick-origin").onclick=()=>picking("origin");$("pick-destination").onclick=()=>picking("destination");
 $("swap").onclick=()=>{
   const a=selections.origin,b=selections.destination,at=$("origin").value,bt=$("destination").value;selections.origin=null;selections.destination=null;$("origin").value=bt;$("destination").value=at;
-  for(const role of["origin","destination"])$(role+"-access").hidden=true;
   if(b)selectPlace("origin",b);if(a)selectPlace("destination",a);invalidate();
 };
 function zoom(factor){if(!view)return;const[x,y,w,h]=view;setView([x+w*(1-factor)/2,y+h*(1-factor)/2,w*factor,h*factor]);}
@@ -263,13 +242,12 @@ applyLanguage();
         drawShade(shade);
       }catch{status("shadeError",{},true);}
     }
-    // Named query links reopen a reproducible preview without exposing node IDs.
+    // Named links can prefill the form. The user starts the comparison.
     const preset=new URLSearchParams(location.search),from=preset.get("from"),to=preset.get("to");
     if(from&&to&&from.length<=100&&to.length<=100){
       $("origin").value=from;$("destination").value=to;
       const weight=preset.get("alpha");
       if(weight!==null&&weight.trim()!==""&&Number.isFinite(Number(weight))&&Number(weight)>=0)$("alpha").value=String(Number(weight));
-      $("query").requestSubmit();
     }
   }catch{data=null;status("loadError",{},true);applyLanguage();}
 })();
