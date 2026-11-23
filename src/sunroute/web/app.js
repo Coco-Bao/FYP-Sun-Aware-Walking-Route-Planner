@@ -99,34 +99,182 @@ for(const role of["origin","destination"]){
 }
 document.addEventListener("click",event=>{for(const role of["origin","destination"])if(event.target!==$(role)&&!$(role+"-suggestions").contains(event.target))hideSuggestions(role);});
 
-// Omit labels with no free slot instead of painting over roads or buildings.
+let footprints=[], streetSegments=[];
+const nameKey=text=>(text||"").trim().toLowerCase();
+const culture=/tai kwun|police married quarters|^pmq$|heritage|museum/i;
+const amenity=/lavatory|toilet|public convenience|coffee|café|cafe|library|clinic/i;
+function indexMapLabels(){
+  const ids=new Map(data.places.map(p=>[p.place_id,p]));
+  const names=new Map();
+  for(const p of data.places.filter(p=>p.kind!=="street"))
+    for(const n of [p.name,p.name_en].filter(Boolean)){
+      const key=nameKey(n); if(!names.has(key))names.set(key,[]); names.get(key).push(p);
+    }
+  footprints=[];
+  for(const b of data.buildings) for(const rings of b.geometry_2d){
+    const anchor=SunrouteLabels.interior(rings);
+    if(!anchor) continue;
+    const matches=names.get(nameKey(b.name_en))||names.get(nameKey(b.name))||[];
+    const place=ids.get("building:"+b.building_id)||matches.find(p=>Math.hypot(p.point_3d[0]-anchor[0],p.point_3d[1]-anchor[1])<65);
+    footprints.push({rings,anchor,extent:SunrouteLabels.extent(rings[0]),place,building:b});
+  }
+  streetSegments=data.segments.filter(s=>ids.has(s.street_id)).map(s=>({points:s.geometry_3d,place:ids.get(s.street_id),extent:SunrouteLabels.extent(s.geometry_3d)}));
+}
+// Use recognised landmarks with matching outlines in the pilot area.
+const overviewBuildings=new Set([
+  "ifc", "international finance centre", "ifc mall (hong kong station)",
+  "one international finance centre", "two international finance centre",
+  "exchange square", "one exchange square",
+  "central market", "tai kwun", "barrack block", "pmq", "police married quarters",
+  "hsbc main building", "bank of china tower", "city hall",
+]);
+const neighbourhoodBuildings=/\b(mall|shopping centre|market|museum|library|clinic|post office|police station|government offices|church|public toilet|court)\b/i;
+function buildingLabelPriority(names,landmark,zoom,span){
+  if(landmark)return 104;
+  if(zoom>=1.4 && names.some(name=>neighbourhoodBuildings.test(name)))return 74;
+  if(zoom>=2.5 && span>=(zoom>=4?8:24))return 49+Math.min(10,span/8);
+  return 0;
+}
+const buildingLabelFont='system-ui, "Microsoft YaHei", sans-serif';
+const streetLabelFont="system-ui";
+function labelStyle(p,landmark,span){
+  if(p.kind==="station") return {size:14,weight:700,icon:"Ⓜ ",family:buildingLabelFont};
+  if(landmark) return {size:span>=85?17:15,weight:750,icon:culture.test(p.name_en)?"▥ ":"",family:buildingLabelFont};
+  if(p.kind==="street") return {size:11,weight:500,icon:"",family:streetLabelFont};
+  const icon=p.importance<75 && /coffee|café|cafe/i.test(p.name_en)?"☕ ":"";
+  return {size:12,weight:550,icon,family:buildingLabelFont};
+}
+function labelPriority(p){
+  if(p.kind==="station") return 110;
+  if(culture.test(p.name_en)) return 98;
+  if(p.importance<75 && amenity.test(p.name_en)) return 42;
+  return p.importance;
+}
+// Clip a name-sized section around the middle of the actual walking geometry.
+function streetPath(points,length){
+  const distances=[0];
+  for(let i=1;i<points.length;i++) distances.push(distances[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
+  const total=distances.at(-1);
+  if(total<length) return null;
+  const start=(total-length)/2,end=start+length,path=[];
+  for(let i=1;i<points.length;i++){
+    const a=distances[i-1],b=distances[i];
+    if(b<=start||a>=end||b===a) continue;
+    const point=d=>points[i-1].map((v,k)=>v+(points[i][k]-v)*(d-a)/(b-a));
+    if(!path.length)path.push(point(Math.max(start,a)));
+    path.push(point(Math.min(end,b)));
+  }
+  if(path.length<2 || Math.hypot(path.at(-1)[0]-path[0][0],path.at(-1)[1]-path[0][1])<length*.88) return null;
+  return path[0][0]>path.at(-1)[0]?path.reverse():path;
+}
+const measure=document.createElement("canvas").getContext("2d");
+// Keep words intact in English; Chinese names may wrap between characters.
+function twoLineLabel(name,style){
+  const words=name.includes(" ")?name.trim().split(/\s+/):Array.from(name);
+  if(words.length<2 || (!name.includes(" ") && !/[\u3400-\u9fff]/u.test(name)))return null;
+  const joiner=name.includes(" ")?" ":"";
+  let best=null;
+  for(let i=1;i<words.length;i++){
+    const lines=[style.icon+words.slice(0,i).join(joiner),words.slice(i).join(joiner)];
+    const width=Math.ceil(Math.max(...lines.map(line=>measure.measureText(line).width)))+4;
+    if(!best || width<best.width)best={lines,width,height:Math.ceil(style.size*2.24)+3};
+  }
+  return best;
+}
+function footprintLabelName(place,building){
+  if(language!=="zh-Hans")return placeName(place);
+  // The routing catalog and the building outline can have different source names.
+  const chineseName=[place.name,building.name].find(name=>/\p{Script=Han}/u.test(name||""));
+  return chineseName?i18n.toSimplified(chineseName):"";
+}
 function renderLabels(){
-  if(!data||!view)return;const matrix=svg.getScreenCTM();if(!matrix)return;
-  const rect=svg.getBoundingClientRect(),width=rect.width,height=rect.height;
-  const project=p=>{const q=new DOMPoint(p[0],-p[1]).matrixTransform(matrix);return[q.x-rect.left,q.y-rect.top];};
-  const mpp=Math.max(view[2]/width,view[3]/height),threshold=mpp>2?95:mpp>.8?75:mpp>.25?50:0;
-  const ctx=document.createElement("canvas").getContext("2d");ctx.font="600 12px system-ui";
-  const selected=new Set(Object.values(selections).filter(Boolean).map(p=>p.place_id));
-  const visible=data.places.filter(p=>p.importance>=threshold||selected.has(p.place_id)).map(p=>({...p,display_name:placeName(p),screen:project(p.point_3d),width:Math.min(184,Math.ceil(ctx.measureText(placeName(p)).width)+12),height:24,selected:selected.has(p.place_id)}));
-  const roads=[];
-  for(const segment of data.segments)for(let i=1;i<segment.geometry_3d.length;i++)roads.push([project(segment.geometry_3d[i-1]),project(segment.geometry_3d[i])]);
+  if(!data||!view)return;
+  const m=svg.getScreenCTM();if(!m||!m.a)return;
+  const rect=svg.getBoundingClientRect(),width=rect.width,height=rect.height,mpp=1/m.a;
+  const zoom=m.a/Math.min(width/fullView[2],height/fullView[3]);
+  const project=p=>[m.a*p[0]+m.e-rect.left,-m.d*p[1]+m.f-rect.top];
+  const world={x:(rect.left-m.e)/m.a,y:(m.f-rect.bottom)/m.d,w:width/m.a,h:height/m.d};
+  const visible=[],buildings=[],matched=new Set(),roads=[];
+  const showBuildings=$("show-buildings").checked;
+  function label(p,screen,{displayName=placeName(p),...extra}={}){
+    const style=labelStyle(p,extra.landmark,extra.span);
+    const name=displayName;
+    measure.font=style.weight+" "+style.size+"px "+style.family;
+    return {...p,...extra,screen,display_name:name,style,importance:labelPriority(p),selected:Object.values(selections).some(s=>s?.place_id===p.place_id),
+      width:Math.ceil(measure.measureText(style.icon+name).width)+4,height:style.size+5};
+  }
+  for(const f of footprints){
+    if(!SunrouteLabels.intersects(world,f.extent))continue;
+    const rings=f.rings.map(r=>r.map(project));
+    buildings.push(rings);
+    const p=f.place||{place_id:"outline:"+f.building.building_id,name:f.building.name,name_en:f.building.name_en||"",kind:"building",importance:38};
+    if(f.place)matched.add(p.place_id);
+    if(!showBuildings)continue;
+    const displayName=footprintLabelName(p,f.building);
+    if(!displayName)continue;
+    const span=Math.max(f.extent.w,f.extent.h)/mpp;
+    const names=[p.name,p.name_en,f.building.name,f.building.name_en].map(nameKey);
+    const landmark=p.kind!=="station"&&names.some(name=>overviewBuildings.has(name));
+    const item=label(p,project(f.anchor),{rings,landmark,span,displayName,contextOnly:!f.place});
+    const priority=p.kind==="station"?item.importance:buildingLabelPriority(names,landmark,zoom,span);
+    if(priority||item.selected){
+      item.importance=priority;
+      item.wrap=twoLineLabel(item.display_name,item.style);
+      visible.push(item);
+    }
+  }
+  for(const p of data.places){
+    // Buildings and sites need an identified outline. A station may instead
+    // use its transit position, and the artificial map has no building layer.
+    const pointLabel=p.kind==="station"||data.artificial_geometry;
+    if(matched.has(p.place_id)||p.kind==="street"||!pointLabel)continue;
+    const item=label(p,project(p.point_3d));
+    if(item.selected||item.importance>=(mpp>2?70:mpp>1?50:0))visible.push(item);
+  }
+  if(mpp<1.8) for(const s of streetSegments){
+    if(!SunrouteLabels.intersects(world,s.extent))continue;
+    const item=label(s.place,[0,0]),path=streetPath(s.points.map(project),item.width+6);
+    if(!path)continue;
+    const box=SunrouteLabels.extent(path),pad=item.height/2;
+    visible.push({...item,path,importance:55,screen:[box.x+box.w/2,box.y+box.h/2],width:box.w+2*pad,height:box.h+2*pad});
+  }
   for(const line of $("routes").children){
-    const points=[...line.points].map(p=>{const q=new DOMPoint(p.x,p.y).matrixTransform(matrix);return[q.x-rect.left,q.y-rect.top];});
+    const points=Array.from(line.points,p=>project([p.x,-p.y]));
     for(let i=1;i<points.length;i++)roads.push([points[i-1],points[i]]);
   }
-  const buildings=[];if($("show-buildings").checked)for(const b of data.buildings)for(const polygon of b.geometry_2d)buildings.push(polygon.map(ring=>ring.map(project)));
   const legend=document.querySelector(".map-key").getBoundingClientRect();
-  const reserved=[{x:legend.left-rect.left-5,y:legend.top-rect.top-5,w:legend.width+10,h:legend.height+10}];
-  for(const role of["origin","destination"]){const point=resolved?.[role]?.entry.point_3d||selections[role]?.point_3d;if(point){const[x,y]=project(point);reserved.push({x:x-9,y:y-9,w:18,h:18});}}
-  lastLayout=SunrouteLabels.layout({width,height,places:visible,roads,buildings,reserved,maxLabels:mpp>2?10:mpp>.8?20:36,maxOffset:mpp>2?210:115});
-  $("place-labels").replaceChildren();$("label-leaders").replaceChildren();
-  for(const p of lastLayout.placed){
-    const button=document.createElement("button");button.type="button";button.className="place-label "+p.kind;button.textContent=p.display_name;button.title=placeName(p);button.dataset.placeId=p.place_id;
-    for(const[k,v]of Object.entries({left:p.box.x,top:p.box.y,width:p.box.w,height:p.box.h}))button.style[k]=v+"px";
-    button.onclick=()=>{selectPlace(target,p);picking(target==="origin"?"destination":"origin");};$("place-labels").append(button);
-    const q=new DOMPoint(rect.left+p.box.x+p.box.w/2,rect.top+p.box.y+p.box.h/2).matrixTransform(matrix.inverse());
-    $("label-leaders").append(element("line",{x1:p.point_3d[0],y1:-p.point_3d[1],x2:q.x,y2:q.y,class:"label-leader"}));
+  const reserved=[{x:legend.left-rect.left-3,y:legend.top-rect.top-3,w:legend.width+6,h:legend.height+6}];
+  for(const role of ["origin","destination"]){
+    const point=resolved?.[role]?.entry.point_3d||selections[role]?.point_3d;
+    if(point){const [x,y]=project(point);reserved.push({x:x-9,y:y-9,w:18,h:18});}
   }
+  lastLayout=SunrouteLabels.layout({width,height,places:visible,roads,buildings,reserved,maxLabels:Math.max(8,Math.ceil(width*height/(mpp>2?16000:mpp>1?10000:6000)))});
+  const fragment=document.createDocumentFragment();
+  for(const p of lastLayout.placed){
+    const el=document.createElement(p.contextOnly?"span":"button");
+    el.className="place-label "+p.kind;
+    if(p.landmark)el.classList.add("landmark-label");
+    el.title=p.display_name;
+    if(!p.contextOnly){
+      el.type="button";el.dataset.placeId=p.place_id;el.setAttribute("aria-label",p.display_name);
+      el.onclick=()=>{selectPlace(target,p);picking(target==="origin"?"destination":"origin");};
+    }
+    Object.assign(el.style,{left:(p.box.x+(p.box.w-p.width)/2)+"px",top:(p.box.y+(p.box.h-p.height)/2)+"px",width:p.width+"px",height:p.height+"px",fontSize:p.style.size+"px",fontWeight:p.style.weight,fontFamily:p.style.family});
+    if(p.angle)el.style.transform="rotate("+p.angle+"rad)";
+    if(p.path){
+      const drawing=element("svg",{"aria-hidden":"true"});
+      const id="street-path-"+fragment.childElementCount;
+      const d=p.path.map(([x,y],i)=>(i?"L":"M")+(x-p.box.x)+","+(y-p.box.y)).join(" ");
+      drawing.append(element("path",{id,d,fill:"none"}));
+      const text=element("text",{"text-anchor":"middle",dy:"0.32em"});
+      const along=element("textPath",{href:"#"+id,startOffset:"50%"});
+      along.textContent=p.display_name;text.append(along);drawing.append(text);el.append(drawing);
+    }else if(p.lines){
+      for(const line of p.lines){const row=document.createElement("span");row.textContent=line;el.append(row);}
+    }else el.textContent=p.style.icon+p.display_name;
+    fragment.append(el);
+  }
+  $("place-labels").replaceChildren(fragment);
 }
 function draw(route,className){if(route?.status==="ok")$("routes").append(element("polyline",{points:route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`route-line ${className}`}));}
 function sunShare(route){return route?.sunlit_distance_m==null||!route.distance_m?t("shareUnavailable"):`${(100*route.sunlit_distance_m/route.distance_m).toFixed(1)}%`;}
@@ -208,6 +356,7 @@ applyLanguage();
   if(location.protocol==="file:"){$("file-help").hidden=false;status("fileStatus",{},true);applyLanguage();return;}
   try{
     const response=await fetch("/api/network");if(!response.ok)throw Error("network");data=await response.json();if(data.ui_version!=="multilingual-places-v1")throw Error("restart old server");
+    indexMapLabels();
     const buildings=document.createDocumentFragment();
     for(const b of data.buildings)for(const polygon of b.geometry_2d){const d=polygon.map(ring=>ring.map((p,i)=>`${i?"L":"M"}${p[0]},${-p[1]}`).join(" ")+" Z").join(" ");buildings.append(element("path",{d,class:"building-shape","fill-rule":"evenodd"}));}
     $("buildings").append(buildings);$("building-control").hidden=!data.buildings.length;

@@ -31,11 +31,12 @@ class Application:
         if shade_map is not None and (exposure is None or shade_map.get("network_version") != graph.network.version or shade_map.get("exposure_version") != exposure.exposure_version or shade_map.get("timestamp") != exposure.timestamp.isoformat()):
             raise ContractError("shade map belongs to a different network or exposure snapshot")
         self.shade_map = shade_map
+        streets = {rid: p.place_id for p in self.places.places.values() if p.kind == "street" for rid in p.route_ids}
         self.map = dict(network_version=graph.network.version, horizontal_crs="EPSG:2326", vertical_crs="EPSG:5738",
                         ui_version="multilingual-places-v1", map_context_sha256=(map_context or {}).get("features_sha256"),
                         artificial_geometry=artificial_geometry, field_validation_complete=False,
                         nodes=[dict(node_id=nid, point_3d=point) for nid, point in sorted(graph.nodes.items())],
-                        segments=[dict(segment_id=s.segment_id, geometry_3d=s.geometry_3d) for s in graph.network.segments],
+                        segments=[dict(segment_id=s.segment_id, geometry_3d=s.geometry_3d, street_id=streets.get(s.source_route_id)) for s in graph.network.segments],
                         places=self.places.map_places(), buildings=(map_context or {}).get("buildings", []),
                         exposure=dict(timestamp=exposure.timestamp.isoformat(), exposure_version=exposure.exposure_version,
                                       coverage=exposure.coverage()) if exposure else None,

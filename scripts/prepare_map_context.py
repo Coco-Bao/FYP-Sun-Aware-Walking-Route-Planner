@@ -33,6 +33,9 @@ def main(argv=None):
         geometry = [[[[float(p[0]),float(p[1])] for p in ring.coords] for ring in [poly.exterior,*poly.interiors]] for poly in polygons]
         buildings.append(dict(building_id=int(row.BuildingID) if row.BuildingID is not None and str(row.BuildingID)!="nan" else None,
                               geometry_2d=geometry))
+        names = [v.strip() if isinstance(v, str) else "" for v in (row.BuildingNameTC, row.BuildingNameEN)]
+        if any(names):
+            buildings[-1].update(name=names[0] or names[1], name_en=names[1])
     payload = dict(network_version=network.version, horizontal_crs="EPSG:2326", source="Building_Outline.gdb/Building",
                    geometry_simplification_m=.4, buildings=buildings)
     canonical = json.dumps(buildings, sort_keys=True, separators=(",", ":")).encode()
