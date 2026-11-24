@@ -66,8 +66,24 @@ reproduce the original treatment and compare its exposure and routing results.
    CSV bounds are n_sunlit/n and (n_sunlit+n_uncertain)/n.
 
 Equal 3D interval lengths make count ratios approximate length ratios. α is not
-an input. WeatherProof=1 remains candidate_covered and does not skip geometry.
-The current model emits computed or missing, not confirmed_covered.
+an input. Before ray tests, `Location=2` gives fixed cover (`indoor`); otherwise
+`FeatureType=2` with `WeatherProof=1` gives fixed cover (`covered_footbridge`).
+Synthetic endpoint connectors do not inherit a cover assertion. These segments
+skip ray tests, emit shaded samples and `confirmed_covered` with sun_fraction=0.
+Other segments retain geometric classification. No network topology or cost
+formula is changed. `segments.csv` records `fixed_cover_source`, and summary.json
+records the policy and counts. New outputs use a distinct v2 model version.
+
+`/api/network` exposes `fixed_cover_source` on each segment. `/api/shade` exposes
+segment_id and fixed_cover_source on each piece; legacy outputs without the
+policy still load using their original computed/missing semantics. The map draws
+fixed cover in purple, geometric shade in blue, and direct sun in orange. Covered
+footbridges retain their rail outlines with a purple centre. Fixed cover never
+enters the blue shade drawing path.
+
+Current local pilot output: `data/processed/exposure-fixed-cover-2026-11-24`.
+Start with `--exposure` pointing to its exposure_snapshot.development.json and
+`--shade-output` pointing to that same directory. Old snapshots remain separate.
 
 ## Outputs and dictionary
 
@@ -97,6 +113,7 @@ The current model emits computed or missing, not confirmed_covered.
 | samples_sunlit / samples_shaded / samples_uncertain | Interval counts |
 | sun_fraction | Available ratio; empty CSV field when uncertain |
 | sun_fraction_lower / sun_fraction_upper | Uncertainty bounds, not statistical confidence intervals |
+| fixed_cover_source | indoor / covered_footbridge; empty for geometrically classified segments |
 
 The snapshot uses the strict contract in docs/ab-interface-v1.md. Under the zero
 policy the assumption is recorded in summary.json; any remaining missing exposure

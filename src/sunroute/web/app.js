@@ -9,12 +9,23 @@ const t=(key,params)=>i18n.translate(language,key,params),placeName=place=>i18n.
 let data,view,fullView,initialTime,target="origin",generation=0,controller,drag,frame,resolved,shadeReady=false;
 let lastLayout={placed:[],omitted:[]};
 let lastResult=null,lastStatus={key:"loading",params:{},error:false},shadeData;
-const metres=value=>value==null?t("unavailable"):`${value.toFixed(2)} m`;
+let selectedRoute="candidate";
+const metres=value=>value==null?t("unavailable"):`${Math.round(value)} m`;
+const metresExact=value=>value==null?t("unavailable"):`${value.toFixed(1)} m`;
 function renderStatus(){
   const params=Object.fromEntries(Object.entries(lastStatus.params).map(([k,v])=>[k,v?.place_id?placeName(v):v]));
   $("status").textContent=lastStatus.key?t(lastStatus.key,params):"";$("status").dataset.error=String(lastStatus.error);
 }
 function status(key,params={},error=false){lastStatus={key,params,error};renderStatus();}
+function syncAlphaUI(){
+  const slider=$("alpha-slider");
+  const min=Number(slider.min)||0,max=Number(slider.max)||10;
+  const raw=Number($("alpha").value);
+  const clamped=Number.isFinite(raw)?Math.max(min,Math.min(max,raw)):min;
+  slider.value=String(clamped);
+  const pct=((clamped-min)/(max-min))*100;
+  slider.style.setProperty("--pct",pct.toFixed(1)+"%");
+}
 function renderSuggestions(role){
   const state=searches[role],list=$(role+"-suggestions");list.replaceChildren();
   for(const[index,place]of state.hits.entries()){
@@ -31,7 +42,10 @@ function applyLanguage(){
     $(role).placeholder=t(key);
     if(selections[role])$(role).value=placeName(selections[role]);renderSuggestions(role);
   }
-  for(const[id,key]of[["zoom-in","zoomIn"],["zoom-out","zoomOut"],["map","mapAria"]])$(id).setAttribute("aria-label",t(key));
+  for(const[id,key]of[["zoom-in","zoomIn"],["zoom-out","zoomOut"],["map","mapAria"],["pick-origin","pickOrigin"],["pick-destination","pickDestination"],["swap","swap"],["alpha-slider","alpha"]]){
+    const el=$(id);
+    if(el){el.setAttribute("aria-label",t(key));if(id.startsWith("pick-")||id==="swap")el.title=t(key);}
+  }
   picking(target);renderResult();renderStatus();
   if(data){
     $("building-info").textContent=t("buildingInfo",{count:data.buildings.length});
@@ -43,17 +57,24 @@ function element(tag,attrs){const el=document.createElementNS(ns,tag);for(const 
 function bounds(points){
   let x=Infinity,y=Infinity,X=-Infinity,Y=-Infinity;
   for(const p of points){x=Math.min(x,p[0]);X=Math.max(X,p[0]);y=Math.min(y,-p[1]);Y=Math.max(Y,-p[1]);}
-  const pad=Math.max(X-x,Y-y,1)*.14;return[x-pad,y-pad,Math.max(X-x,1)+2*pad,Math.max(Y-y,1)+2*pad];
+  const w=Math.max(X-x,1),h=Math.max(Y-y,1),pad=Math.max(w,h)*.16;
+  // Offset slightly right on desktop so full-area framing sits cleanly beside the left floating card.
+  const desktopOffset=window.innerWidth>720?w*0.18:0;
+  return[x-pad-desktopOffset,y-pad,w+2*pad+desktopOffset,h+2*pad];
 }
 function scheduleMap(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=null;renderLabels();markers();});}
 function setView(v){view=v;svg.setAttribute("viewBox",v.join(" "));scheduleMap();}
-function picking(role){target=role;}
+function picking(role){
+  target=role;
+  $("pick-origin").classList.toggle("picking-active",role==="origin");
+  $("pick-destination").classList.toggle("picking-active",role==="destination");
+}
 function markers(){
   $("markers").replaceChildren();if(!view||!data)return;
   const scale=Math.max(view[2]/Math.max(svg.clientWidth,1),view[3]/Math.max(svg.clientHeight,1));
-  for(const[role,color]of[["origin","#205944"],["destination","#b46034"]]){
+  for(const[role,color]of[["origin","#186446"],["destination","#cf5248"]]){
     const p=resolved?.[role]?.entry.point_3d||selections[role]?.point_3d;
-    if(p)$("markers").append(element("circle",{cx:p[0],cy:-p[1],r:scale*7,fill:color,class:"marker"}));
+    if(p)$("markers").append(element("circle",{cx:p[0],cy:-p[1],r:scale*7.5,fill:color,class:"marker"}));
   }
 }
 function invalidate(){
@@ -97,7 +118,29 @@ for(const role of["origin","destination"]){
     }else if(event.key==="Enter"&&!list.hidden&&state.index>=0){event.preventDefault();selectPlace(role,state.hits[state.index]);}
   });
 }
-document.addEventListener("click",event=>{for(const role of["origin","destination"])if(event.target!==$(role)&&!$(role+"-suggestions").contains(event.target))hideSuggestions(role);});
+document.addEventListener("click",event=>{
+  for(const role of["origin","destination"])if(event.target!==$(role)&&!$(role+"-suggestions").contains(event.target))hideSuggestions(role);
+  const pop=$("layers-popover"),btn=$("layers-toggle");
+  if(!pop.hidden&&!pop.contains(event.target)&&!btn.contains(event.target)){pop.hidden=true;btn.setAttribute("aria-expanded","false");scheduleMap();}
+});
+
+$("layers-toggle").addEventListener("click",()=>{
+  const pop=$("layers-popover");
+  const willOpen=pop.hidden;
+  pop.hidden=!willOpen;
+  $("layers-toggle").setAttribute("aria-expanded",String(willOpen));
+  scheduleMap();
+});
+
+$("alpha-slider").addEventListener("input",()=>{
+  $("alpha").value=$("alpha-slider").value;
+  syncAlphaUI();
+});
+$("alpha-slider").addEventListener("change",()=>{
+  $("alpha").value=$("alpha-slider").value;
+  syncAlphaUI();
+  invalidate();
+});
 
 let footprints=[], streetSegments=[];
 const nameKey=text=>(text||"").trim().toLowerCase();
@@ -132,13 +175,13 @@ const neighbourhoodBuildings=/\b(mall|shopping centre|market|museum|library|clin
 function buildingLabelPriority(names,landmark,zoom,span){
   if(landmark)return 104;
   if(zoom>=1.4 && names.some(name=>neighbourhoodBuildings.test(name)))return 74;
-  if(zoom>=2.5 && span>=(zoom>=4?8:24))return 49+Math.min(10,span/8);
+  if(zoom>=1.5 && span>=(zoom>=3?12:28))return 49+Math.min(10,span/8);
   return 0;
 }
-const buildingLabelFont='system-ui, "Microsoft YaHei", sans-serif';
+const buildingLabelFont='-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
 const streetLabelFont="system-ui";
 function labelStyle(p,landmark,span){
-  if(p.kind==="station") return {size:14,weight:700,icon:"Ⓜ ",family:buildingLabelFont};
+  if(p.kind==="station") return {size:14,weight:700,icon:"",family:buildingLabelFont};
   if(landmark) return {size:span>=85?17:15,weight:750,icon:culture.test(p.name_en)?"▥ ":"",family:buildingLabelFont};
   if(p.kind==="street") return {size:11,weight:500,icon:"",family:streetLabelFont};
   const icon=p.importance<75 && /coffee|café|cafe/i.test(p.name_en)?"☕ ":"";
@@ -146,11 +189,11 @@ function labelStyle(p,landmark,span){
 }
 function labelPriority(p){
   if(p.kind==="station") return 110;
+  if(p.kind==="footbridge"||p.kind==="subway")return 43;
   if(culture.test(p.name_en)) return 98;
   if(p.importance<75 && amenity.test(p.name_en)) return 42;
   return p.importance;
 }
-// Clip a name-sized section around the middle of the actual walking geometry.
 function streetPath(points,length){
   const distances=[0];
   for(let i=1;i<points.length;i++) distances.push(distances[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]));
@@ -168,7 +211,6 @@ function streetPath(points,length){
   return path[0][0]>path.at(-1)[0]?path.reverse():path;
 }
 const measure=document.createElement("canvas").getContext("2d");
-// Keep words intact in English; Chinese names may wrap between characters.
 function twoLineLabel(name,style){
   const words=name.includes(" ")?name.trim().split(/\s+/):Array.from(name);
   if(words.length<2 || (!name.includes(" ") && !/[\u3400-\u9fff]/u.test(name)))return null;
@@ -183,9 +225,26 @@ function twoLineLabel(name,style){
 }
 function footprintLabelName(place,building){
   if(language!=="zh-Hans")return placeName(place);
-  // The routing catalog and the building outline can have different source names.
   const chineseName=[place.name,building.name].find(name=>/\p{Script=Han}/u.test(name||""));
   return chineseName?i18n.toSimplified(chineseName):"";
+}
+function facilityIconKind(p){
+  return p.kind==="transport"?({FTE:"ferry",BTE:"bus",TST:"tram"}[p.terminal_type]||"transport"):p.kind;
+}
+function facilityIcon(p){
+  const drawing=element("svg",{viewBox:"0 0 24 24","aria-hidden":"true"});
+  const paths={
+    station:"M12 2V22M3.5 3C4 7.5 7.5 10 12 10S20 7.5 20.5 3M3.5 21C4 16.5 7.5 14 12 14S20 16.5 20.5 21",
+    footbridge:"M3 19V11H21V19M7 11V5H17V11M2 19H6M18 19H22M9 7H15M8 15H16",
+    subway:"M4 4V9H9V14H14V19H20M15 5H21M18 2V9",
+    ferry:"M3 13H21L17 19H7ZM7 13V7H17V13M10 7V3H14V7M3 22Q6 19 9 22Q12 19 15 22Q18 19 21 22",
+    bus:"M6 3H18Q20 3 20 5V18H4V5Q4 3 6 3ZM4 11H20M8 6H16M7 15H8M16 15H17M6 18V21M18 18V21",
+    tram:"M12 1L16 4L12 7L8 4ZM12 7V9M4 9H20V18H4ZM9 9V15M15 9V15M4 15H20M7 18V20M17 18V20M2 23H22",
+    transport:"M5 4H19V20H5ZM9 8H15M12 8V17"
+  };
+  const kind=facilityIconKind(p);
+  drawing.append(element("path",{d:paths[kind]||paths.transport,fill:"none",stroke:"currentColor","stroke-width":kind==="station"?3:1.7,"stroke-linecap":kind==="station"?"butt":"round","stroke-linejoin":"round"}));
+  return drawing;
 }
 function renderLabels(){
   if(!data||!view)return;
@@ -195,9 +254,12 @@ function renderLabels(){
   const project=p=>[m.a*p[0]+m.e-rect.left,-m.d*p[1]+m.f-rect.top];
   const world={x:(rect.left-m.e)/m.a,y:(m.f-rect.bottom)/m.d,w:width/m.a,h:height/m.d};
   const visible=[],buildings=[],matched=new Set(),roads=[];
+  const isSelected=p=>Object.values(selections).some(s=>s?.place_id===p.place_id);
+  const display=p=>SunrouteLabels.poiDisplay(p,mpp,isSelected(p));
   const showBuildings=$("show-buildings").checked;
   function label(p,screen,{displayName=placeName(p),...extra}={}){
     const style=labelStyle(p,extra.landmark,extra.span);
+    if(p.kind==="station"&&mpp>2)style.size=12;
     const name=displayName;
     measure.font=style.weight+" "+style.size+"px "+style.family;
     return {...p,...extra,screen,display_name:name,style,importance:labelPriority(p),selected:Object.values(selections).some(s=>s?.place_id===p.place_id),
@@ -206,30 +268,31 @@ function renderLabels(){
   for(const f of footprints){
     if(!SunrouteLabels.intersects(world,f.extent))continue;
     const rings=f.rings.map(r=>r.map(project));
-    buildings.push(rings);
+    if(showBuildings)buildings.push(rings);
     const p=f.place||{place_id:"outline:"+f.building.building_id,name:f.building.name,name_en:f.building.name_en||"",kind:"building",importance:38};
-    if(f.place)matched.add(p.place_id);
+    if(p.kind==="station"||p.kind==="transport")continue;
+    if(mpp>6&&!isSelected(p))continue;
     if(!showBuildings)continue;
     const displayName=footprintLabelName(p,f.building);
     if(!displayName)continue;
     const span=Math.max(f.extent.w,f.extent.h)/mpp;
     const names=[p.name,p.name_en,f.building.name,f.building.name_en].map(nameKey);
     const landmark=p.kind!=="station"&&names.some(name=>overviewBuildings.has(name));
-    const item=label(p,project(f.anchor),{rings,landmark,span,displayName,contextOnly:!f.place});
+    const item=label(p,project(f.anchor),{rings,landmark,span,displayName,contextOnly:!f.place,allowOutside:true});
     const priority=p.kind==="station"?item.importance:buildingLabelPriority(names,landmark,zoom,span);
     if(priority||item.selected){
       item.importance=priority;
       item.wrap=twoLineLabel(item.display_name,item.style);
-      visible.push(item);
+      visible.push(item);if(f.place)matched.add(p.place_id);
     }
   }
   for(const p of data.places){
-    // Buildings and sites need an identified outline. A station may instead
-    // use its transit position, and the artificial map has no building layer.
-    const pointLabel=p.kind==="station"||data.artificial_geometry;
-    if(matched.has(p.place_id)||p.kind==="street"||!pointLabel)continue;
-    const item=label(p,project(p.point_3d));
-    if(item.selected||item.importance>=(mpp>2?70:mpp>1?50:0))visible.push(item);
+    const pointLabel=p.kind!=="street";
+    const facility=["station","transport","footbridge","subway"].includes(p.kind);
+    if((matched.has(p.place_id)&&!facility)||p.kind==="street"||!pointLabel)continue;
+    const policy=display(p);
+    const item=label(p,project(p.point_3d),{poi:facility,poiRadius:policy.size/2,allowBuildingOverlap:facility});
+    if(item.selected||(facility?$("show-facilities").checked&&policy.label:zoom>=1.5&&mpp<3))visible.push(item);
   }
   if(mpp<1.8) for(const s of streetSegments){
     if(!SunrouteLabels.intersects(world,s.extent))continue;
@@ -239,17 +302,44 @@ function renderLabels(){
     visible.push({...item,path,importance:55,screen:[box.x+box.w/2,box.y+box.h/2],width:box.w+2*pad,height:box.h+2*pad});
   }
   for(const line of $("routes").children){
+    if(line.tagName!=="polyline")continue;
     const points=Array.from(line.points,p=>project([p.x,-p.y]));
     for(let i=1;i<points.length;i++)roads.push([points[i-1],points[i]]);
   }
-  const legend=document.querySelector(".map-key").getBoundingClientRect();
-  const reserved=[{x:legend.left-rect.left-3,y:legend.top-rect.top-3,w:legend.width+6,h:legend.height+6}];
+  const reserved=[];
+  for(const sel of [".map-key",".floating-sidebar",".top-right-controls",".bottom-right-controls","#layers-popover"]){
+    const el=document.querySelector(sel);
+    if(!el)continue;
+    const r=el.getBoundingClientRect();
+    if(r.width>0&&r.height>0){
+      reserved.push({x:r.left-rect.left-4,y:r.top-rect.top-4,w:r.width+8,h:r.height+8});
+    }
+  }
+  const pins=[];
+  if($("show-facilities").checked)for(const p of [...data.places].sort((a,b)=>Number(isSelected(b))-Number(isSelected(a))||b.importance-a.importance||a.place_id.localeCompare(b.place_id))){
+    if(!["station","transport","subway"].includes(p.kind))continue;
+    const policy=display(p);if(!policy.visible)continue;
+    const size=policy.size,half=size/2;
+    const [x,y]=project(p.point_3d),box={x:x-half,y:y-half,w:size,h:size,markerPlaceId:p.place_id};
+    if(x<half||y<half||x>width-half||y>height-half||reserved.some(r=>SunrouteLabels.intersects(r,box)))continue;
+    if(!isSelected(p)&&pins.some(pin=>Math.hypot(pin.x-x,pin.y-y)<Math.max(policy.spacing,pin.spacing)))continue;
+    pins.push({place:p,box,x,y,spacing:policy.spacing});reserved.push(box);
+  }
   for(const role of ["origin","destination"]){
     const point=resolved?.[role]?.entry.point_3d||selections[role]?.point_3d;
-    if(point){const [x,y]=project(point);reserved.push({x:x-9,y:y-9,w:18,h:18});}
+    if(point){const [x,y]=project(point);reserved.push({x:x-10,y:y-10,w:20,h:20});}
   }
-  lastLayout=SunrouteLabels.layout({width,height,places:visible,roads,buildings,reserved,maxLabels:Math.max(8,Math.ceil(width*height/(mpp>2?16000:mpp>1?10000:6000)))});
+  const pinIds=new Set(pins.map(pin=>pin.place.place_id));
+  const labels=visible.filter(p=>!p.poi||p.kind==="footbridge"||p.selected||pinIds.has(p.place_id));
+  lastLayout=SunrouteLabels.layout({width,height,places:labels,roads,buildings,reserved,maxLabels:Math.max(8,Math.ceil(width*height/(mpp>2?16000:mpp>1?10000:6000)))});
   const fragment=document.createDocumentFragment();
+  for(const {place:p,box} of pins){
+    const pin=document.createElement("button");pin.type="button";pin.className="poi-pin poi-"+facilityIconKind(p);
+    if(p.terminal_type)pin.dataset.terminalType=p.terminal_type;
+    pin.title=placeName(p);pin.setAttribute("aria-label",placeName(p));pin.dataset.placeId=p.place_id;
+    Object.assign(pin.style,{left:box.x+"px",top:box.y+"px",width:box.w+"px",height:box.h+"px",padding:Math.max(2,Math.round(box.w*.14))+"px",borderWidth:(box.w>=32?3:2)+"px"});pin.append(facilityIcon(p));
+    pin.onclick=()=>{selectPlace(target,p);picking(target==="origin"?"destination":"origin");};fragment.append(pin);
+  }
   for(const p of lastLayout.placed){
     const el=document.createElement(p.contextOnly?"span":"button");
     el.className="place-label "+p.kind;
@@ -262,7 +352,7 @@ function renderLabels(){
     Object.assign(el.style,{left:(p.box.x+(p.box.w-p.width)/2)+"px",top:(p.box.y+(p.box.h-p.height)/2)+"px",width:p.width+"px",height:p.height+"px",fontSize:p.style.size+"px",fontWeight:p.style.weight,fontFamily:p.style.family});
     if(p.angle)el.style.transform="rotate("+p.angle+"rad)";
     if(p.path){
-      const drawing=element("svg",{"aria-hidden":"true"});
+      const drawing=element("svg",{"aria-hidden":"true",width:p.width,height:p.height,viewBox:`0 0 ${p.width} ${p.height}`});
       const id="street-path-"+fragment.childElementCount;
       const d=p.path.map(([x,y],i)=>(i?"L":"M")+(x-p.box.x)+","+(y-p.box.y)).join(" ");
       drawing.append(element("path",{id,d,fill:"none"}));
@@ -276,11 +366,48 @@ function renderLabels(){
   }
   $("place-labels").replaceChildren(fragment);
 }
-function draw(route,className){if(route?.status==="ok")$("routes").append(element("polyline",{points:route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`route-line ${className}`}));}
+function drawRoutes(){
+  $("routes").replaceChildren();
+  if(!lastResult)return;
+  const order=selectedRoute==="candidate"
+    ?[["baseline",lastResult.baseline,"baseline-line"],["candidate",lastResult.candidate,"candidate-line"]]
+    :[["candidate",lastResult.candidate,"candidate-line"],["baseline",lastResult.baseline,"baseline-line"]];
+  for(const [kind,route,className]of order){
+    if(route?.status!=="ok")continue;
+    const pts=route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" ");
+    const dimmed=selectedRoute!==kind;
+    if(!dimmed){
+      $("routes").append(element("polyline",{points:pts,class:"route-casing"}));
+    }
+    $("routes").append(element("polyline",{points:pts,class:`route-line ${className}${dimmed?" route-dimmed":""}`}));
+  }
+}
+function selectRouteCard(kind){
+  selectedRoute=kind;
+  $("card-candidate").classList.toggle("selected",kind==="candidate");
+  $("card-candidate").setAttribute("aria-pressed",String(kind==="candidate"));
+  $("card-baseline").classList.toggle("selected",kind==="baseline");
+  $("card-baseline").setAttribute("aria-pressed",String(kind==="baseline"));
+  drawRoutes();
+}
+for(const kind of["candidate","baseline"]){
+  const card=$(`card-${kind}`);
+  card.addEventListener("click",()=>selectRouteCard(kind));
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectRouteCard(kind);}});
+}
 function sunShare(route){return route?.sunlit_distance_m==null||!route.distance_m?t("shareUnavailable"):`${(100*route.sunlit_distance_m/route.distance_m).toFixed(1)}%`;}
+function shadePct(route){
+  if(route?.sunlit_distance_m==null||!route.distance_m)return null;
+  return Math.max(0,Math.min(100,Math.round(100*(1-route.sunlit_distance_m/route.distance_m))));
+}
+function walkTime(route){
+  if(!route?.distance_m)return "—";
+  const mins=Math.max(1,Math.round(route.distance_m/75));
+  return t("walkMinutes",{min:mins});
+}
 function syncBuildings(){
   const shown=Boolean(data?.buildings?.length)&&$("show-buildings").checked;
-  $("buildings").style.display=shown?"":"none";$("building-key").hidden=!shown;scheduleMap();
+  $("buildings").style.display=shown?"":"none";scheduleMap();
 }
 function syncShade(){
   const available=shadeReady&&$("time").value===initialTime;
@@ -288,10 +415,11 @@ function syncShade(){
   $("shade-layer").style.display=available&&$("show-shade").checked?"":"none";
 }
 function drawShade(shade){
-  const paths={sunlit:[],shaded:[]};
+  const paths={sunlit:[],shaded:[],sheltered:[]};
   for(const piece of shade.pieces){
-    if(!Object.hasOwn(paths,piece.status)||!piece.geometry_2d?.length)continue;
-    paths[piece.status].push(piece.geometry_2d.map((p,i)=>`${i?"L":"M"}${p[0]},${-p[1]}`).join(" "));
+    const kind=piece.fixed_cover_source?"sheltered":piece.status;
+    if(!Object.hasOwn(paths,kind)||!piece.geometry_2d?.length)continue;
+    paths[kind].push(piece.geometry_2d.map((p,i)=>`${i?"L":"M"}${p[0]},${-p[1]}`).join(" "));
   }
   $("shade-layer").replaceChildren();
   for(const [kind,parts] of Object.entries(paths))$("shade-layer").append(element("path",{d:parts.join(" "),class:`shade-line shade-${kind}`}));
@@ -299,20 +427,33 @@ function drawShade(shade){
   shadeReady=true;syncShade();
 }
 function distanceChange(distance,ratio){
-  const value=metres(distance);
+  const value=metresExact(distance);
   return Number.isFinite(ratio)?value+" ("+(ratio*100).toFixed(1)+"%)":value;
 }
 function renderResult(){
   if(!lastResult)return;
   const b=lastResult.baseline,c=lastResult.candidate,m=lastResult.metrics;
-  $("baseline-distance").textContent=metres(b?.distance_m);$("candidate-distance").textContent=metres(c?.distance_m);$("baseline-sun").textContent=metres(b?.sunlit_distance_m);$("candidate-sun").textContent=metres(c?.sunlit_distance_m);
-  $("baseline-share").textContent=sunShare(b);$("candidate-share").textContent=sunShare(c);
+  $("baseline-distance").textContent=metres(b?.distance_m);
+  $("candidate-distance").textContent=metres(c?.distance_m);
+  $("baseline-time").textContent=walkTime(b);
+  $("candidate-time").textContent=walkTime(c);
+  $("baseline-sun").textContent=metresExact(b?.sunlit_distance_m);
+  $("candidate-sun").textContent=metresExact(c?.sunlit_distance_m);
+  $("baseline-share").textContent=sunShare(b);
+  $("candidate-share").textContent=sunShare(c);
+  const bShade=shadePct(b),cShade=shadePct(c);
+  $("baseline-shade-rate").textContent=bShade==null?t("unavailable"):t("shadeRate",{pct:bShade});
+  $("candidate-shade-rate").textContent=cShade==null?t("unavailable"):t("shadeRate",{pct:cShade});
+  $("baseline-shade-bar").style.width=(bShade??0)+"%";
+  $("candidate-shade-bar").style.width=(cShade??0)+"%";
   $("reduction").textContent=t("reduction",{distance:distanceChange(m?.sunlit_reduction_m,m?.sunlit_reduction_ratio)});
   $("detour").textContent=t("detour",{distance:distanceChange(m?.detour_distance_m,m?.detour_ratio)});
 }
 function show(result){
   lastResult=result;const b=result.baseline,c=result.candidate;resolved=result.endpoints||null;
-  $("routes").replaceChildren();draw(b,"baseline-line");draw(c,"candidate-line");$("results").hidden=false;renderResult();
+  selectedRoute="candidate";
+  selectRouteCard("candidate");
+  $("results").hidden=false;renderResult();
   status(null);
   const points=[...(b?.geometry_3d||[]),...(c?.geometry_3d||[])];for(const p of Object.values(selections).filter(Boolean))points.push(p.point_3d);
   if(points.length)setView(bounds(points));else scheduleMap();
@@ -337,9 +478,11 @@ $("query").addEventListener("submit",async event=>{
     }finally{if(version===generation)$("submit").disabled=false;}
   }catch(error){if(error.name!=="AbortError")status("connectionError",{},true);}
 });
-for(const id of["time","alpha"])$(id).addEventListener("change",()=>{invalidate();if(id==="time")syncShade();});
+for(const id of["time","alpha"])$(id).addEventListener("change",()=>{if(id==="alpha")syncAlphaUI();invalidate();if(id==="time")syncShade();});
+$("alpha").addEventListener("input",syncAlphaUI);
 $("show-shade").addEventListener("change",syncShade);
 $("show-buildings").addEventListener("change",syncBuildings);
+$("show-facilities").addEventListener("change",()=>{svg.classList.toggle("hide-facilities",!$("show-facilities").checked);$("facility-key").hidden=!$("show-facilities").checked;scheduleMap();});
 $("pick-origin").onclick=()=>picking("origin");$("pick-destination").onclick=()=>picking("destination");
 $("swap").onclick=()=>{
   const a=selections.origin,b=selections.destination,at=$("origin").value,bt=$("destination").value;selections.origin=null;selections.destination=null;$("origin").value=bt;$("destination").value=at;
@@ -351,6 +494,7 @@ document.querySelector(".map-shell").addEventListener("wheel",e=>{if(view){e.pre
 svg.addEventListener("pointerdown",e=>{if(view){drag={x:e.clientX,y:e.clientY,view:[...view],matrix:svg.getScreenCTM().inverse(),moved:false};svg.setPointerCapture(e.pointerId);}});
 svg.addEventListener("pointermove",e=>{if(!drag)return;const a=new DOMPoint(drag.x,drag.y).matrixTransform(drag.matrix),b=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.matrix);if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(drag.moved)setView([drag.view[0]+a.x-b.x,drag.view[1]+a.y-b.y,drag.view[2],drag.view[3]]);});
 svg.addEventListener("pointerup",()=>{drag=null;});svg.addEventListener("pointercancel",()=>{drag=null;});window.addEventListener("resize",scheduleMap);
+syncAlphaUI();
 applyLanguage();
 (async()=>{
   if(location.protocol==="file:"){$("file-help").hidden=false;status("fileStatus",{},true);applyLanguage();return;}
@@ -362,7 +506,7 @@ applyLanguage();
     $("buildings").append(buildings);$("building-control").hidden=!data.buildings.length;
     syncBuildings();
     const lines=document.createDocumentFragment();
-    for(const s of data.segments)lines.append(element("polyline",{points:s.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:"network-line"}));
+    for(const s of data.segments)lines.append(element("polyline",{points:s.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`network-line facility-${s.facility_type||"ordinary"}${s.fixed_cover_source?" fixed-covered":""}`}));
     $("network").append(lines);fullView=bounds(data.nodes.map(n=>n.point_3d));setView([...fullView]);
     const stamp=data.exposure?.timestamp||new Date().toISOString();$("time").value=new Date(new Date(stamp).getTime()+8*3600000).toISOString().slice(0,16);initialTime=$("time").value;
     $("submit").disabled=false;status(null);applyLanguage();
@@ -373,12 +517,11 @@ applyLanguage();
         drawShade(shade);
       }catch{status("shadeError",{},true);}
     }
-    // Named links can prefill the form. The user starts the comparison.
     const preset=new URLSearchParams(location.search),from=preset.get("from"),to=preset.get("to");
     if(from&&to&&from.length<=100&&to.length<=100){
       $("origin").value=from;$("destination").value=to;
       const weight=preset.get("alpha");
-      if(weight!==null&&weight.trim()!==""&&Number.isFinite(Number(weight))&&Number(weight)>=0)$("alpha").value=String(Number(weight));
+      if(weight!==null&&weight.trim()!==""&&Number.isFinite(Number(weight))&&Number(weight)>=0){$("alpha").value=String(Number(weight));syncAlphaUI();}
     }
   }catch{data=null;status("loadError",{},true);applyLanguage();}
 })();

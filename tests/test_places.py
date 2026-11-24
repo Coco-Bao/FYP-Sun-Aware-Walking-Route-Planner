@@ -29,6 +29,22 @@ def place_graph():
 
 
 class PlaceTests(unittest.TestCase):
+    def test_bridge_pois_group_connected_routes_but_preserve_levels(self):
+        net = draft([source(1,[(0,0,10),(10,0,10)],FeatureType=2,StreetNameTC="測試街"),
+                     source(2,[(10,0,10),(20,0,10)],FeatureType=2),
+                     source(3,[(0,0,20),(10,0,20)],FeatureType=2),
+                     source(4,[(20,0,10),(30,0,10)],FeatureType=4)])
+        graph = DirectedMultiGraph(net,{})
+        catalog = PlaceCatalog(graph)
+        bridges = [p for p in catalog.places.values() if p.kind == "footbridge"]
+        self.assertEqual(len(bridges),2)
+        self.assertIn(frozenset({1,2}),[p.route_ids for p in bridges])
+        self.assertTrue(catalog.search("天桥"))
+        self.assertTrue(any(p.kind == "subway" for p in catalog.places.values()))
+        for p in bridges:
+            _, detail = catalog.resolve(p.place_id,graph.snapshot(STAMP),"origin")
+            self.assertIn(detail["entry"]["entry_id"],p.node_ids)
+
     def setUp(self):
         self.graph=place_graph(); self.catalog=PlaceCatalog(self.graph)
 

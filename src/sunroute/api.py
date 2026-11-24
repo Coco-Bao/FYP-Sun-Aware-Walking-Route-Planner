@@ -14,6 +14,7 @@ from .network.graph import DirectedMultiGraph
 from .routing.service import RoutingRequest, RoutingService
 from .places import PlaceCatalog
 from .routing.endpoints import EndpointUnmatched
+from .shelter import fixed_cover_source
 
 WEB = Path(__file__).resolve().parent / "web"
 HTTP_STATUS = {"ok": 200, "no_path": 404, "endpoint_unmatched": 422,
@@ -36,12 +37,25 @@ class Application:
                         ui_version="multilingual-places-v1", map_context_sha256=(map_context or {}).get("features_sha256"),
                         artificial_geometry=artificial_geometry, field_validation_complete=False,
                         nodes=[dict(node_id=nid, point_3d=point) for nid, point in sorted(graph.nodes.items())],
-                        segments=[dict(segment_id=s.segment_id, geometry_3d=s.geometry_3d, street_id=streets.get(s.source_route_id)) for s in graph.network.segments],
+                        segments=[self.map_segment(s, graph.network, streets) for s in graph.network.segments],
                         places=self.places.map_places(), buildings=(map_context or {}).get("buildings", []),
                         exposure=dict(timestamp=exposure.timestamp.isoformat(), exposure_version=exposure.exposure_version,
                                       coverage=exposure.coverage()) if exposure else None,
                         shade_map=dict(timestamp=shade_map["timestamp"], sample_spacing_max_3d_m=shade_map["sample_spacing_max_3d_m"],
                                        receiver_offset_above_route_m=shade_map["receiver_offset_above_route_m"], counts=shade_map["counts"]) if shade_map else None)
+
+    @staticmethod
+    def map_segment(segment, network, streets):
+        attrs = network.source_attributes.get(str(segment.source_route_id), {})
+        synthetic = network.provenance.get(segment.segment_id, {}).get("operation") in {
+            "numerical_endpoint_link", "reviewed_endpoint_link"}
+        feature = None if synthetic else attrs.get("FeatureType")
+        location = None if synthetic else attrs.get("Location")
+        return dict(segment_id=segment.segment_id, geometry_3d=segment.geometry_3d,
+                    street_id=streets.get(segment.source_route_id), feature_type=feature,
+                    facility_type={2: "footbridge", 4: "subway"}.get(feature, "indoor" if location == 2 else "ordinary"),
+                    location=location, shelter_class=segment.shelter_class,
+                    fixed_cover_source=fixed_cover_source(segment, network))
 
     def query(self, data, *, compare=False):
         try:

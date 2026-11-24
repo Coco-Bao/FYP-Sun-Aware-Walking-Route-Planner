@@ -9,6 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 GIS_AVAILABLE = all(find_spec(name) is not None for name in ("geopandas", "pyogrio", "shapely", "pyproj"))
@@ -53,7 +54,7 @@ class ShadowPipelineTests(unittest.TestCase):
         from sunroute.network.normalize import SourceFeature, normalize
         from sunroute.network.readers import SourceData
         from sunroute.shade_map import load_shade_map
-        from sunroute.shadow import main
+        from sunroute.shadow import main, BuildingIndex
 
         if "w" not in pyogrio.list_drivers().get("OpenFileGDB", ""):
             self.skipTest("OpenFileGDB write support required for synthetic input")
@@ -67,22 +68,32 @@ class ShadowPipelineTests(unittest.TestCase):
             pyogrio.write_dataframe(frame, building_path, layer="Building", driver="OpenFileGDB",
                                     layer_options={"TARGET_ARCGIS_VERSION": "ARCGIS_PRO_3_2_OR_LATER"})
             features = [SourceFeature(1, (((833940.0, 816000.0, 0.0), (833956.0, 816012.0, 0.0)),),
-                                      dict(PedestrianRouteID=1, Direction=0, Enabled=1, WeatherProof=2, Location=1))]
+                                      dict(PedestrianRouteID=1, Direction=0, Enabled=1, WeatherProof=2, Location=1)),
+                        SourceFeature(2, (((833940.0, 816030.0, 0.0), (833956.0, 816042.0, 0.0)),),
+                                      dict(PedestrianRouteID=2, Direction=0, Enabled=1, WeatherProof=2, Location=2)),
+                        SourceFeature(3, (((833940.0, 816060.0, 10.0), (833956.0, 816072.0, 10.0)),),
+                                      dict(PedestrianRouteID=3, Direction=0, Enabled=1, WeatherProof=1, Location=1, FeatureType=2))]
             settings = dict(bbox_wgs84=[114.154, 22.2795, 114.1625, 22.287])
             network = normalize(features, settings=settings, source_sha256="a" * 64)
             write_package(network, SourceData(features, {}, "a" * 64, {}, []), root / "network")
             output = root / "output"
             instant = "2026-10-13T10:00:00+08:00"
-            with contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stdout(io.StringIO()), patch.object(BuildingIndex, "classify", return_value="sunlit") as ray:
                 main(["--network", str(root / "network"), "--buildings", str(building_path),
                       "--timestamp", instant, "--output", str(output)])
+            self.assertEqual(ray.call_count,4)  # Only the outdoor road requires rays.
             exposure = load_snapshot(output / "exposure_snapshot.development.json",
                                      network_version=network.version,
                                      segment_ids=[s.segment_id for s in network.segments],
                                      timestamp=datetime.fromisoformat(instant))
             shade = load_shade_map(output, network, exposure)
-            self.assertEqual(sum(shade["counts"].values()), 4)
+            self.assertEqual(sum(shade["counts"].values()), 12)
             self.assertEqual(exposure.coverage()["statuses"]["computed"], 1)
+            self.assertEqual(exposure.coverage()["statuses"]["confirmed_covered"], 2)
+            covered = [r for r in exposure.records.values() if r.status == "confirmed_covered"]
+            self.assertTrue(all(r.sun_fraction == 0 for r in covered))
+            self.assertEqual({p["fixed_cover_source"] for p in shade["pieces"] if p["fixed_cover_source"]},
+                             {"indoor", "covered_footbridge"})
             execution = json.loads((output / "execution.json").read_text())
             self.assertEqual(len(execution["file_sha256"]), 6)
             for name, digest in execution["file_sha256"].items():

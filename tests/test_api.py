@@ -56,6 +56,20 @@ class ApiTests(unittest.TestCase):
         self.assertIsNone(data["shade_map"])
         self.assertEqual(self.http("/api/shade")[0], 404)
 
+    def test_facility_metadata_preserves_street_identity_and_geometry(self):
+        segment = self.graph.network.segments[0]
+        attrs = self.graph.network.source_attributes[str(segment.source_route_id)]
+        for feature, location, expected in ((2,1,"footbridge"),(4,2,"subway"),(1,2,"indoor")):
+            attrs.update(FeatureType=feature,Location=location)
+            result = Application.map_segment(segment,self.graph.network,{segment.source_route_id:"street:test"})
+            self.assertEqual(result["facility_type"],expected)
+            self.assertEqual(result["street_id"],"street:test")
+            self.assertEqual(result["geometry_3d"],segment.geometry_3d)
+        self.graph.network.provenance[segment.segment_id] = {"operation":"numerical_endpoint_link"}
+        attrs["FeatureType"] = 2
+        result = Application.map_segment(segment,self.graph.network,{})
+        self.assertEqual(result["facility_type"],"ordinary")
+
     def test_shade_layer_is_bound_to_the_loaded_exposure(self):
         shade = dict(network_version=self.graph.network.version, exposure_version=self.exposure.exposure_version,
                      timestamp=self.exposure.timestamp.isoformat(), sample_spacing_max_3d_m=5,

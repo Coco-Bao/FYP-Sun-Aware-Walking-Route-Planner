@@ -33,3 +33,11 @@ test("parameters remain plain strings and missing keys fail visibly",()=>{
   assert.equal(ui.translate("en","complete",{from:"<script>",to:"IFC"}),"Comparison complete · <script> → IFC");
   assert.throws(()=>ui.translate("en","unknown-key"),/Missing translation/);
 });
+test("missing building names never interrupt label rendering in any language",()=>{
+  for(const language of ui.languages){
+    for(const name of [undefined,null,""]){
+      assert.equal(ui.placeName({name,name_en:"Central Building"},language),"Central Building");
+      assert.equal(ui.placeName({name,name_en:null},language),"");
+    }
+  }
+});

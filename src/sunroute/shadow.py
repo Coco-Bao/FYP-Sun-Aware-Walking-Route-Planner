@@ -33,6 +33,7 @@ from shapely.strtree import STRtree
 
 from .network.io import load_package
 from .network.readers import fingerprint_database
+from .shelter import FIXED_COVER_POLICY, fixed_cover_source
 
 HK_TIME = timezone(timedelta(hours=8))
 MODEL_VERSION = "vertical-prism-route-ray-sampling-v1"
@@ -295,8 +296,9 @@ def main(argv=None):
         samples_writer = csv.writer(sample_file)
         segments_writer = csv.writer(segment_file)
         samples_writer.writerow(["segment_id", "sample_index", "x", "y", "route_z_m", "receiver_z_m", "direct_sun_status"])
-        segments_writer.writerow(["segment_id", "source_route_id", "length_3d_m", "route_z_min_m", "route_z_max_m", "route_z_mean_m", "shelter_class", "samples_sunlit", "samples_shaded", "samples_uncertain", "sun_fraction", "sun_fraction_lower", "sun_fraction_upper"])
+        segments_writer.writerow(["segment_id", "source_route_id", "length_3d_m", "route_z_min_m", "route_z_max_m", "route_z_mean_m", "shelter_class", "samples_sunlit", "samples_shaded", "samples_uncertain", "sun_fraction", "sun_fraction_lower", "sun_fraction_upper", "fixed_cover_source"])
         for i, segment in enumerate(network.segments):
+            cover = fixed_cover_source(segment, network)
             n = max(1, ceil(segment.length_m / args.sample_spacing_m))
             status_counts = {"sunlit": 0, "shaded": 0, "uncertain": 0}
             points = segment.geometry_3d
@@ -304,11 +306,11 @@ def main(argv=None):
                 a = interpolate_3d(points, segment.length_m * j / n)
                 b = interpolate_3d(points, segment.length_m * (j + 1) / n)
                 mid = interpolate_3d(points, segment.length_m * (j + 0.5) / n)
-                status = model.classify(mid, args.receiver_offset_m)
+                status = "shaded" if cover else model.classify(mid, args.receiver_offset_m)
                 status_counts[status] += 1
                 counts[status] += 1
                 samples_writer.writerow([segment.segment_id, j, mid[0], mid[1], mid[2], mid[2] + args.receiver_offset_m, status])
-                shade_color = {"sunlit": "#e87534", "shaded": "#3478a8", "uncertain": "#ad63a7"}[status]
+                shade_color = "#8064ac" if cover else {"sunlit": "#e87534", "shaded": "#3478a8", "uncertain": "#ad63a7"}[status]
                 shade_roads.append((a, b, shade_color, 2.3))
             z_points = [p[2] for p in points]
             mean_z = sum((a[2] + b[2]) / 2 * dist(a, b) for a, b in zip(points, points[1:])) / segment.length_m
@@ -320,16 +322,19 @@ def main(argv=None):
             segments_writer.writerow([segment.segment_id, segment.source_route_id, segment.length_m,
                                       min(z_points), max(z_points), mean_z, segment.shelter_class,
                                       status_counts["sunlit"], status_counts["shaded"], status_counts["uncertain"],
-                                      "" if fraction is None else fraction, lower, upper])
+                                      "" if fraction is None else fraction, lower, upper, cover or ""])
             records.append({"segment_id": segment.segment_id,
-                            "status": "computed" if fraction is not None else "missing",
+                            "status": "confirmed_covered" if cover else "computed" if fraction is not None else "missing",
                             "sun_fraction": fraction})
             if (i + 1) % 1000 == 0:
                 print(f"Classified {i+1}/{len(network.segments)} segments", flush=True)
     timings["classification_and_csv_s"] = perf_counter() - stage_started
     stage_started = perf_counter()
     meta = {
-        "model_version": ZERO_HEIGHT_MODEL_VERSION if args.missing_height_policy == "zero" else MODEL_VERSION,
+        "model_version": "vertical-prism-route-ray-sampling-fixed-cover-" + args.missing_height_policy + "-v2",
+        "fixed_cover_policy": FIXED_COVER_POLICY,
+        "fixed_cover_segment_counts": {source: sum(fixed_cover_source(s, network) == source for s in network.segments)
+                                       for source in ("indoor", "covered_footbridge")},
         "missing_height_policy": args.missing_height_policy,
         "network_version": network.version,
         "network_source_sha256": network.source_sha256,
@@ -344,12 +349,13 @@ def main(argv=None):
         "core_bounds_epsg2326": core_bounds,
         "network_segments": len(network.segments),
         "sample_counts": counts,
-        "complete_segments": sum(r["status"] == "computed" for r in records),
+        "complete_segments": sum(r["status"] in {"computed", "confirmed_covered"} for r in records),
+        "confirmed_covered_segments": sum(r["status"] == "confirmed_covered" for r in records),
         "uncertain_segments": sum(r["status"] == "missing" for r in records),
         "limitations": [
             "Building BaseHeight/TopHeight vertical datum needs source confirmation",
             "building footprints are solid vertical prisms; roof setbacks, underpasses and overhangs are omitted",
-            "candidate_covered route attributes are not forced to zero direct sun",
+            "fixed cover uses source Location and WeatherProof attributes",
             "missing-height buildings are assumed not to cast shadows" if args.missing_height_policy == "zero" else
             "missing-height buildings beyond the known-height cap are not assessed",
             "trees, terrain, clouds and small shelters are omitted",
@@ -375,7 +381,7 @@ def main(argv=None):
     (args.output / "route_direct_sun.svg").write_text(svg_document(
         "Central walking network: building direct-sun pilot", f"{when.isoformat()}; sun elevation {elevation:.1f}°, azimuth {azimuth:.1f}°; samples at route Z + {args.receiver_offset_m:g} m",
         core_bounds, all_shapes, shade_roads,
-        [("#e87534", "direct sun"), ("#3478a8", "building shade"), ("#ad63a7", "height uncertain")]
+        [("#e87534", "direct sun"), ("#3478a8", "building shade"), ("#8064ac", "fixed shelter"), ("#ad63a7", "height uncertain")]
     ), encoding="utf-8")
     timings["fingerprint_and_export_s"] = perf_counter() - stage_started
     timings["total_s"] = perf_counter() - started

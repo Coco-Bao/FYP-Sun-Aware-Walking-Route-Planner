@@ -18,6 +18,16 @@
     time:["Date and time · Hong Kong time","日期與時間 · 香港時間","日期与时间 · 香港时间"],
     alpha:["Sun-avoidance weight α","避曬權重 α","避晒权重 α"],
     alphaHint:["0 considers distance only; higher values give more weight to avoiding direct sun.","0 只比較距離；較高值更重視減少直曬。","0 只比较距离；较高值更重视减少直晒。"],
+    shadePref:["Shade preference","避曬偏好","避晒偏好"],
+    presetFastest:["Fastest","最快","最快"],
+    presetBalanced:["Balanced","均衡","均衡"],
+    presetCoolest:["Coolest","最涼爽","最凉爽"],
+    customAlpha:["Custom α","自訂 α","自定义 α"],
+    layers:["Layers","圖層","图层"],
+    routeComparison:["Route comparison","路線對比","路线对比"],
+    shadeRecommended:["Shade pick","避曬推薦","避晒推荐"],
+    shadeRate:["Shade {pct}%","遮陰率 {pct}%","遮阴率 {pct}%"],
+    walkMinutes:["{min} min","{min} 分鐘","{min} 分钟"],
     purpose:["Mode","用途","用途"],development:["Development demo","開發演示","开发演示"],evaluation:["Strict exposure evaluation","嚴格暴露評估","严格暴露评估"],
     compare:["Compare routes","比較兩條路線","比较两条路线"],
     limits:["Sources and limitations","來源與限制","来源与限制"],
@@ -46,6 +56,8 @@
     changed:["The places have changed. Please select them again.","地點已更改，請重新選擇後比較。","地点已更改，请重新选择后比较。"],calculating:["Calculating routes…","正在計算路線…","正在计算路线…"],connectionError:["Cannot connect to the local route service. Check that it is running.","無法連接本地路線服務，請檢查服務是否仍在運行。","无法连接本地路线服务，请检查服务是否仍在运行。"],
     complete:["Comparison complete · {from} → {to}","比較完成 · {from} → {to}","比较完成 · {from} → {to}"],
     labelNote:["{shown} labels · Zoom in for detail; search all {total} places.","{shown} 個地名 · 放大查看更詳細地點；搜尋可查找全部 {total} 個地點。","{shown} 个地名 · 放大查看更详细地点；搜索可查找全部 {total} 个地点。"],
+    facilities:["Facilities & POIs","設施與 POI","设施与 POI"],
+    footbridge:["Footbridge","天橋","天桥"],subway:["Pedestrian subway","地下通道","地下通道"],indoor:["Indoor / covered walkway","室內／有蓋通道","室内／有盖通道"],
     station:["MTR station","港鐵車站","港铁车站"],transport:["Transport facility","交通設施","交通设施"],site:["Landmark / place","地標／場所","地标／场所"],building:["Building","建築","建筑"],street:["Street","街道","街道"],place:["Place","地點","地点"],
     artificial:["Mock network · mock exposure","人工路網 · 人工暴露","人工路网 · 人工暴露"],mockBadge:["Local network · mock exposure","本地路網 · 人工暴露","本地路网 · 人工暴露"],computedBadge:["Local network · computed exposure","本地路網 · 計算暴露","本地路网 · 计算暴露"],noExposure:["Local network · no exposure loaded","本地路網 · 暴露未接入","本地路网 · 暴露未接入"],
     versions:["Network {network}; exposure {exposure}.","路網 {network}；暴露 {exposure}。","路网 {network}；暴露 {exposure}。"],notLoaded:["Not loaded","未接入","未接入"],shadeError:["Route comparison is available, but the shade layer could not be loaded.","路網和路線比較可用，但道路遮蔭圖層載入失敗。","路网和路线比较可用，但道路遮荫图层加载失败。"],
@@ -62,9 +74,10 @@
     return strings[key][index].replace(/\{(\w+)\}/g,(_,name)=>String(params[name]??""));
   }
   function placeName(place,language){
-    if(language==="en")return place.name_en||place.name;
-    if(language==="zh-Hans")return toSimplified(place.name);
-    return place.name.replace(/示例地点/g,"示例地點");
+    const name=place.name||place.name_en||"";
+    if(language==="en")return place.name_en||name;
+    if(language==="zh-Hans")return toSimplified(name);
+    return name.replace(/示例地点/g,"示例地點");
   }
   function chooseLanguage(saved,preferred){
     if(languages.includes(saved))return saved;
