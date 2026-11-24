@@ -30,7 +30,9 @@ function renderSuggestions(role){
   const state=searches[role],list=$(role+"-suggestions");list.replaceChildren();
   for(const[index,place]of state.hits.entries()){
     const button=document.createElement("button");button.type="button";button.id=`${role}-hit-${index}`;button.setAttribute("role","option");button.setAttribute("aria-selected",String(index===state.index));
-    const name=document.createElement("strong"),detail=document.createElement("span");name.textContent=placeName(place);detail.textContent=`${t(place.kind||"place")} · ${language==="en"?place.name:place.name_en||placeName(place)}`;
+    const name=document.createElement("strong"),detail=document.createElement("span");
+    name.textContent=placeName(place);
+    detail.textContent=t(place.kind||"place");
     button.append(name,detail);button.onclick=()=>selectPlace(role,place);list.append(button);
   }
   if(!state.hits.length){const p=document.createElement("p");p.textContent=t("noPlaces");list.append(p);}
@@ -157,7 +159,7 @@ function indexMapLabels(){
   for(const b of data.buildings) for(const rings of b.geometry_2d){
     const anchor=SunrouteLabels.interior(rings);
     if(!anchor) continue;
-    const matches=names.get(nameKey(b.name_en))||names.get(nameKey(b.name))||[];
+    const matches=[b.name_en,b.name].filter(Boolean).flatMap(name=>names.get(nameKey(name))||[]);
     const place=ids.get("building:"+b.building_id)||matches.find(p=>Math.hypot(p.point_3d[0]-anchor[0],p.point_3d[1]-anchor[1])<65);
     footprints.push({rings,anchor,extent:SunrouteLabels.extent(rings[0]),place,building:b});
   }
@@ -224,9 +226,9 @@ function twoLineLabel(name,style){
   return best;
 }
 function footprintLabelName(place,building){
-  if(language!=="zh-Hans")return placeName(place);
+  if(language==="en")return place.name_en||building.name_en||placeName(place);
   const chineseName=[place.name,building.name].find(name=>/\p{Script=Han}/u.test(name||""));
-  return chineseName?i18n.toSimplified(chineseName):"";
+  return language==="zh-Hans"?i18n.toSimplified(chineseName):chineseName||"";
 }
 function facilityIconKind(p){
   return p.kind==="transport"?({FTE:"ferry",BTE:"bus",TST:"tram"}[p.terminal_type]||"transport"):p.kind;

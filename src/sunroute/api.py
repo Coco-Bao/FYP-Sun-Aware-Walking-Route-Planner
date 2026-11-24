@@ -12,7 +12,7 @@ from .contracts import ContractError, ExposureUnavailable, aware_utc
 from .exposure_io import ExposureSnapshot, _constant, _object
 from .network.graph import DirectedMultiGraph
 from .routing.service import RoutingRequest, RoutingService
-from .places import PlaceCatalog
+from .places import PlaceCatalog, chinese_place_name, english_place_name
 from .routing.endpoints import EndpointUnmatched
 from .shelter import fixed_cover_source
 
@@ -33,12 +33,18 @@ class Application:
             raise ContractError("shade map belongs to a different network or exposure snapshot")
         self.shade_map = shade_map
         streets = {rid: p.place_id for p in self.places.places.values() if p.kind == "street" for rid in p.route_ids}
+        buildings = []
+        for building in (map_context or {}).get("buildings", []):
+            source_name = building.get("name")
+            english = english_place_name(source_name, building.get("name_en"))
+            chinese = chinese_place_name(source_name, english)
+            buildings.append({**building, "name": chinese, "name_en": english} if chinese or english else building)
         self.map = dict(network_version=graph.network.version, horizontal_crs="EPSG:2326", vertical_crs="EPSG:5738",
                         ui_version="multilingual-places-v1", map_context_sha256=(map_context or {}).get("features_sha256"),
                         artificial_geometry=artificial_geometry, field_validation_complete=False,
                         nodes=[dict(node_id=nid, point_3d=point) for nid, point in sorted(graph.nodes.items())],
                         segments=[self.map_segment(s, graph.network, streets) for s in graph.network.segments],
-                        places=self.places.map_places(), buildings=(map_context or {}).get("buildings", []),
+                        places=self.places.map_places(), buildings=buildings,
                         exposure=dict(timestamp=exposure.timestamp.isoformat(), exposure_version=exposure.exposure_version,
                                       coverage=exposure.coverage()) if exposure else None,
                         shade_map=dict(timestamp=shade_map["timestamp"], sample_spacing_max_3d_m=shade_map["sample_spacing_max_3d_m"],
