@@ -90,6 +90,11 @@
       return {...form,angle,box:{x:cx-bw/2,y:cy-bh/2,w:bw,h:bh}};
     };
     if(!p.rings){
+      if(p.poi){
+        const offset=(p.poiRadius||12)+4;
+        for(const [cx,cy] of [[x+w/2+offset,y],[x-w/2-offset,y],[x,y-h/2-offset],[x,y+h/2+offset]])yield at(cx,cy,plain);
+        return;
+      }
       yield at(x,y,plain);
       if(!p.path)for(const [cx,cy] of [[x,y-h/2-3],[x,y+h/2+3],[x+w/2+3,y-h/2-3],[x-w/2-3,y+h/2+3]])yield at(cx,cy,plain);
       return;
@@ -106,10 +111,15 @@
           yield at(x+dx*c-dy*s,y+dx*s+dy*c,form,tilt);
       }
     }
+    if(p.allowOutside){
+      const bounds=extent(p.rings[0]);
+      for(const [cx,cy] of [[x,bounds.y-h/2-4],[x,bounds.y+bounds.h+h/2+4],
+                            [bounds.x-w/2-4,y],[bounds.x+bounds.w+w/2+4,y]])yield at(cx,cy,plain);
+    }
   }
   function layout({width,height,places,roads=[],buildings=[],reserved=[],maxLabels=40}) {
     const grid=new Grid(width,height), placed=[], omitted=[];
-    for(const box of reserved) grid.add({box});
+    for(const box of reserved) grid.add({box,markerPlaceId:box.markerPlaceId});
     for(const road of roads){
       const box=extent(road);
       grid.add({road,box:{x:box.x-3,y:box.y-3,w:box.w+6,h:box.h+6}});
@@ -129,7 +139,7 @@
         if(grid.nearby(box).some(o=>{
           if(!intersects(box,o.box)) return false;
           if(o.road) return segmentHits(...o.road,{x:box.x-3,y:box.y-3,w:w+6,h:h+6});
-          if(o.rings) return o.rings!==p.rings && !p.path && polygonHits(o.rings,box);
+          if(o.rings) return !p.allowBuildingOverlap && o.rings!==p.rings && !p.path && polygonHits(o.rings,box);
           return true;
         })) continue;
         found=candidate; break;
@@ -143,7 +153,17 @@
     }
     return {placed,omitted};
   }
-  const api={layout,extent,interior,intersects,segmentHits,polygonHits};
+  function poiDisplay(place,metresPerPixel,selected=false){
+    const station=place.kind==="station",bridge=place.kind==="footbridge";
+    const limit=station?18:place.terminal_type==="FTE"?6:place.terminal_type==="BTE"?3:
+      place.terminal_type==="TST"?2:1.2;
+    const size=Math.round(Math.max(station?18:16,(station?40:30)/Math.sqrt(Math.max(1,metresPerPixel))));
+    return {visible:!bridge&&(selected||metresPerPixel<=limit),
+      size:selected?Math.max(station?28:24,size):size,
+      label:selected||metresPerPixel<=(station?4:(bridge?0.8:1.5)),
+      spacing:metresPerPixel>6?90:metresPerPixel>2?56:34};
+  }
+  const api={layout,extent,interior,intersects,segmentHits,polygonHits,poiDisplay};
   if (typeof module !== "undefined") module.exports = api;
   globalThis.SunrouteLabels = api;
 })();

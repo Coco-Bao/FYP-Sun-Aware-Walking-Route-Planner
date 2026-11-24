@@ -1,15 +1,269 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunroute · 步行路线</title><link rel="stylesheet" href="./style.css"><script defer src="./i18n.js"></script><script defer src="./label-layout.js"></script><script defer src="./app.js"></script></head>
-<body><section id="file-help" hidden><h2 data-i18n="fileTitle"></h2><p data-i18n="fileIntro"></p><p><a href="http://127.0.0.1:8765/" data-i18n="fileLink"></a></p><p data-i18n="fileLimits"></p></section><noscript>JavaScript is required. 請啟用 JavaScript。请启用 JavaScript。</noscript><header><div><span class="eyebrow">SUNROUTE / HONG KONG</span><h1><span data-i18n="headline">让步行路线多一个选择</span></h1></div><div class="header-tools"><label for="language" data-i18n="language">Display language</label><select id="language"><option value="en">English</option><option value="zh-Hant">繁體中文</option><option value="zh-Hans">简体中文</option></select></div></header>
-<main><aside><form id="query"><h2><span data-i18n="plan">规划一次步行</span></h2>
-<label for="origin"><span data-i18n="origin">起点</span></label><div class="endpoint"><input id="origin" type="search" role="combobox" aria-autocomplete="list" aria-controls="origin-suggestions" aria-expanded="false" autocomplete="off" placeholder="搜索起点，如 IFC" required><button type="button" id="pick-origin"><span data-i18n="pick">图上选</span></button></div><div id="origin-suggestions" class="suggestions" role="listbox" hidden></div>
-<label for="destination"><span data-i18n="destination">终点</span></label><div class="endpoint"><input id="destination" type="search" role="combobox" aria-autocomplete="list" aria-controls="destination-suggestions" aria-expanded="false" autocomplete="off" placeholder="搜索终点，如 香港站" required><button type="button" id="pick-destination"><span data-i18n="pick">图上选</span></button></div><div id="destination-suggestions" class="suggestions" role="listbox" hidden></div>
-<button type="button" id="swap" class="text-button"><span data-i18n="swap">交换起终点 ↕</span></button>
-<label for="time"><span data-i18n="time">日期与时间 · 香港时间</span></label><input id="time" type="datetime-local" step="60" required>
-<label for="alpha"><span data-i18n="alpha">避晒权重 α</span></label><input id="alpha" type="number" min="0" step="0.1" value="2" required><p class="hint"><span data-i18n="alphaHint">0 只比较距离；较高值更重视减少直晒。</span></p>
-<button id="submit" class="primary" type="submit" disabled><span data-i18n="compare">比较两条路线</span></button></form>
-<div id="status" role="status" aria-live="polite">正在加载…</div>
-</aside>
-	<section class="workspace"><div class="map-toolbar"><div><button id="zoom-in" type="button" aria-label="放大">＋</button><button id="zoom-out" type="button" aria-label="缩小">−</button><button id="reset" type="button"><span data-i18n="reset">全区域</span></button></div></div><div class="layer-controls"><label id="building-control" class="building-control" hidden><input id="show-buildings" type="checkbox" checked><span data-i18n="buildings">显示建筑底面</span><span id="building-info"></span></label><label id="shade-control" class="shade-control" hidden><input id="show-shade" type="checkbox" checked><span data-i18n="shade">显示道路直晒判定</span><span id="shade-info"></span></label></div>
-	<div class="map-shell"><svg id="map" role="img" aria-label="建筑、地名、步行路网、道路直晒判定和规划路线" tabindex="0"><g id="buildings"></g><g id="network"></g><g id="shade-layer"></g><g id="routes"></g><g id="markers"></g></svg><div id="place-labels" class="place-labels"></div><div class="map-key"><span class="baseline-key"><span data-i18n="shortest">最短路线</span></span><span class="candidate-key"><span data-i18n="candidate">避晒候选</span></span><span id="building-key" hidden><i></i><span data-i18n="buildingKey">建筑底面</span></span><span id="shade-key" hidden><i class="sunlit-key"></i><span data-i18n="sunlit">直晒</span><i class="shaded-key"></i><span data-i18n="shaded">遮阴</span></span><span><span data-i18n="north">北 ↑</span></span></div></div>
-	<section id="results" hidden><div class="cards"><article><span class="eyebrow"><span data-i18n="shortest">最短路线</span></span><strong id="baseline-distance">—</strong><p><span data-i18n="sunlit">直晒</span><span id="baseline-sun">—</span> · <span id="baseline-share">—</span></p></article><article><span class="eyebrow"><span data-i18n="candidate">避晒候选</span></span><strong id="candidate-distance">—</strong><p><span data-i18n="sunlit">直晒</span><span id="candidate-sun">—</span> · <span id="candidate-share">—</span></p></article><article><strong id="reduction">—</strong><p id="detour">—</p></article></div></section></section></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sunroute · 步行路线</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./i18n.js"></script>
+  <script defer src="./label-layout.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <section id="file-help" hidden>
+    <h2 data-i18n="fileTitle"></h2>
+    <p data-i18n="fileIntro"></p>
+    <p><a href="http://127.0.0.1:8765/" data-i18n="fileLink"></a></p>
+    <p data-i18n="fileLimits"></p>
+  </section>
+  <noscript>JavaScript is required. 請啟用 JavaScript。请启用 JavaScript。</noscript>
+
+  <div class="app-shell">
+    <!-- Full-bleed interactive map canvas -->
+    <section class="workspace">
+      <div class="map-shell">
+        <svg id="map" role="img" aria-label="建筑、地名、步行路网、道路直晒判定和规划路线" tabindex="0">
+          <g id="buildings"></g>
+          <g id="network"></g>
+          <g id="shade-layer"></g>
+          <g id="routes"></g>
+          <g id="markers"></g>
+        </svg>
+        <div id="place-labels" class="place-labels"></div>
+      </div>
+
+      <!-- Bottom-center floating legend -->
+      <div class="map-key" id="map-key">
+        <span class="candidate-key"><span data-i18n="candidate">避晒候选</span></span>
+        <span class="baseline-key"><span data-i18n="shortest">最短路线</span></span>
+        <span id="shade-key" hidden>
+          <span class="key-pair"><i class="shaded-key"></i><span data-i18n="shaded">遮阴</span></span>
+          <span class="key-pair"><i class="sunlit-key"></i><span data-i18n="sunlit">直晒</span></span>
+        </span>
+        <span id="facility-key"><span class="key-pair"><i class="subway-key"></i><span data-i18n="subway">地下通道</span></span><span class="key-pair"><i class="indoor-key"></i><span data-i18n="indoor">室内通道</span></span></span>
+      </div>
+
+      <!-- Top-right floating language & layers controls -->
+      <div class="top-right-controls">
+        <div class="floating-pill language-pill">
+          <label for="language" class="sr-only" data-i18n="language">Display language</label>
+          <select id="language">
+            <option value="en">English</option>
+            <option value="zh-Hant">繁體中文</option>
+            <option value="zh-Hans">简体中文</option>
+          </select>
+          <svg class="select-chevron" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.2 6.2 8 10l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="layers-wrapper">
+          <button type="button" id="layers-toggle" class="floating-pill layers-btn" aria-expanded="false" aria-controls="layers-popover">
+            <span data-i18n="layers">图层</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M10 3.2 2.8 7 10 10.8 17.2 7 10 3.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M2.8 10.6 10 14.4l7.2-3.8M2.8 13.8 10 17.6l7.2-3.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <div id="layers-popover" class="layers-popover" hidden>
+            <div class="layer-controls"><label class="layer-row"><input id="show-facilities" type="checkbox" checked><span class="layer-text"><strong data-i18n="facilities">设施与 POI</strong></span></label>
+              <label id="building-control" class="layer-row building-control" hidden>
+                <input id="show-buildings" type="checkbox" checked>
+                <span class="layer-text">
+                  <strong data-i18n="buildings">显示建筑底面</strong>
+                  <small id="building-info"></small>
+                </span>
+              </label>
+              <label id="shade-control" class="layer-row shade-control" hidden>
+                <input id="show-shade" type="checkbox" checked>
+                <span class="layer-text">
+                  <strong data-i18n="shade">显示道路直晒判定</strong>
+                  <small id="shade-info"></small>
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-right floating map controls & compass -->
+      <div class="bottom-right-controls">
+        <div class="map-toolbar">
+          <button id="zoom-in" type="button" aria-label="放大">+</button>
+          <button id="zoom-out" type="button" aria-label="缩小">−</button>
+          <button id="reset" type="button"><span data-i18n="reset">全区域</span></button>
+        </div>
+        <div class="compass-pill">
+          <span data-i18n="north">北 ↑</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating left control panel -->
+    <aside class="floating-sidebar" id="floating-sidebar">
+      <header class="brand-card">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36">
+            <circle cx="13" cy="13" r="5" fill="#e59a45"/>
+            <g stroke="#e59a45" stroke-width="1.8" stroke-linecap="round">
+              <line x1="13" y1="4.5" x2="13" y2="6.5"/>
+              <line x1="13" y1="19.5" x2="13" y2="21.5"/>
+              <line x1="4.5" y1="13" x2="6.5" y2="13"/>
+              <line x1="19.5" y1="13" x2="21.5" y2="13"/>
+              <line x1="7" y1="7" x2="8.4" y2="8.4"/>
+              <line x1="17.6" y1="7" x2="19" y2="8.4"/>
+            </g>
+            <path d="M12.5 23.5c2.2-6.4 8.5-10.2 15-8.5 1.8.5 3.4 1.3 4.7 2.5-3.6 1.2-7.1 3.7-9.6 7.5-1.1 1.7-2 3.6-2.5 5.4-3-1.4-5.7-3.8-7.6-6.9Z" fill="#4f6d63"/>
+            <path d="M22.5 22.5 13 31.5" stroke="#1c5640" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1><span data-i18n="headline">让步行路线多一个选择</span></h1>
+      </header>
+
+      <div class="control-card">
+        <form id="query">
+          <!-- Unified Origin & Destination card -->
+          <div class="od-group">
+            <div class="od-rail" aria-hidden="true">
+              <span class="rail-dot origin-dot"></span>
+              <span class="rail-line"></span>
+              <svg class="rail-pin" viewBox="0 0 16 20">
+                <path d="M8 1C4.4 1 1.5 3.9 1.5 7.4c0 4.8 6.5 11.4 6.5 11.4s6.5-6.6 6.5-11.4C14.5 3.9 11.6 1 8 1Zm0 8.8a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8Z" fill="#c94a3d"/>
+              </svg>
+            </div>
+
+            <div class="od-fields">
+              <div class="field-wrap">
+                <label for="origin" class="field-label"><span data-i18n="origin">起点</span></label>
+                <div class="endpoint">
+                  <input id="origin" type="search" role="combobox" aria-autocomplete="list" aria-controls="origin-suggestions" aria-expanded="false" autocomplete="off" placeholder="搜索起点，如 IFC" required>
+                  <button type="button" id="pick-origin" class="pick-icon-btn" title="图上选">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M10 2.5A5.5 5.5 0 0 0 4.5 8c0 4 5.5 9.5 5.5 9.5S15.5 12 15.5 8A5.5 5.5 0 0 0 10 2.5Zm0 7.4a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                    <span class="sr-only" data-i18n="pick">图上选</span>
+                  </button>
+                </div>
+                <div id="origin-suggestions" class="suggestions" role="listbox" hidden></div>
+              </div>
+
+              <div class="field-wrap">
+                <label for="destination" class="field-label"><span data-i18n="destination">终点</span></label>
+                <div class="endpoint">
+                  <input id="destination" type="search" role="combobox" aria-autocomplete="list" aria-controls="destination-suggestions" aria-expanded="false" autocomplete="off" placeholder="搜索终点，如 香港站" required>
+                  <button type="button" id="pick-destination" class="pick-icon-btn" title="图上选">
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <path d="M10 2.5A5.5 5.5 0 0 0 4.5 8c0 4 5.5 9.5 5.5 9.5S15.5 12 15.5 8A5.5 5.5 0 0 0 10 2.5Zm0 7.4a1.9 1.9 0 1 1 0-3.8 1.9 1.9 0 0 1 0 3.8Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                    <span class="sr-only" data-i18n="pick">图上选</span>
+                  </button>
+                </div>
+                <div id="destination-suggestions" class="suggestions" role="listbox" hidden></div>
+              </div>
+            </div>
+
+            <button type="button" id="swap" class="swap-circle-btn" title="交换起终点">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M7 4v12M7 4 4.2 6.8M7 4l2.8 2.8M13 16V4M13 16l-2.8-2.8M13 16l2.8-2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="sr-only" data-i18n="swap">交换起终点 ↕</span>
+            </button>
+          </div>
+
+          <!-- Date & Time row -->
+          <div class="time-row">
+            <label for="time" class="time-label">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <rect x="3" y="4.5" width="14" height="12.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M6.5 2.5v3M13.5 2.5v3M3 8.5h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <span data-i18n="time">日期与时间 · 香港时间</span>
+            </label>
+            <input id="time" type="datetime-local" step="60" required>
+          </div>
+
+          <!-- Shade Weight α slider + precise numeric input -->
+          <div class="pref-section">
+            <div class="pref-header">
+              <label for="alpha" class="pref-title"><span data-i18n="alpha">避晒权重 α</span></label>
+              <div class="alpha-input-pill">
+                <span class="alpha-prefix" aria-hidden="true">α</span>
+                <input id="alpha" type="number" min="0" step="0.1" value="2" required>
+              </div>
+            </div>
+
+            <div class="alpha-slider-wrap">
+              <input id="alpha-slider" class="alpha-slider" type="range" min="0" max="10" step="0.1" value="2" aria-label="避晒权重 α">
+              <div class="alpha-scale" aria-hidden="true">
+                <span>0</span>
+                <span>2</span>
+                <span>5</span>
+                <span>10</span>
+              </div>
+            </div>
+
+            <p class="hint"><span data-i18n="alphaHint">0 只比较距离；较高值更重视减少直晒。</span></p>
+          </div>
+
+          <button id="submit" class="primary" type="submit" disabled>
+            <span data-i18n="compare">比较两条路线</span>
+          </button>
+        </form>
+
+        <div id="status" role="status" aria-live="polite">正在加载…</div>
+
+        <!-- Route comparison results inside the left panel -->
+        <section id="results" hidden>
+          <div class="results-header">
+            <h2 data-i18n="routeComparison">路线对比</h2>
+          </div>
+
+          <div class="route-cards">
+            <article class="route-card candidate selected" id="card-candidate" tabindex="0" role="button" aria-pressed="true">
+              <div class="route-card-top">
+                <span class="route-badge candidate-badge" data-i18n="shadeRecommended">避晒推荐</span>
+                <span class="shade-rate" id="candidate-shade-rate">—</span>
+              </div>
+              <div class="route-primary-metric">
+                <span id="candidate-time">—</span>
+                <span class="metric-dot">·</span>
+                <strong id="candidate-distance">—</strong>
+              </div>
+              <div class="shade-bar-track">
+                <div class="shade-bar-fill candidate-fill" id="candidate-shade-bar" style="width:0%"></div>
+              </div>
+              <p class="route-sub-metric">
+                <span data-i18n="sunlit">直晒</span> <span id="candidate-sun">—</span> · <span id="candidate-share">—</span>
+              </p>
+            </article>
+
+            <article class="route-card baseline" id="card-baseline" tabindex="0" role="button" aria-pressed="false">
+              <div class="route-card-top">
+                <span class="route-badge baseline-badge" data-i18n="shortest">最短路线</span>
+                <span class="shade-rate" id="baseline-shade-rate">—</span>
+              </div>
+              <div class="route-primary-metric">
+                <span id="baseline-time">—</span>
+                <span class="metric-dot">·</span>
+                <strong id="baseline-distance">—</strong>
+              </div>
+              <div class="shade-bar-track">
+                <div class="shade-bar-fill baseline-fill" id="baseline-shade-bar" style="width:0%"></div>
+              </div>
+              <p class="route-sub-metric">
+                <span data-i18n="sunlit">直晒</span> <span id="baseline-sun">—</span> · <span id="baseline-share">—</span>
+              </p>
+            </article>
+          </div>
+
+          <div class="delta-summary">
+            <strong id="reduction">—</strong>
+            <span id="detour">—</span>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 
 from .contracts import ContractError, aware_utc
+from .shelter import FIXED_COVER_POLICY, fixed_cover_source
 
 
 def _point_at(points, distance):
@@ -45,6 +46,9 @@ def load_shade_map(directory: Path, network, exposure) -> dict:
     if not exposure.exposure_version.startswith(summary["model_version"] + "-"):
         raise ContractError("shade map and exposure snapshot use different models")
     spacing = float(summary["sample_spacing_max_3d_m"])
+    policy = summary.get("fixed_cover_policy")
+    if policy is not None and policy != FIXED_COVER_POLICY:
+        raise ContractError("unknown fixed cover policy")
     offset = float(summary["receiver_offset_above_route_m"])
     if not math.isfinite(spacing) or spacing <= 0 or not math.isfinite(offset):
         raise ContractError("invalid shade map sampling parameters")
@@ -61,6 +65,7 @@ def load_shade_map(directory: Path, network, exposure) -> dict:
                 raise ContractError("shade map contains a duplicate or unknown segment")
             seen.add(sid)
             segment = segments[sid]
+            cover = fixed_cover_source(segment, network) if policy else None
             rows = list(group)
             n = max(1, math.ceil(segment.length_m / spacing))
             if len(rows) != n:
@@ -70,17 +75,20 @@ def load_shade_map(directory: Path, network, exposure) -> dict:
                 status = row["direct_sun_status"]
                 if int(row["sample_index"]) != index or status not in counts:
                     raise ContractError("shade map sample index or status is invalid")
+                if cover and status != "shaded":
+                    raise ContractError("fixed shelter samples must be shaded")
                 mid = _point_at(segment.geometry_3d, segment.length_m * (index + .5) / n)
                 actual = (float(row["x"]), float(row["y"]), float(row["route_z_m"]))
                 if math.dist(mid, actual) > .01 or abs(float(row["receiver_z_m"]) - mid[2] - offset) > .01:
                     raise ContractError("shade map sample coordinates disagree with network geometry")
                 observed[status] += 1
                 counts[status] += 1
-                pieces.append(dict(status=status, geometry_2d=_interval_geometry(
+                pieces.append(dict(segment_id=sid, status=status, fixed_cover_source=cover, geometry_2d=_interval_geometry(
                     segment.geometry_3d, segment.length_m * index / n, segment.length_m * (index + 1) / n)))
             record = exposure.records.get(sid)
             expected = observed["sunlit"] / n if not observed["uncertain"] else None
-            if record is None or record.status != ("computed" if expected is not None else "missing") or record.sun_fraction != expected:
+            expected_status = "confirmed_covered" if cover else "computed" if expected is not None else "missing"
+            if record is None or record.status != expected_status or record.sun_fraction != expected:
                 raise ContractError("shade map samples disagree with exposure snapshot")
     if seen != set(segments) or counts != summary["sample_counts"]:
         raise ContractError("shade map does not cover the declared network and sample counts")

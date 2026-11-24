@@ -71,6 +71,28 @@ class PlaceCatalog:
                 group = streets.setdefault(key, ["street:" + hashlib.sha256(key.encode()).hexdigest()[:14], name, en, "street", 25, set(), [name, en]])
                 group[5].add(rid)
         groups.extend(streets.values())
+        # Group connected source routes into selectable facilities, keeping Z-aware
+        # graph nodes: crossing bridges at different levels are not merged.
+        for feature_type, kind, tc, en in ((2, "footbridge", "天橋", "Footbridge"),
+                                           (4, "subway", "地下通道", "Pedestrian subway")):
+            routes = {rid for rid in self.route_nodes
+                      if network.source_attributes[str(rid)].get("FeatureType") == feature_type}
+            by_node = {}
+            for rid in routes:
+                for nid in self.route_nodes[rid]: by_node.setdefault(nid, set()).add(rid)
+            while routes:
+                seed = min(routes); routes.remove(seed); component = {seed}; pending = [seed]
+                while pending:
+                    for nid in self.route_nodes[pending.pop()]:
+                        neighbours = by_node[nid] & routes
+                        routes.difference_update(neighbours); component.update(neighbours); pending.extend(neighbours)
+                attrs = network.source_attributes[str(seed)]
+                street = _text(attrs, "StreetNameTC", "StreetNameEN")
+                street_en = _text(attrs, "StreetNameEN")
+                name = _text(attrs, "AliasNameTC") or f"{street} {tc}".strip()
+                name_en = _text(attrs, "AliasNameEN") or f"{street_en} {en}".strip()
+                groups.append([f"{kind}:{seed}", name, name_en, kind, 68,
+                               component, [name, name_en]])
         # Same-named building/site records describing the same related routes
         # are one user-facing place, rather than two indistinguishable suggestions.
         removed = set()
@@ -118,8 +140,10 @@ class PlaceCatalog:
         return (not boundary, not ordinary, math.dist(point[:2], place.point_3d[:2]), abs(point[2] - place.point_3d[2]), nid)
 
     def public(self, place):
+        terminal_type = next((row.get("TerminalType") for row in self.graph.network.related_tables.get("PedRouteRelTerminalPoly", [])
+                              if place.place_id == f"station:{int(row['TerminalID'])}"), None)
         return dict(place_id=place.place_id, name=place.name, name_en=place.name_en, kind=place.kind,
-                    point_3d=place.point_3d, importance=place.importance)
+                    point_3d=place.point_3d, importance=place.importance, terminal_type=terminal_type)
 
     def search(self, query, limit=12):
         if not isinstance(query, str) or len(query) > 100 or type(limit) is not int or not 1 <= limit <= 30:
