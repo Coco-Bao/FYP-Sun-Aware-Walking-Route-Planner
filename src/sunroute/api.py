@@ -22,10 +22,13 @@ HTTP_STATUS = {"ok": 200, "no_path": 404, "endpoint_unmatched": 422,
 
 
 class Application:
-    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False, map_context=None, shade_map=None, environment_context=None, building_access_overrides=None):
+    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False, map_context=None, shade_map=None, environment_context=None, building_access_overrides=None, horizon_frames=None):
         if exposure is not None and (exposure.network_version != graph.network.version or exposure.known_segment_ids != frozenset(s.segment_id for s in graph.network.segments)):
             raise ContractError("API exposure must correspond to the loaded network")
         self.graph, self.exposure = graph, exposure
+        self.horizon_frames = horizon_frames
+        if horizon_frames is not None and (horizon_frames.network.version != graph.network.version or exposure is None or exposure.exposure_version != horizon_frames.version):
+            raise ContractError('horizon provider must match the default network and exposure')
         if map_context is not None and map_context.get("network_version") != graph.network.version:
             raise ContractError("map context belongs to a different network")
         if environment_context is not None and (environment_context.get("network_version") != graph.network.version or environment_context.get("horizontal_crs") != "EPSG:2326"):
@@ -55,6 +58,16 @@ class Application:
                                       coverage=exposure.coverage()) if exposure else None,
                         shade_map=dict(timestamp=shade_map["timestamp"], sample_spacing_max_3d_m=shade_map["sample_spacing_max_3d_m"],
                                        receiver_offset_above_route_m=shade_map["receiver_offset_above_route_m"], counts=shade_map["counts"]) if shade_map else None)
+        if horizon_frames is not None:
+            self.map['exposure_model'] = horizon_frames.metadata()
+
+    def shade_at(self, timestamp=None):
+        if self.horizon_frames is not None:
+            when = datetime.fromisoformat(timestamp) if timestamp is not None else self.exposure.timestamp
+            return self.horizon_frames.frame(when)[1]
+        if timestamp is not None and (self.exposure is None or aware_utc(datetime.fromisoformat(timestamp)) != aware_utc(self.exposure.timestamp)):
+            raise ContractError('configured shade snapshot does not match request instant')
+        return self.shade_map
 
     @staticmethod
     def map_segment(segment, network, streets):
@@ -78,7 +91,10 @@ class Application:
             if not isinstance(data, dict) or not required <= data.keys() or set(data) - required - optional:
                 raise ContractError("request requires version, origin, destination, timestamp and known optional fields")
             values = {**data, "timestamp": datetime.fromisoformat(data["timestamp"])}
-            exposure = self.exposure
+            aware_utc(values['timestamp'])
+            if values['network_version'] != self.graph.network.version:
+                raise ContractError('request network version does not match loaded network')
+            exposure = self.horizon_frames.frame(values['timestamp'])[0] if self.horizon_frames is not None else self.exposure
             if exposure is not None and aware_utc(values["timestamp"]) != aware_utc(exposure.timestamp):
                 raise ContractError("configured exposure snapshot does not match request instant")
             service = RoutingService(self.graph, exposure_provider=exposure)
@@ -103,7 +119,7 @@ class Application:
             return 422, dict(status="endpoint_unmatched", message=str(error))
         except ExposureUnavailable as error:
             return 409, dict(status="exposure_unavailable", message=str(error))
-        except (ContractError, ValueError, TypeError) as error:
+        except (ContractError, ValueError, TypeError, OverflowError) as error:
             return 400, dict(status="invalid_input", message=str(error))
 
 
@@ -150,10 +166,20 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
                 return
             if self.path == "/api/network":
                 self._send(200, application.map)
-            elif self.path == "/api/shade" and application.shade_map is not None:
-                self._send(200, application.shade_map)
-            elif url.path in {"/", "/app.js", "/label-layout.js", "/i18n.js", "/style.css"}:
-                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[url.path]
+            elif url.path == "/api/shade":
+                try:
+                    params = parse_qs(url.query, keep_blank_values=True)
+                    if set(params) - {'timestamp'} or any(len(v) != 1 or not v[0] for v in params.values()):
+                        raise ContractError('invalid shade query parameters')
+                    shade = application.shade_at(params.get('timestamp', [None])[0])
+                    if shade is None:
+                        self._send(404, dict(status='not_found', message='no shade layer configured'))
+                    else:
+                        self._send(200, shade)
+                except (ContractError, ValueError, TypeError, OverflowError) as error:
+                    self._send(400, dict(status='invalid_input', message=str(error)))
+            elif url.path in {"/", "/app.js", "/date-time-picker.js", "/shade-loader.js", "/label-layout.js", "/i18n.js", "/style.css"}:
+                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/date-time-picker.js": ("date-time-picker.js", "text/javascript"), "/shade-loader.js": ("shade-loader.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[url.path]
                 self._send(200, (WEB / name).read_bytes(), kind + "; charset=utf-8")
             else:
                 self._send(404, dict(status="not_found", message="unknown endpoint"))
