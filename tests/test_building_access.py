@@ -26,6 +26,22 @@ def graph():
 
 
 class BuildingAccessTests(unittest.TestCase):
+    def test_translated_building_names_match_map_search_and_access(self):
+        g=graph()
+        for source_name,chinese,english in (("100QRC","皇后大道中100號","100QRC"),
+                                            ("大會堂","大會堂","City Hall")):
+            with self.subTest(source_name=source_name):
+                building={**BUILDING,"name":source_name,"name_en":""}
+                context=dict(network_version=g.network.version,buildings=[building])
+                app=Application(g,map_context=context)
+                displayed=app.map["buildings"][0]
+                self.assertEqual((displayed["name"],displayed["name_en"]),(chinese,english))
+                for query in (chinese,english):
+                    place=app.places.search(query)[0]
+                    self.assertEqual((place["name"],place["name_en"]),(chinese,english))
+                    self.assertIsNotNone(place["suggested_entry"])
+                self.assertEqual(building["name"],source_name)  # Source context is unchanged.
+
     def test_search_and_boundary_match_preserve_nonzero_ground_height(self):
         g=graph(); c=PlaceCatalog(g,buildings=[BUILDING]); before=len(g.nodes),len(g.edges)
         for query in ("万兴大厦","萬興大廈","Man Hing Commercial Building"):

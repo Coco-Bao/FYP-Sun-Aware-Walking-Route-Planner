@@ -1,7 +1,10 @@
 """Named source places, plus demo-only building-to-ground-node matching."""
 from dataclasses import dataclass
 import hashlib
+import json
 import math
+import re
+from pathlib import Path
 from statistics import median
 import unicodedata
 
@@ -11,6 +14,32 @@ from .name_variants import TO_SIMPLIFIED
 from .building_access import GroundNodes, building_anchor, ground_edge
 
 _HAN = TO_SIMPLIFIED
+# Fallback display names for the pilot area. Source-provided English takes precedence.
+_ENGLISH_PLACE_NAMES = json.loads(Path(__file__).with_name("english_place_names.json").read_text(encoding="utf-8"))
+_CHINESE_PLACE_NAMES = {
+    name.casefold(): label for name, label in json.loads(
+        Path(__file__).with_name("chinese_place_names.json").read_text(encoding="utf-8")
+    ).items()
+}
+_HAN_TEXT = re.compile(r"[㐀-鿿]")
+
+
+def english_place_name(name, source_name=""):
+    name = (name or "").strip()
+    return (source_name or "").strip() or _ENGLISH_PLACE_NAMES.get(name, "") or (
+        "" if _HAN_TEXT.search(name) else name
+    )
+
+
+def chinese_place_name(name, english=""):
+    name = (name or "").strip()
+    if _HAN_TEXT.search(name):
+        return name
+    for candidate in (english, name):
+        translated = _CHINESE_PLACE_NAMES.get((candidate or "").strip().casefold())
+        if translated:
+            return translated
+    return name
 
 
 def normalized(text):
@@ -107,10 +136,13 @@ class PlaceCatalog:
         self.building_matches = {}
         for pid, name, en, kind, priority, routes, aliases in groups:
             if pid in removed: continue
+            en = english_place_name(name, en)
+            name = chinese_place_name(name, en)
+            aliases.extend(label for label in (name, en) if label and label not in aliases)
             token = normalized(en)
             if kind == "site" and token == "internationalfinancecentre":
                 aliases.extend(["IFC", "国际金融中心", "國際金融中心"])
-                name, priority = "IFC", 110
+                priority = 110
             elif "ifcmall" in token:
                 aliases.extend(["IFC Mall", "IFC商场", "IFC商場"])
             elif token == "oneinternationalfinancecentre": aliases.extend(["IFC 1", "IFC一期"])

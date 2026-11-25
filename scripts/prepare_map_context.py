@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sunroute.contracts import ContractError
 from sunroute.network.io import load_package
+from sunroute.places import chinese_place_name, english_place_name
 
 
 def main(argv=None):
@@ -35,7 +36,8 @@ def main(argv=None):
                               geometry_2d=geometry))
         names = [v.strip() if isinstance(v, str) else "" for v in (row.BuildingNameTC, row.BuildingNameEN)]
         if any(names):
-            buildings[-1].update(name=names[0] or names[1], name_en=names[1])
+            english = english_place_name(*names)
+            buildings[-1].update(name=chinese_place_name(*names) or english, name_en=english)
     payload = dict(network_version=network.version, horizontal_crs="EPSG:2326", source="Building_Outline.gdb/Building",
                    geometry_simplification_m=.4, buildings=buildings)
     canonical = json.dumps(buildings, sort_keys=True, separators=(",", ":")).encode()
