@@ -1,4 +1,4 @@
-"""Named places and source-related graph access points, without 2D snapping."""
+"""Named source places, plus demo-only building-to-ground-node matching."""
 from dataclasses import dataclass
 import hashlib
 import math
@@ -8,6 +8,7 @@ import unicodedata
 from .contracts import ContractError
 from .routing.endpoints import EndpointUnmatched
 from .name_variants import TO_SIMPLIFIED
+from .building_access import GroundNodes, building_anchor, ground_edge
 
 _HAN = TO_SIMPLIFIED
 
@@ -34,7 +35,7 @@ class Place:
 
 
 class PlaceCatalog:
-    def __init__(self, graph, *, artificial_geometry=False):
+    def __init__(self, graph, *, artificial_geometry=False, buildings=(), building_overrides=None):
         self.graph = graph
         network = graph.network
         self.incident = {nid: set() for nid in graph.nodes}
@@ -103,6 +104,7 @@ class PlaceCatalog:
                     a[5].update(b[5]); removed.add(b[0])
         self.places = {}
         self.entries = {}
+        self.building_matches = {}
         for pid, name, en, kind, priority, routes, aliases in groups:
             if pid in removed: continue
             token = normalized(en)
@@ -122,6 +124,7 @@ class PlaceCatalog:
             place = Place(pid, name, en, kind, tuple(a for a in aliases if a), anchor, priority, frozenset(routes), tuple(sorted(nids)))
             self.places[pid] = place
             self.entries[pid] = tuple(sorted(nids, key=lambda nid: self._rank(place, nid)))
+        self._add_buildings(buildings,building_overrides)
         if not self.places and artificial_geometry:
             for index, nid in enumerate(sorted(graph.nodes)):
                 pid, name = f"demo:{index}", f"示例地点 {chr(65 + index)}"
@@ -132,18 +135,66 @@ class PlaceCatalog:
         for place in self.places.values():
             for nid in place.node_ids: self.node_places[nid].append(place.place_id)
 
+    def _add_buildings(self, buildings, overrides):
+        if overrides is None:overrides = {"network_version":self.graph.network.version,"buildings":{}}
+        if (not isinstance(overrides,dict) or set(overrides)!={"network_version","buildings"}
+                or overrides["network_version"]!=self.graph.network.version or not isinstance(overrides["buildings"],dict)):
+            raise ContractError("building access overrides require matching network_version and buildings mapping")
+        pending = dict(overrides["buildings"]); grouped = {}
+        for row in buildings:
+            bid = row.get("building_id")
+            if bid is None or not _text(row,"name","name_en") or not row.get("geometry_2d"):continue
+            item = grouped.setdefault(str(bid),dict(row,geometry_2d=[]))
+            item["geometry_2d"].extend(row["geometry_2d"])
+        ground = GroundNodes(self.graph) if grouped else None
+        routes_by_building = {}
+        for rid in self.route_nodes:
+            attrs = self.graph.network.source_attributes[str(rid)]
+            for field in ("BuildingID_1","BuildingID_2"):
+                if attrs.get(field):routes_by_building.setdefault(str(int(attrs[field])),set()).add(rid)
+        for bid,row in sorted(grouped.items()):
+            pid = "building:"+bid; anchor = building_anchor(row["geometry_2d"])
+            if anchor is None:continue
+            name,en = _text(row,"name","name_en"),_text(row,"name_en")
+            if pid in self.places:continue
+            aliases = tuple(dict.fromkeys(n for n in (name,en) if n))
+            if any(math.dist(p.point_3d[:2],anchor[:2])<65 and
+                   any(normalized(n)==normalized(a) for n in aliases for a in p.aliases)
+                   for p in self.places.values()):continue
+            routes = routes_by_building.get(bid,set())
+            if routes:
+                nodes = set().union(*(self.route_nodes[rid] for rid in routes))
+                place = Place(pid,name,en,"building",aliases,anchor,50,frozenset(routes),tuple(sorted(nodes)))
+                self.places[pid] = place
+                self.entries[pid] = tuple(sorted(nodes,key=lambda nid:self._rank(place,nid)))
+            else:
+                manual = bid in pending
+                candidates = ground.override(pending.pop(bid),row["geometry_2d"]) if manual else ground.candidates(row["geometry_2d"],anchor)
+                nodes = tuple(nid for nid,_ in candidates)
+                self.places[pid] = Place(pid,name,en,"building",aliases,anchor,50,frozenset(),nodes)
+                self.entries[pid] = nodes
+                self.building_matches[pid] = dict(method="manual_ground_node" if manual else "nearby_ground_node",
+                                                  distances=dict(candidates))
+        if pending:
+            raise ContractError("building overrides must refer to named buildings without existing source access: "+", ".join(sorted(pending)))
+
     def _rank(self, place, nid):
         linked = self.incident[nid] & place.route_ids
         boundary = bool(self.incident[nid] - place.route_ids)
         ordinary = any(self.graph.network.source_attributes[str(rid)].get("FeatureType") not in {8,9,10,11,12,13} for rid in linked)
         point = self.graph.nodes[nid]
-        return (not boundary, not ordinary, math.dist(point[:2], place.point_3d[:2]), abs(point[2] - place.point_3d[2]), nid)
+        return (not boundary, not ordinary, math.dist(point[:2], place.point_3d[:2]),
+                abs(point[2] - place.point_3d[2]) if place.point_3d[2] is not None else 0, nid)
 
     def public(self, place):
         terminal_type = next((row.get("TerminalType") for row in self.graph.network.related_tables.get("PedRouteRelTerminalPoly", [])
                               if place.place_id == f"station:{int(row['TerminalID'])}"), None)
-        return dict(place_id=place.place_id, name=place.name, name_en=place.name_en, kind=place.kind,
-                    point_3d=place.point_3d, importance=place.importance, terminal_type=terminal_type)
+        result = dict(place_id=place.place_id, name=place.name, name_en=place.name_en, kind=place.kind,
+                      point_3d=place.point_3d, importance=place.importance, terminal_type=terminal_type)
+        if place.place_id in self.building_matches:
+            result.update(access_method=self.building_matches[place.place_id]["method"],
+                          suggested_entry=self.entry(place,self.entries[place.place_id][0]) if self.entries[place.place_id] else None)
+        return result
 
     def search(self, query, limit=12):
         if not isinstance(query, str) or len(query) > 100 or type(limit) is not int or not 1 <= limit <= 30:
@@ -160,7 +211,9 @@ class PlaceCatalog:
 
     def entry(self, place, nid):
         attrs = self.graph.network.source_attributes
-        routes = sorted(self.incident[nid] & place.route_ids)
+        match = self.building_matches.get(place.place_id)
+        routes = sorted(self.incident[nid] & place.route_ids) if match is None else sorted({e.segment.source_route_id
+            for e in (*self.graph.outgoing[nid],*self.incoming[nid]) if ground_edge(e,self.graph.network)})
         labels, details = [], []
         for rid in routes:
             row = attrs[str(rid)]
@@ -173,8 +226,11 @@ class PlaceCatalog:
                           floor=_text(floor_row, "ChineseName", "EnglishName"), floor_en=_text(floor_row, "EnglishName"))
             if any(detail.values()) and detail not in details: details.append(detail)
         detail = " / ".join(labels[:2]) or "接入通道（待现场核验）"
-        return dict(entry_id=nid, label=f"{place.name} · {detail} · 高度 {self.graph.nodes[nid][2]:.2f} m",
-                    point_3d=self.graph.nodes[nid], access_details=details[:2], method="source_relation_existing_node", field_verified=False)
+        result = dict(entry_id=nid, label=f"{place.name} · {detail} · 高度 {self.graph.nodes[nid][2]:.2f} m",
+                      point_3d=self.graph.nodes[nid], access_details=details[:2],
+                      method=match["method"] if match else "source_relation_existing_node", field_verified=False)
+        if match:result.update(boundary_distance_m=match["distances"][nid],connection_in_metrics=False)
+        return result
 
     def detail(self, pid):
         if pid not in self.places: raise EndpointUnmatched("未找到所选地点，请重新搜索。")
@@ -199,10 +255,14 @@ class PlaceCatalog:
             candidates = (entry_id,)
         for nid in candidates:
             edges = self.graph.outgoing[nid] if role == "origin" else self.incoming[nid]
+            if pid in self.building_matches:
+                if any(ground_edge(edge,self.graph.network) and snapshot.edge_access(edge).allowed for edge in edges):
+                    return nid, {**self.public(place), "entry": self.entry(place,nid)}
+                continue
             member_edges = [edge for edge in (*self.graph.outgoing[nid], *self.incoming[nid]) if edge.segment.source_route_id in place.route_ids]
             if any(snapshot.edge_access(edge).allowed for edge in member_edges) and any(snapshot.edge_access(edge).allowed for edge in edges):
                 return nid, {**self.public(place), "entry": self.entry(place, nid)}
-        raise EndpointUnmatched(f"{place.name} 在此时刻没有可用的源路网接入位置。")
+        raise EndpointUnmatched(f"{place.name} 在此时刻没有可用的路网接入位置。")
 
     def map_places(self):
         return [self.public(p) for p in sorted(self.places.values(), key=lambda p:(-p.importance, p.place_id))]

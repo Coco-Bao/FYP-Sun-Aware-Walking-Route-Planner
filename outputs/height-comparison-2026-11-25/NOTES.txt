@@ -1,0 +1,16 @@
+Height comparison, 2026-11-25
+
+Inputs: current network-2026-10-16; 10:00 exposure samples (XYZ shared across frames); Building_Outline.gdb; 19 existing iB1000 archives.
+SpotHeight: use HEIGHTVALUE, not geometry Z. SHG=ground; SHE=elevated structure top. Existing (E) SHG only. HKPD confirmed for iB1000 and network; Building_Outline field datum not independently confirmed.
+
+Scope: buildings intersecting network XY bounding rectangle, not only core rectangle. All sample groups retained separately. Outdoor ordinary uses FeatureType=1, Location=1, Enabled=1, excluding derived connectors. This is a source-attribute proxy, not proof of natural bare earth.
+
+Building comparison: nearest SHG exterior to its footprint within30m, with sensitivity statistics at10/20/30m. Distance measured from building polygon. One row per building record, including separate Tower and Podium records. Ground range uses all external SHG within30m of footprint.
+Receiver comparison: nearest SHG in XY; retains distance, road Z, receiver Z=road Z+1.5m. Nearby points need not be on same terrace or slope surface. Samples sharing a ground point are not statistically independent.
+Matched triplets: building-to-external-SHG <=10m; same SHG-to-ordinary-outdoor-receiver <=10m. 653 rows, one per qualifying building, possibly shared receiver or ground reference.
+
+Lower-solid diagnostic: 88 buildings with nearest external SHG <=10m and base-ground>5m. Search intersecting lower building footprints, then estimate coverage with solids having base<=reference ground+2m and top>=target base-0.5m. This is an approximate geometry diagnostic, not proof of real-world support or angular visibility.
+
+No DTM or continuous terrain surface was built. Existing archives contain contours but these were inventoried only, not interpolated. No routing or shadow implementation changed.
+
+Reproduce from repository with ../my_ds_env/bin/python outputs/height-comparison-2026-11-25/compare-heights.py followed by check-lower-solids.py. Dependencies are existing numpy, pandas, shapely and pyogrio; no SciPy required.

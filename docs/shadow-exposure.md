@@ -85,6 +85,31 @@ Current local pilot output: `data/processed/exposure-fixed-cover-2026-11-24`.
 Start with `--exposure` pointing to its exposure_snapshot.development.json and
 `--shade-output` pointing to that same directory. Old snapshots remain separate.
 
+### Baseline demo service
+
+The active test baseline is 2026-10-13 at 10:00 Hong Kong time. The extra
+12:00, 14:00 and 17:00 demo snapshots and their dedicated loading/selection
+code were retired on 2026-11-25 ahead of the full-day time-varying study.
+
+```sh
+../my_ds_env/bin/python scripts/serve.py \
+  --network data/processed/network-2026-10-16 \
+  --exposure data/processed/exposure-fixed-cover-2026-11-24/exposure_snapshot.development.json \
+  --shade-output data/processed/exposure-fixed-cover-2026-11-24 \
+  --map-context data/processed/map-context.json \
+  --environment-context data/processed/environment-context.json \
+  --open-browser
+```
+
+`/api/shade` returns the configured baseline shade map. Route/compare requests
+must match the loaded snapshot's instant; other times are rejected rather than
+silently reusing baseline exposure. The frontend retains its free date/time
+input. Changing away from the loaded instant clears old route results and hides
+baseline shade; returning to the baseline restores the loaded shade map.
+No discrete demo-time selector, multi-frame catalogue, or additional snapshot
+CLI arguments remain. Full-day storage and lookup will be implemented as a
+separate research feature.
+
 ## Outputs and dictionary
 
 | File | Purpose |

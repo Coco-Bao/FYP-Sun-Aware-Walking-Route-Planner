@@ -15,6 +15,7 @@ from sunroute.exposure_io import load_snapshot
 from sunroute.network.graph import DirectedMultiGraph
 from sunroute.network.io import load_package
 from sunroute.shade_map import load_shade_map
+from sunroute.environment import load_environment
 from demo_exposure_routes import artificial_graph
 
 
@@ -37,6 +38,8 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--open-browser", action="store_true", help="open Chrome when installed, otherwise the default browser")
     parser.add_argument("--map-context", type=Path, help="optional version-bound regional building outlines")
+    parser.add_argument("--environment-context", type=Path, help="optional version-bound environment polygons and shoreline")
+    parser.add_argument("--building-access-overrides", type=Path, help="optional version-bound manual building-to-ground-node mappings")
     parser.add_argument("--shade-output", type=Path, help="route-height-shadow pilot output directory (summary.json and samples.csv)")
     args = parser.parse_args(argv)
     if not 0 <= args.port <= 65535: parser.error("port must be 0–65535")
@@ -71,7 +74,14 @@ def main(argv=None):
     elif args.map_context:
         parser.error("map context file does not exist")
     shade_map = load_shade_map(args.shade_output, graph.network, exposure) if args.shade_output else None
-    application = Application(graph, exposure, artificial_geometry=args.demo, map_context=context, shade_map=shade_map)
+    environment = None
+    environment_path = args.environment_context or (ROOT / "data/processed/environment-context.json" if not args.demo else None)
+    if environment_path and environment_path.is_file():
+        environment = load_environment(environment_path, graph.network.version)
+    elif args.environment_context:
+        parser.error("environment context file does not exist")
+    overrides = json.loads(args.building_access_overrides.read_text(encoding="utf-8")) if args.building_access_overrides else None
+    application = Application(graph, exposure, artificial_geometry=args.demo, map_context=context, shade_map=shade_map, environment_context=environment, building_access_overrides=overrides)
     try:
         server = make_server(application, args.port)
     except OSError:
@@ -80,7 +90,7 @@ def main(argv=None):
             try:
                 with urlopen(url + "/api/network", timeout=2) as response:
                     current = json.load(response)
-                if all(current.get(key) == application.map[key] for key in ("network_version", "exposure", "artificial_geometry", "ui_version", "map_context_sha256", "shade_map")):
+                if all(current.get(key) == application.map[key] for key in ("network_version", "exposure", "artificial_geometry", "ui_version", "map_context_sha256", "shade_map", "environment", "building_access_policy")):
                     print(f"Matching map service is already running: {url}", flush=True)
                     open_map_browser(url)
                     return

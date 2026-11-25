@@ -1,0 +1,9 @@
+{
+  "network_version": "net-fd3fd99015096dfe5c91709032419e257cfe3fc4523f038ba8f032ae15f97dc9",
+  "buildings": {
+    "1103124282": {
+      "node_id": "node-4ebe8e3ef9c324884880880f6a23851fa5654a634911a1e34458d3196104a881",
+      "note": "Demo example: pin Man Hing Commercial Building to the nearby Queen's Road Central ground node. Not a surveyed entrance."
+    }
+  }
+}

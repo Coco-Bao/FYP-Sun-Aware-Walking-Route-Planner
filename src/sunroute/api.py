@@ -22,13 +22,16 @@ HTTP_STATUS = {"ok": 200, "no_path": 404, "endpoint_unmatched": 422,
 
 
 class Application:
-    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False, map_context=None, shade_map=None):
+    def __init__(self, graph: DirectedMultiGraph, exposure: ExposureSnapshot | None = None, *, artificial_geometry=False, map_context=None, shade_map=None, environment_context=None, building_access_overrides=None):
         if exposure is not None and (exposure.network_version != graph.network.version or exposure.known_segment_ids != frozenset(s.segment_id for s in graph.network.segments)):
             raise ContractError("API exposure must correspond to the loaded network")
         self.graph, self.exposure = graph, exposure
-        self.places = PlaceCatalog(graph, artificial_geometry=artificial_geometry)
         if map_context is not None and map_context.get("network_version") != graph.network.version:
             raise ContractError("map context belongs to a different network")
+        if environment_context is not None and (environment_context.get("network_version") != graph.network.version or environment_context.get("horizontal_crs") != "EPSG:2326"):
+            raise ContractError("environment context belongs to a different network or CRS")
+        self.places = PlaceCatalog(graph, artificial_geometry=artificial_geometry,
+                                  buildings=(map_context or {}).get("buildings",[]), building_overrides=building_access_overrides)
         if shade_map is not None and (exposure is None or shade_map.get("network_version") != graph.network.version or shade_map.get("exposure_version") != exposure.exposure_version or shade_map.get("timestamp") != exposure.timestamp.isoformat()):
             raise ContractError("shade map belongs to a different network or exposure snapshot")
         self.shade_map = shade_map
@@ -39,6 +42,9 @@ class Application:
                         nodes=[dict(node_id=nid, point_3d=point) for nid, point in sorted(graph.nodes.items())],
                         segments=[self.map_segment(s, graph.network, streets) for s in graph.network.segments],
                         places=self.places.map_places(), buildings=(map_context or {}).get("buildings", []),
+                        environment=environment_context,
+                        building_access_policy=dict(version="building-ground-node-v1",radius_m=30,
+                                                    overrides=building_access_overrides,connection_in_metrics=False),
                         exposure=dict(timestamp=exposure.timestamp.isoformat(), exposure_version=exposure.exposure_version,
                                       coverage=exposure.coverage()) if exposure else None,
                         shade_map=dict(timestamp=shade_map["timestamp"], sample_spacing_max_3d_m=shade_map["sample_spacing_max_3d_m"],
@@ -66,22 +72,23 @@ class Application:
             if not isinstance(data, dict) or not required <= data.keys() or set(data) - required - optional:
                 raise ContractError("request requires version, origin, destination, timestamp and known optional fields")
             values = {**data, "timestamp": datetime.fromisoformat(data["timestamp"])}
-            service = RoutingService(self.graph, exposure_provider=self.exposure)
+            exposure = self.exposure
+            if exposure is not None and aware_utc(values["timestamp"]) != aware_utc(exposure.timestamp):
+                raise ContractError("configured exposure snapshot does not match request instant")
+            service = RoutingService(self.graph, exposure_provider=exposure)
             endpoints = None
             if named:
                 if values["network_version"] != self.graph.network.version:
                     raise ContractError("request network version does not match loaded network")
-                snapshot = service.routing_snapshot(values["timestamp"], values.get("unknown_policy", "exclude"), self.exposure)
+                snapshot = service.routing_snapshot(values["timestamp"], values.get("unknown_policy", "exclude"), exposure)
                 endpoints = {}
                 for role in ("origin", "destination"):
                     pid, entry = values.pop(role + "_place"), values.pop(role + "_entry", None)
                     values[role], endpoints[role] = self.places.resolve(pid, snapshot, role, entry)
             request = RoutingRequest(**values)
-            if self.exposure is not None:
-                if aware_utc(request.timestamp) != aware_utc(self.exposure.timestamp):
-                    raise ContractError("configured exposure snapshot does not match request instant")
+            if exposure is not None:
                 if request.mode == "evaluation":
-                    self.exposure.require_evaluation_ready()
+                    exposure.require_evaluation_ready()
             result = service.compare(request) if compare else service.route(request)
             payload = result.to_dict()
             if endpoints is not None: payload["endpoints"] = endpoints

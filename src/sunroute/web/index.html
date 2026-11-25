@@ -23,6 +23,7 @@
     <section class="workspace">
       <div class="map-shell">
         <svg id="map" role="img" aria-label="建筑、地名、步行路网、道路直晒判定和规划路线" tabindex="0">
+          <g id="environment-layer"></g>
           <g id="buildings"></g>
           <g id="network"></g>
           <g id="shade-layer"></g>
@@ -68,6 +69,13 @@
 
           <div id="layers-popover" class="layers-popover" hidden>
             <div class="layer-controls"><label class="layer-row"><input id="show-facilities" type="checkbox" checked><span class="layer-text"><strong data-i18n="facilities">设施与 POI</strong></span></label>
+              <label id="environment-control" class="layer-row" hidden>
+                <input id="show-environment" type="checkbox" checked>
+                <span class="layer-text">
+                  <strong data-i18n="environment">地理环境</strong>
+                  <small data-i18n="environmentInfo">公园、海滨、码头、岸线与水体 · 地政总署</small>
+                </span>
+              </label>
               <label id="building-control" class="layer-row building-control" hidden>
                 <input id="show-buildings" type="checkbox" checked>
                 <span class="layer-text">
@@ -83,6 +91,7 @@
                 </span>
               </label>
             </div>
+            <small id="environment-attribution" class="environment-attribution" hidden></small>
           </div>
         </div>
       </div>
@@ -182,6 +191,8 @@
             </label>
             <input id="time" type="datetime-local" step="60" required>
           </div>
+
+          <p id="access-note" class="access-note" data-i18n="accessMatchNote" hidden>虚线连接建筑目标与路网接入点；路线距离及直晒统计从接入点开始。</p>
 
           <!-- Shade Weight α slider + precise numeric input -->
           <div class="pref-section">
