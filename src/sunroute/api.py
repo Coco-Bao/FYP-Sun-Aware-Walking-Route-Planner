@@ -15,6 +15,7 @@ from .routing.service import RoutingRequest, RoutingService
 from .places import PlaceCatalog, chinese_place_name, english_place_name
 from .routing.endpoints import EndpointUnmatched
 from .shelter import fixed_cover_source
+from .route_profile import route_profiles
 
 WEB = Path(__file__).resolve().parent / "web"
 HTTP_STATUS = {"ok": 200, "no_path": 404, "endpoint_unmatched": 422,
@@ -94,7 +95,10 @@ class Application:
             aware_utc(values['timestamp'])
             if values['network_version'] != self.graph.network.version:
                 raise ContractError('request network version does not match loaded network')
-            exposure = self.horizon_frames.frame(values['timestamp'])[0] if self.horizon_frames is not None else self.exposure
+            if self.horizon_frames is not None:
+                exposure, shade = self.horizon_frames.frame(values['timestamp'])
+            else:
+                exposure, shade = self.exposure, self.shade_map
             if exposure is not None and aware_utc(values["timestamp"]) != aware_utc(exposure.timestamp):
                 raise ContractError("configured exposure snapshot does not match request instant")
             service = RoutingService(self.graph, exposure_provider=exposure)
@@ -113,6 +117,9 @@ class Application:
                     exposure.require_evaluation_ready()
             result = service.compare(request) if compare else service.route(request)
             payload = result.to_dict()
+            if shade is not None and result.status == 'ok':
+                routes = dict(baseline=result.baseline, candidate=result.candidate) if compare else dict(route=result)
+                payload['route_exposure'] = route_profiles(routes, self.graph, shade)
             if endpoints is not None: payload["endpoints"] = endpoints
             return HTTP_STATUS[result.status], payload
         except EndpointUnmatched as error:
@@ -178,8 +185,8 @@ def make_server(application: Application, port: int = 8765) -> HTTPServer:
                         self._send(200, shade)
                 except (ContractError, ValueError, TypeError, OverflowError) as error:
                     self._send(400, dict(status='invalid_input', message=str(error)))
-            elif url.path in {"/", "/app.js", "/date-time-picker.js", "/shade-loader.js", "/label-layout.js", "/i18n.js", "/style.css"}:
-                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/date-time-picker.js": ("date-time-picker.js", "text/javascript"), "/shade-loader.js": ("shade-loader.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[url.path]
+            elif url.path in {"/", "/app.js", "/route-profile.js", "/date-time-picker.js", "/shade-loader.js", "/label-layout.js", "/i18n.js", "/style.css"}:
+                name, kind = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/route-profile.js": ("route-profile.js", "text/javascript"), "/date-time-picker.js": ("date-time-picker.js", "text/javascript"), "/shade-loader.js": ("shade-loader.js", "text/javascript"), "/label-layout.js": ("label-layout.js", "text/javascript"), "/i18n.js": ("i18n.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[url.path]
                 self._send(200, (WEB / name).read_bytes(), kind + "; charset=utf-8")
             else:
                 self._send(404, dict(status="not_found", message="unknown endpoint"))

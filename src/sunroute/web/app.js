@@ -50,7 +50,7 @@ function applyLanguage(){
     const el=$(id);
     if(el){el.setAttribute("aria-label",t(key));if(id.startsWith("pick-")||id==="swap")el.title=t(key);}
   }
-  picking(target);renderResult();renderStatus();
+  picking(target);renderResult();if(lastResult)drawRoutes();renderStatus();
   if(data){
     $("building-info").textContent=t("buildingInfo",{count:data.buildings.length});
   }
@@ -65,6 +65,17 @@ function bounds(points){
   // Offset slightly right on desktop so full-area framing sits cleanly beside the left floating card.
   const desktopOffset=window.innerWidth>720?w*0.18:0;
   return[x-pad-desktopOffset,y-pad,w+2*pad+desktopOffset,h+2*pad];
+}
+function routeBounds(points){
+  const rect=svg.getBoundingClientRect(),desktop=rect.width>720;
+  const sidebar=document.querySelector(".floating-sidebar").getBoundingClientRect();
+  const left=desktop?Math.max(24,sidebar.right-rect.left+24):24,right=82,top=76;
+  const bottom=($("route-profile").hidden?45:$("route-profile").getBoundingClientRect().height)+38;
+  const width=Math.max(120,rect.width-left-right),height=Math.max(120,rect.height-top-bottom);
+  let x=Infinity,X=-Infinity,y=Infinity,Y=-Infinity;
+  for(const p of points){x=Math.min(x,p[0]);X=Math.max(X,p[0]);y=Math.min(y,-p[1]);Y=Math.max(Y,-p[1]);}
+  const mpp=Math.max(.15,(X-x)/width,(Y-y)/height)*1.08;
+  return[(x+X)/2-(left+width/2)*mpp,(y+Y)/2-(top+height/2)*mpp,rect.width*mpp,rect.height*mpp];
 }
 function scheduleMap(){if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{frame=null;renderLabels();markers();});}
 function setView(v){view=v;svg.setAttribute("viewBox",v.join(" "));scheduleMap();}
@@ -90,6 +101,7 @@ function markers(){
 }
 function invalidate(){
   generation++;controller?.abort();resolved=null;lastResult=null;$("routes").replaceChildren();$("results").hidden=true;
+  $("route-profile").hidden=true;$("map-key").hidden=false;
   $("submit").disabled=!data;scheduleMap();status("ready");
 }
 function hideSuggestions(role){
@@ -319,7 +331,7 @@ function renderLabels(){
     for(let i=1;i<points.length;i++)roads.push([points[i-1],points[i]]);
   }
   const reserved=[];
-  for(const sel of [".map-key",".floating-sidebar",".top-right-controls",".bottom-right-controls","#layers-popover"]){
+  for(const sel of [".map-key","#route-profile",".floating-sidebar",".top-right-controls",".bottom-right-controls","#layers-popover"]){
     const el=document.querySelector(sel);
     if(!el)continue;
     const r=el.getBoundingClientRect();
@@ -381,16 +393,42 @@ function renderLabels(){
 function drawRoutes(){
   $("routes").replaceChildren();
   if(!lastResult)return;
+  const chosen=lastResult[selectedRoute];
+  let profile=lastResult.route_exposure?.[selectedRoute],runs=[];
+  if(profile&&(profile.network_version!==data.network_version||profile.exposure_version!==chosen?.exposure_version||new Date(profile.timestamp).getTime()!==new Date(chosen?.timestamp).getTime()||profile.length_m<=0))profile=null;
+  if(profile){try{runs=SunrouteProfile.runs(profile);}catch{profile=null;}}
   const order=selectedRoute==="candidate"
     ?[["baseline",lastResult.baseline,"baseline-line"],["candidate",lastResult.candidate,"candidate-line"]]
     :[["candidate",lastResult.candidate,"candidate-line"],["baseline",lastResult.baseline,"baseline-line"]];
   for(const [kind,route,className]of order){
     if(route?.status!=="ok")continue;
     const pts=route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" ");
-    if(selectedRoute===kind){
+    const active=selectedRoute===kind;
+    if(active){
       $("routes").append(element("polyline",{points:pts,class:"route-casing"}));
     }
-    $("routes").append(element("polyline",{points:pts,class:`route-line ${className}`}));
+    if(active&&profile){
+      for(const[index,run]of runs.entries()){
+        const line=element("polyline",{points:run.geometry_2d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`route-line route-exposure-piece route-${run.kind}`,"data-run":index});
+        const title=element("title",{});title.textContent=profileRunText(run);line.append(title);
+        line.onmouseenter=()=>highlightProfile(index);line.onmouseleave=()=>highlightProfile(null);$("routes").append(line);
+      }
+    }else $("routes").append(element("polyline",{points:pts,class:`route-line ${className}${active?"":" route-alternative"}`}));
+  }
+  renderProfile(profile,runs);scheduleMap();
+}
+function profileRunText(run){return t("profileRange",{kind:t({sunlit:"sunlit",shaded:"profileShade",sheltered:"fixedShelter"}[run.kind]),start:metresExact(run.from_m),end:metresExact(run.to_m),length:metresExact(run.length_m)});}
+function highlightProfile(index){for(const el of document.querySelectorAll("[data-run]"))el.classList.toggle("is-highlighted",index!==null&&Number(el.dataset.run)===index);}
+function renderProfile(profile,runs){
+  $("route-profile").hidden=!profile;$("map-key").hidden=Boolean(profile);if(!profile)return;
+  const percent=kind=>new Intl.NumberFormat(language,{maximumFractionDigits:1}).format(100*profile.totals_m[kind]/profile.length_m)+"%";
+  const name=t(selectedRoute==="candidate"?"shadeRecommended":"shortest");$("profile-route-name").textContent=name;
+  for(const kind of["shaded","sheltered","sunlit"])$("profile-"+kind).textContent=percent(kind);
+  const strip=$("profile-strip");strip.replaceChildren();
+  strip.setAttribute("aria-label",t("profileSummary",{route:name,shade:percent("shaded"),covered:percent("sheltered"),sun:percent("sunlit"),distance:metresExact(profile.length_m)}));
+  for(const[index,run]of runs.entries()){
+    const span=document.createElement("span");span.className="profile-run profile-"+run.kind;span.style.width=(100*run.length_m/profile.length_m)+"%";span.dataset.run=String(index);span.title=profileRunText(run);
+    span.onmouseenter=()=>highlightProfile(index);span.onmouseleave=()=>highlightProfile(null);strip.append(span);
   }
 }
 function selectRouteCard(kind){
@@ -501,7 +539,7 @@ function show(result){
   $("results").hidden=false;renderResult();
   status(null);
   const points=[...(b?.geometry_3d||[]),...(c?.geometry_3d||[])];for(const p of Object.values(selections).filter(Boolean))points.push(p.point_3d);
-  if(points.length)setView(bounds(points));else scheduleMap();
+  if(points.length)setView(routeBounds(points));else scheduleMap();
 }
 function queryTime(){const value=$("time").value;if(data?.exposure&&!data.exposure_model&&value===hkLocal(data.exposure.timestamp))return data.exposure.timestamp;return value+(value.length===16?":00":"")+"+08:00";}
 function queryError(result){

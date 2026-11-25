@@ -9,6 +9,7 @@
   <script defer src="./label-layout.js"></script>
   <script defer src="./shade-loader.js"></script>
   <script defer src="./date-time-picker.js"></script>
+  <script defer src="./route-profile.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
@@ -45,6 +46,16 @@
         </span>
         <span id="facility-key"><span class="key-pair"><i class="subway-key"></i><span data-i18n="subway">地下通道</span></span><span class="key-pair"><i class="indoor-key"></i><span data-i18n="indoor">室内通道</span></span></span>
       </div>
+
+      <section id="route-profile" class="route-profile" hidden aria-labelledby="profile-title">
+        <div class="profile-header"><strong id="profile-title" data-i18n="routeProfile">沿途日晒</strong><span id="profile-route-name"></span></div>
+        <div class="profile-legend">
+          <span><i class="profile-dot profile-shaded"></i><span data-i18n="profileShade">遮阴</span><b id="profile-shaded"></b></span>
+          <span><i class="profile-dot profile-sheltered"></i><span data-i18n="fixedShelter">室内／有盖</span><b id="profile-sheltered"></b></span>
+          <span><i class="profile-dot profile-sunlit"></i><span data-i18n="sunlit">直晒</span><b id="profile-sunlit"></b></span>
+        </div>
+        <div id="profile-strip" class="profile-strip" role="img"></div>
+      </section>
 
       <!-- Top-right floating language & layers controls -->
       <div class="top-right-controls">
