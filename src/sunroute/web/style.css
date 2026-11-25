@@ -51,13 +51,13 @@
 .poi-pin:hover,.poi-pin:focus-visible{outline:3px solid #efc66b;outline-offset:1px}
 .poi-pin{min-width:0;min-height:0;max-width:none;max-height:none;flex-shrink:0;transform:none}
 .network-line.facility-subway{stroke:#656aaf;stroke-width:3.5;stroke-dasharray:5 3}
-:root{--fixed-cover-color:rgba(145,139,157,.55)}
+:root{--fixed-cover-color:var(--route-sheltered)}
 .network-line.facility-indoor,.network-line.fixed-covered{stroke:var(--fixed-cover-color);stroke-width:3}
 .shade-line.shade-sheltered{stroke:var(--fixed-cover-color);stroke-opacity:1}
 .hide-facilities .network-line{stroke:#bcc8c0;stroke-width:1.2;stroke-dasharray:none}
 #facility-key{display:inline-flex;align-items:center;gap:10px}#facility-key[hidden]{display:none}
 #facility-key i{width:14px;height:0;border-top:3px solid;display:inline-block}
-.subway-key{color:#656aaf;border-top-style:dashed!important}.indoor-key{color:var(--fixed-cover-color)}
+.indoor-key{color:var(--fixed-cover-color)}
 
 * {
   box-sizing: border-box;

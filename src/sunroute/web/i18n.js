@@ -70,7 +70,7 @@
     complete:["Comparison complete · {from} → {to}","比較完成 · {from} → {to}","比较完成 · {from} → {to}"],
     labelNote:["{shown} labels · Zoom in for detail; search all {total} places.","{shown} 個地名 · 放大查看更詳細地點；搜尋可查找全部 {total} 個地點。","{shown} 个地名 · 放大查看更详细地点；搜索可查找全部 {total} 个地点。"],
     facilities:["Facilities & POIs","設施與 POI","设施与 POI"],
-    footbridge:["Footbridge","天橋","天桥"],subway:["Pedestrian subway","地下通道","地下通道"],indoor:["Indoor / covered walkway","室內／有蓋通道","室内／有盖通道"],
+    footbridge:["Footbridge","天橋","天桥"],subway:["Pedestrian subway","地下通道","地下通道"],indoor:["Indoor","室內","室内"],
     station:["MTR station","港鐵車站","港铁车站"],transport:["Transport facility","交通設施","交通设施"],site:["Landmark / place","地標／場所","地标／场所"],building:["Building","建築","建筑"],street:["Street","街道","街道"],place:["Place","地點","地点"],
     artificial:["Mock network · mock exposure","人工路網 · 人工暴露","人工路网 · 人工暴露"],mockBadge:["Local network · mock exposure","本地路網 · 人工暴露","本地路网 · 人工暴露"],computedBadge:["Local network · computed exposure","本地路網 · 計算暴露","本地路网 · 计算暴露"],noExposure:["Local network · no exposure loaded","本地路網 · 暴露未接入","本地路网 · 暴露未接入"],
     versions:["Network {network}; exposure {exposure}.","路網 {network}；暴露 {exposure}。","路网 {network}；暴露 {exposure}。"],notLoaded:["Not loaded","未接入","未接入"],shadeError:["Route comparison is available, but the shade layer could not be loaded.","路網和路線比較可用，但道路遮蔭圖層載入失敗。","路网和路线比较可用，但道路遮荫图层加载失败。"],
