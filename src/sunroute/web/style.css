@@ -567,22 +567,369 @@ input, select, button {
   color: var(--brand);
 }
 
-.time-row input[type="datetime-local"] {
-  width: 100%;
-  height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 9px;
-  background: var(--surface-solid);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
+.time-split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 8px;
 }
 
-.time-row input[type="datetime-local"]:focus {
-  outline: none;
+.date-stepper,
+.clock-pill {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background .15s, border-color .15s, box-shadow .15s;
+}
+
+.date-stepper {
+  padding: 0 3px;
+  gap: 1px;
+  min-width: 0;
+}
+
+.date-stepper:hover:not(.is-disabled),
+.clock-pill:hover:not(.is-disabled) {
+  background: #eaf1ec;
+  border-color: #b7ccbf;
+}
+
+.date-stepper.is-open,
+.clock-pill.is-open,
+.clock-pill:focus-within {
+  background: #f2f8f5;
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(28, 86, 64, 0.14);
+  box-shadow: 0 0 0 2.5px rgba(28, 86, 64, 0.12);
+}
+
+.date-stepper.is-disabled,
+.clock-pill.is-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.stepper-arrow {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .12s, color .12s;
+}
+
+.stepper-arrow:hover:not(:disabled) {
+  background: rgba(28, 86, 64, 0.1);
+  color: var(--brand);
+}
+
+.stepper-arrow:disabled {
+  cursor: default;
+}
+
+.stepper-arrow svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.date-pill-mid {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 2px;
+  cursor: pointer;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-pill-mid:disabled {
+  cursor: default;
+}
+
+.pill-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--brand);
+}
+
+.clock-pill {
+  gap: 6px;
+  padding: 0 6px 0 10px;
+  min-width: 0;
+}
+
+.clock-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}
+
+.clock-input:focus {
+  outline: none;
+}
+
+.clock-chevron-btn {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.clock-chevron-btn svg,
+.calendar-icon svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .15s;
+}
+
+.clock-pill.is-open .clock-chevron-btn svg {
+  transform: rotate(180deg);
+}
+
+/* Single-layer Flat Mini Calendar (238px, zero nested views) */
+.date-popover,
+.clock-popover {
+  position: fixed;
+  z-index: 120;
+  border: 1px solid rgba(22, 48, 42, 0.08);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(22, 48, 42, 0.12), 0 2px 6px rgba(22, 48, 42, 0.04);
+  color: var(--ink);
+}
+
+.date-popover[hidden],
+.clock-popover[hidden] {
+  display: none;
+}
+
+.date-popover {
+  width: 238px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 10px 9px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  height: 26px;
+}
+
+.calendar-month-text {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+
+.calendar-icon:hover {
+  background: var(--surface-subtle);
+  color: var(--brand);
+}
+
+.calendar-icon:disabled {
+  opacity: .3;
+  cursor: default;
+}
+
+.calendar-weekdays,
+.calendar-days > [role="row"] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+}
+
+.calendar-weekdays {
+  margin-bottom: 2px;
+  text-align: center;
+  color: #8b9b95;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.calendar-day {
+  display: block;
+  justify-self: center;
+  width: 27px;
+  height: 27px;
+  margin: 1px 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background .12s, color .12s;
+}
+
+.calendar-day.outside-month {
+  color: #c2cbc6;
+}
+
+.calendar-day.today {
+  border-color: #c6dbd0;
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.calendar-day:hover {
+  background: var(--brand-soft);
+}
+
+.calendar-day.selected {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  font-weight: 650;
+}
+
+.calendar-day:disabled {
+  opacity: .3;
+  cursor: default;
+}
+
+/* Lightweight 15-min Scrollable Time List Popover (136px x 204px) */
+.clock-popover {
+  width: 136px;
+  border-radius: 14px;
+  padding: 6px 6px 0;
+  overflow: hidden;
+}
+
+.clock-list {
+  height: 178px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 2px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.clock-list::-webkit-scrollbar {
+  display: none;
+}
+
+.clock-option {
+  flex: 0 0 28px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  scroll-snap-align: center;
+  transition: background .12s, color .12s;
+}
+
+.clock-option:hover {
+  background: var(--surface-subtle);
+  color: var(--brand);
+}
+
+.clock-option.selected {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.clock-check {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: none;
+}
+
+.clock-option.selected .clock-check {
+  display: block;
+}
+
+.clock-popover-footer {
+  padding: 5px 0 6px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 10px;
+  font-weight: 500;
+  color: #8c9b94;
 }
 
 /* Shade Weight α Slider Section */
@@ -771,13 +1118,6 @@ button.primary:disabled {
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid var(--border);
-}
-
-.results-header h2 {
-  margin: 0 0 7px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
 }
 
 .route-cards {

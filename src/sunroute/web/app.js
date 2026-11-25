@@ -10,6 +10,8 @@ let data,view,fullView,target="origin",generation=0,controller,drag,frame,resolv
 let lastLayout={placed:[],omitted:[]};
 let lastResult=null,lastStatus={key:"loading",params:{},error:false},shadeData;
 let selectedRoute="candidate";
+let shadeLoader;
+let timePicker;
 const metres=value=>value==null?t("unavailable"):`${Math.round(value)} m`;
 const metresExact=value=>value==null?t("unavailable"):`${value.toFixed(1)} m`;
 function renderStatus(){
@@ -52,7 +54,7 @@ function applyLanguage(){
   if(data){
     $("building-info").textContent=t("buildingInfo",{count:data.buildings.length});
   }
-  if(shadeData)$("shade-info").textContent=t("shadeInfo",{spacing:shadeData.sample_spacing_max_3d_m});scheduleMap();
+  if(shadeData)$("shade-info").textContent=t(data?.exposure_model?.kind==="horizon"?"horizonShadeInfo":"shadeInfo",{spacing:shadeData.sample_spacing_max_3d_m});timePicker?.sync();scheduleMap();
 }
 $("language").addEventListener("change",()=>{language=$("language").value;try{localStorage.setItem("sunroute.language",language);}catch{}applyLanguage();});
 function element(tag,attrs){const el=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);return el;}
@@ -89,7 +91,6 @@ function markers(){
 function invalidate(){
   generation++;controller?.abort();resolved=null;lastResult=null;$("routes").replaceChildren();$("results").hidden=true;
   $("submit").disabled=!data;scheduleMap();status("ready");
-  $("access-note").hidden=!Object.values(selections).some(p=>p?.access_method);
 }
 function hideSuggestions(role){
   $(role+"-suggestions").hidden=true;$(role).setAttribute("aria-expanded","false");$(role).removeAttribute("aria-activedescendant");searches[role].index=-1;searches[role].serial++;
@@ -454,18 +455,22 @@ function drawShade(shade){
   }
   $("shade-layer").replaceChildren();
   for(const [kind,parts] of Object.entries(paths))$("shade-layer").append(element("path",{d:parts.join(" "),class:`shade-line shade-${kind}`}));
-  shadeData=shade;$("shade-info").textContent=t("shadeInfo",{spacing:shade.sample_spacing_max_3d_m});
+  shadeData=shade;$("shade-info").textContent=t(data?.exposure_model?.kind==="horizon"?"horizonShadeInfo":"shadeInfo",{spacing:shade.sample_spacing_max_3d_m});
   shadeReady=true;syncShade();
 }
 const hkLocal=stamp=>new Date(new Date(stamp).getTime()+8*3600000).toISOString().slice(0,16);
 async function loadShade(){
   if(!data.shade_map)return;
-  try{
-    const response=await fetch("/api/shade");if(!response.ok)throw Error("shade");
-    const shade=await response.json();
-    if(shade.network_version!==data.network_version||shade.exposure_version!==data.exposure?.exposure_version||shade.timestamp!==data.exposure?.timestamp)throw Error("shade version");
-    drawShade(shade);
-  }catch{status("shadeError",{},true);}
+  if(!shadeLoader)shadeLoader=new SunrouteShadeLoader({
+    fetchFrame:async(timestamp,signal)=>{
+      const response=await fetch("/api/shade?timestamp="+encodeURIComponent(timestamp),{signal});
+      if(!response.ok)throw Error("shade");return response.json();
+    },
+    onStart:()=>{shadeReady=false;syncShade();},
+    onReady:drawShade,onError:()=>status("shadeError",{},true),
+    validate:shade=>{if(shade.network_version!==data.network_version||shade.exposure_version!==data.exposure?.exposure_version)throw Error("shade version");}
+  });
+  return shadeLoader.load(queryTime());
 }
 function distanceChange(distance,ratio){
   const value=metresExact(distance);
@@ -501,13 +506,14 @@ function show(result){
 }
 function queryTime(){const value=$("time").value;if(data?.exposure&&value===hkLocal(data.exposure.timestamp))return data.exposure.timestamp;return value+(value.length===16?":00":"")+"+08:00";}
 function queryError(result){
-  if(data?.exposure&&new Date(queryTime()).getTime()!==new Date(data.exposure.timestamp).getTime()){
+  if(data?.exposure&&!data.exposure_model&&new Date(queryTime()).getTime()!==new Date(data.exposure.timestamp).getTime()){
     status("timeError",{time:hkLocal(data.exposure.timestamp).replace("T"," ")},true);return;
   }
   status(i18n.strings[result.status]?result.status:"failed",{},true);
 }
 $("query").addEventListener("submit",async event=>{
   event.preventDefault();if(!data||!$("query").reportValidity())return;
+  timePicker.commitTypedClock();
   try{
     if(!await ensureSelection("origin")||!await ensureSelection("destination"))return;
     if(!selections.origin||!selections.destination||["origin","destination"].some(role=>$(role).value!==placeName(selections[role]))){status("changed",{},true);return;}
@@ -519,7 +525,7 @@ $("query").addEventListener("submit",async event=>{
     }finally{if(version===generation)$("submit").disabled=false;}
   }catch(error){if(error.name!=="AbortError")status("connectionError",{},true);}
 });
-for(const id of["time","alpha"])$(id).addEventListener("change",()=>{if(id==="alpha")syncAlphaUI();invalidate();if(id==="time")syncShade();});
+for(const id of["time","alpha"])$(id).addEventListener("change",()=>{if(id==="alpha")syncAlphaUI();invalidate();if(id==="time"){syncShade();loadShade();}});
 $("alpha").addEventListener("input",syncAlphaUI);
 $("show-shade").addEventListener("change",syncShade);
 $("show-environment").addEventListener("change",syncEnvironment);
@@ -536,6 +542,7 @@ document.querySelector(".map-shell").addEventListener("wheel",e=>{if(view){e.pre
 svg.addEventListener("pointerdown",e=>{if(view){drag={x:e.clientX,y:e.clientY,view:[...view],matrix:svg.getScreenCTM().inverse(),moved:false,placeId:e.target.closest(".building-shape")?.dataset.placeId};svg.setPointerCapture(e.pointerId);}});
 svg.addEventListener("pointermove",e=>{if(!drag)return;const a=new DOMPoint(drag.x,drag.y).matrixTransform(drag.matrix),b=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.matrix);if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;if(drag.moved)setView([drag.view[0]+a.x-b.x,drag.view[1]+a.y-b.y,drag.view[2],drag.view[3]]);});
 svg.addEventListener("pointerup",()=>{const picked=drag&&!drag.moved&&drag.placeId;drag=null;if(picked){const place=data.places.find(p=>p.place_id===picked);if(place){selectPlace(target,place);picking(target==="origin"?"destination":"origin");}}});svg.addEventListener("pointercancel",()=>{drag=null;});window.addEventListener("resize",scheduleMap);
+timePicker=new SunrouteDateTimePicker({language:()=>language,translate:t});
 syncAlphaUI();
 applyLanguage();
 (async()=>{
@@ -552,6 +559,7 @@ applyLanguage();
     for(const s of data.segments)lines.append(element("polyline",{points:s.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`network-line facility-${s.facility_type||"ordinary"}${s.fixed_cover_source?" fixed-covered":""}`}));
     $("network").append(lines);fullView=bounds(data.nodes.map(n=>n.point_3d));setView([...fullView]);
     const stamp=data.exposure?.timestamp||new Date().toISOString();$("time").value=hkLocal(stamp);
+    $("time-toggle").disabled=false;
     $("submit").disabled=false;status(null);applyLanguage();
     await loadShade();
     const preset=new URLSearchParams(location.search),from=preset.get("from"),to=preset.get("to");
