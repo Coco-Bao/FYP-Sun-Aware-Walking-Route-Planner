@@ -387,11 +387,10 @@ function drawRoutes(){
   for(const [kind,route,className]of order){
     if(route?.status!=="ok")continue;
     const pts=route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" ");
-    const dimmed=selectedRoute!==kind;
-    if(!dimmed){
+    if(selectedRoute===kind){
       $("routes").append(element("polyline",{points:pts,class:"route-casing"}));
     }
-    $("routes").append(element("polyline",{points:pts,class:`route-line ${className}${dimmed?" route-dimmed":""}`}));
+    $("routes").append(element("polyline",{points:pts,class:`route-line ${className}`}));
   }
 }
 function selectRouteCard(kind){
@@ -504,7 +503,7 @@ function show(result){
   const points=[...(b?.geometry_3d||[]),...(c?.geometry_3d||[])];for(const p of Object.values(selections).filter(Boolean))points.push(p.point_3d);
   if(points.length)setView(bounds(points));else scheduleMap();
 }
-function queryTime(){const value=$("time").value;if(data?.exposure&&value===hkLocal(data.exposure.timestamp))return data.exposure.timestamp;return value+(value.length===16?":00":"")+"+08:00";}
+function queryTime(){const value=$("time").value;if(data?.exposure&&!data.exposure_model&&value===hkLocal(data.exposure.timestamp))return data.exposure.timestamp;return value+(value.length===16?":00":"")+"+08:00";}
 function queryError(result){
   if(data?.exposure&&!data.exposure_model&&new Date(queryTime()).getTime()!==new Date(data.exposure.timestamp).getTime()){
     status("timeError",{time:hkLocal(data.exposure.timestamp).replace("T"," ")},true);return;
@@ -547,6 +546,7 @@ syncAlphaUI();
 applyLanguage();
 (async()=>{
   if(location.protocol==="file:"){$("file-help").hidden=false;status("fileStatus",{},true);applyLanguage();return;}
+  const openedAt=new Date();
   try{
     const response=await fetch("/api/network");if(!response.ok)throw Error("network");data=await response.json();if(data.ui_version!=="multilingual-places-v1")throw Error("restart old server");
     indexMapLabels();drawEnvironment();
@@ -558,7 +558,8 @@ applyLanguage();
     const lines=document.createDocumentFragment();
     for(const s of data.segments)lines.append(element("polyline",{points:s.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`network-line facility-${s.facility_type||"ordinary"}${s.fixed_cover_source?" fixed-covered":""}`}));
     $("network").append(lines);fullView=bounds(data.nodes.map(n=>n.point_3d));setView([...fullView]);
-    const stamp=data.exposure?.timestamp||new Date().toISOString();$("time").value=hkLocal(stamp);
+    const fixedTimestamp=data.exposure_model?.kind==="horizon"?null:data.exposure?.timestamp;
+    $("time").value=hkLocal(fixedTimestamp??openedAt);
     $("time-toggle").disabled=false;
     $("submit").disabled=false;status(null);applyLanguage();
     await loadShade();

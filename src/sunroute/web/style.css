@@ -198,10 +198,6 @@ svg#map:active {
   stroke-dasharray: 8 6;
 }
 
-.route-dimmed {
-  opacity: 0.35;
-}
-
 .marker {
   stroke: #ffffff;
   stroke-width: 2.5;
