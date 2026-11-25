@@ -56,6 +56,16 @@ class ApiTests(unittest.TestCase):
         self.assertIsNone(data["shade_map"])
         self.assertEqual(self.http("/api/shade")[0], 404)
 
+    def test_environment_context_does_not_change_route_costs(self):
+        environment = dict(network_version=self.graph.network.version, horizontal_crs="EPSG:2326",
+                           features=[dict(kind="park",geometry_type="MultiPolygon",geometry_2d=[[[[0,0],[4,0],[4,4],[0,0]]]])])
+        app = Application(self.graph,self.exposure,environment_context=environment)
+        self.assertEqual(app.map["environment"],environment)
+        self.assertEqual(app.query(self.request,compare=True)[1]["candidate"]["edge_ids"],
+                         self.app.query(self.request,compare=True)[1]["candidate"]["edge_ids"])
+        with self.assertRaisesRegex(ValueError,"different network or CRS"):
+            Application(self.graph,self.exposure,environment_context={**environment,"network_version":"old"})
+
     def test_facility_metadata_preserves_street_identity_and_geometry(self):
         segment = self.graph.network.segments[0]
         attrs = self.graph.network.source_attributes[str(segment.source_route_id)]
@@ -104,6 +114,15 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(data["candidate"]["distance_m"], 15)
         self.assertEqual(data["metrics"]["evidence"], "mock")
         self.assertFalse(data["metrics"]["evaluation_eligible"])
+
+    def test_single_snapshot_rejects_other_times_before_place_resolution(self):
+        self.assertNotIn("exposure_frames", self.app.map)
+        for stamp in ("2026-10-13T14:00:00+08:00", "2026-10-13T17:00:00+08:00"):
+            request = dict(network_version=self.graph.network.version, origin_place="missing", destination_place="missing",
+                           timestamp=stamp, alpha=2)
+            code, payload = self.app.query(request, compare=True)
+            self.assertEqual((code, payload["status"]), (400, "invalid_input"))
+            self.assertIn("instant", payload["message"])
 
     def test_route_endpoint_and_alpha_zero(self):
         code, _, body = self.http("/api/route", self.request)

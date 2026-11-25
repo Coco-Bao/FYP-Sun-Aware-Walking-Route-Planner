@@ -53,7 +53,8 @@ class PlaceTests(unittest.TestCase):
             result=self.catalog.search(q)
             self.assertEqual(result[0]["place_id"],"site:1")
             self.assertTrue(result[0]["exact_match"])
-            self.assertEqual(result[0]["name"],"IFC")
+            self.assertEqual(result[0]["name"],"國際金融中心")
+            self.assertEqual(result[0]["name_en"],"International Finance Centre")
 
     def test_station_english_prefix_and_simplified_street(self):
         self.assertEqual(self.catalog.search("hong kong st")[0]["name"],"香港站")
@@ -64,7 +65,7 @@ class PlaceTests(unittest.TestCase):
         nid, detail=self.catalog.resolve("site:1",self.graph.snapshot(STAMP),"origin")
         self.assertEqual(self.graph.nodes[nid][2],10)
         self.assertNotEqual(nid,node_id((0.,0.,0.)))
-        self.assertEqual(detail["name"],"IFC")
+        self.assertEqual(detail["name"],"國際金融中心")
         self.assertFalse(detail["entry"]["field_verified"])
         self.assertIn("一樓",detail["entry"]["label"])
         self.assertEqual(detail["entry"]["access_details"][0]["floor_en"],"1/F")
@@ -97,7 +98,7 @@ class PlaceTests(unittest.TestCase):
         self.assertEqual(Application(self.graph).query(request,compare=True)[0],422)
         code,result=app.query(request,compare=True)
         self.assertEqual(code,200)
-        self.assertEqual(result["endpoints"]["origin"]["name"],"IFC")
+        self.assertEqual(result["endpoints"]["origin"]["name"],"國際金融中心")
         self.assertEqual(result["endpoints"]["destination"]["name"],"香港站")
         self.assertEqual(app.query({**request,"origin":"node"})[0],400)
         self.assertEqual(app.query({**request,"origin_place":"missing"})[0],422)

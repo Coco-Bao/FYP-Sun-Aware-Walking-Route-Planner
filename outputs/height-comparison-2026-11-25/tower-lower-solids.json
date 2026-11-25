@@ -1,0 +1,2301 @@
+[
+  {
+    "BuildingID": 1103128535,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 21.3,
+    "TopHeight": 26.7,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108905849.0,
+    "ground_distance_m": 8.662778420811394,
+    "ground_height_m": 6.2,
+    "base_minus_ground_m": 15.1,
+    "ground_min_30m": 6.2,
+    "ground_max_30m": 6.3,
+    "ground_spread_30m": 0.0999999999999996,
+    "lower_overlapping_records": [
+      {
+        "id": 1103118159,
+        "type": "Podium",
+        "base": 6.1,
+        "top": 22.0,
+        "tower_footprint_overlap_fraction": 0.9999999999999992
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999992
+  },
+  {
+    "BuildingID": 1810193663,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 22.6,
+    "TopHeight": 120.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 7,
+    "ground_id": 1108919420.0,
+    "ground_distance_m": 7.648803590977157,
+    "ground_height_m": 14.3,
+    "base_minus_ground_m": 8.3,
+    "ground_min_30m": 7.9,
+    "ground_max_30m": 14.3,
+    "ground_spread_30m": 6.4,
+    "lower_overlapping_records": [
+      {
+        "id": 1810193658,
+        "type": "Podium",
+        "base": 7.9,
+        "top": 22.6,
+        "tower_footprint_overlap_fraction": 0.9999999999999998
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999998
+  },
+  {
+    "BuildingID": 1103126738,
+    "BuildingNameEN": "LKF Tower",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 46.8,
+    "TopHeight": 145.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108920297.0,
+    "ground_distance_m": 5.429049624421617,
+    "ground_height_m": 27.4,
+    "base_minus_ground_m": 19.4,
+    "ground_min_30m": 23.4,
+    "ground_max_30m": 36.0,
+    "ground_spread_30m": 12.6,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117841,
+        "type": "Podium",
+        "base": 26.4,
+        "top": 47.5,
+        "tower_footprint_overlap_fraction": 0.9998430202118315
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9998430202118315
+  },
+  {
+    "BuildingID": 1810094197,
+    "BuildingNameEN": "CCB Tower",
+    "BuildingNameTC": "中國建設銀行大廈",
+    "BaseHeight": 44.2,
+    "TopHeight": 137.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108919179.0,
+    "ground_distance_m": 3.3717774966666676,
+    "ground_height_m": 4.3,
+    "base_minus_ground_m": 39.900000000000006,
+    "ground_min_30m": 3.9,
+    "ground_max_30m": 4.6,
+    "ground_spread_30m": 0.6999999999999997,
+    "lower_overlapping_records": [
+      {
+        "id": 1810094232,
+        "type": "Podium",
+        "base": 4.7,
+        "top": 54.2,
+        "tower_footprint_overlap_fraction": 0.9999999999999998
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999998
+  },
+  {
+    "BuildingID": 1109348458,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 107.4,
+    "TopHeight": 109.9,
+    "BuildingBlockType": "Podium",
+    "ground_count_30m": 6,
+    "ground_id": 1108918618.0,
+    "ground_distance_m": 2.896142464589604,
+    "ground_height_m": 76.5,
+    "base_minus_ground_m": 30.90000000000001,
+    "ground_min_30m": 76.2,
+    "ground_max_30m": 107.4,
+    "ground_spread_30m": 31.200000000000003,
+    "lower_overlapping_records": [],
+    "ground_to_tower_supported_area_fraction": 0
+  },
+  {
+    "BuildingID": 1103129116,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 124.8,
+    "TopHeight": 189.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108906092.0,
+    "ground_distance_m": 7.10881315536765,
+    "ground_height_m": 105.2,
+    "base_minus_ground_m": 19.59999999999999,
+    "ground_min_30m": 105.2,
+    "ground_max_30m": 114.3,
+    "ground_spread_30m": 9.099999999999994,
+    "lower_overlapping_records": [
+      {
+        "id": 1109348480,
+        "type": "Podium",
+        "base": 105.9,
+        "top": 124.8,
+        "tower_footprint_overlap_fraction": 0.9999875887909657
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999875887909657
+  },
+  {
+    "BuildingID": 1109345700,
+    "BuildingNameEN": "Robinson Garden Apartment",
+    "BuildingNameTC": "羅便臣花園大廈",
+    "BaseHeight": 127.1,
+    "TopHeight": 161.8,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 8,
+    "ground_id": 1108906080.0,
+    "ground_distance_m": 0.8758460111876646,
+    "ground_height_m": 104.0,
+    "base_minus_ground_m": 23.09999999999999,
+    "ground_min_30m": 103.0,
+    "ground_max_30m": 139.9,
+    "ground_spread_30m": 36.900000000000006,
+    "lower_overlapping_records": [
+      {
+        "id": 1109348431,
+        "type": "Podium",
+        "base": 104.2,
+        "top": 127.1,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103123070,
+    "BuildingNameEN": "Fu Fai Commercial Centre",
+    "BuildingNameTC": "富輝商業中心",
+    "BaseHeight": 10.1,
+    "TopHeight": 85.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108920070.0,
+    "ground_distance_m": 5.231867825933837,
+    "ground_height_m": 3.0,
+    "base_minus_ground_m": 7.1,
+    "ground_min_30m": 3.0,
+    "ground_max_30m": 3.4,
+    "ground_spread_30m": 0.3999999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117313,
+        "type": "Podium",
+        "base": 3.1,
+        "top": 10.1,
+        "tower_footprint_overlap_fraction": 0.9999999999999998
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999998
+  },
+  {
+    "BuildingID": 1810188555,
+    "BuildingNameEN": "On Building",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 22.9,
+    "TopHeight": 115.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108919420.0,
+    "ground_distance_m": 9.008839971813671,
+    "ground_height_m": 14.3,
+    "base_minus_ground_m": 8.599999999999998,
+    "ground_min_30m": 7.9,
+    "ground_max_30m": 16.8,
+    "ground_spread_30m": 8.9,
+    "lower_overlapping_records": [
+      {
+        "id": 1810188626,
+        "type": "Podium",
+        "base": 7.8,
+        "top": 22.9,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103118230,
+    "BuildingNameEN": "OLD PEAK MANSION",
+    "BuildingNameTC": "栢詩苑",
+    "BaseHeight": 117.5,
+    "TopHeight": 133.7,
+    "BuildingBlockType": "Podium",
+    "ground_count_30m": 6,
+    "ground_id": 1108906082.0,
+    "ground_distance_m": 8.90679516989145,
+    "ground_height_m": 102.5,
+    "base_minus_ground_m": 15.0,
+    "ground_min_30m": 102.5,
+    "ground_max_30m": 151.8,
+    "ground_spread_30m": 49.30000000000001,
+    "lower_overlapping_records": [],
+    "ground_to_tower_supported_area_fraction": 0
+  },
+  {
+    "BuildingID": 1810179968,
+    "BuildingNameEN": "WELLESLEY",
+    "BuildingNameTC": "帝滙豪庭",
+    "BaseHeight": 133.7,
+    "TopHeight": 230.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 1,
+    "ground_id": 1810150908.0,
+    "ground_distance_m": 7.914056687810069,
+    "ground_height_m": 114.9,
+    "base_minus_ground_m": 18.799999999999983,
+    "ground_min_30m": 114.9,
+    "ground_max_30m": 114.9,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1810179992,
+        "type": "Podium",
+        "base": 111.1,
+        "top": 133.7,
+        "tower_footprint_overlap_fraction": 0.9999999999999997
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999997
+  },
+  {
+    "BuildingID": 1810108104,
+    "BuildingNameEN": "18 On Lan Street",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 30.0,
+    "TopHeight": 128.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108920292.0,
+    "ground_distance_m": 4.774707284916979,
+    "ground_height_m": 21.9,
+    "base_minus_ground_m": 8.100000000000001,
+    "ground_min_30m": 15.2,
+    "ground_max_30m": 21.9,
+    "ground_spread_30m": 6.699999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1810108102,
+        "type": "Podium",
+        "base": 15.3,
+        "top": 30.0,
+        "tower_footprint_overlap_fraction": 1.0000000000000002
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0000000000000002
+  },
+  {
+    "BuildingID": 1103123491,
+    "BuildingNameEN": "Manhattan Avenue",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 12.5,
+    "TopHeight": 89.8,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108918954.0,
+    "ground_distance_m": 7.823286755185367,
+    "ground_height_m": 3.4,
+    "base_minus_ground_m": 9.1,
+    "ground_min_30m": 3.4,
+    "ground_max_30m": 5.5,
+    "ground_spread_30m": 2.1,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117357,
+        "type": "Podium",
+        "base": 3.3,
+        "top": 24.1,
+        "tower_footprint_overlap_fraction": 1.0000000000000002
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0000000000000002
+  },
+  {
+    "BuildingID": 1103121969,
+    "BuildingNameEN": "Four Seasons Place",
+    "BuildingNameTC": "四季匯",
+    "BaseHeight": 38.4,
+    "TopHeight": 210.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108920672.0,
+    "ground_distance_m": 1.0331927821757698,
+    "ground_height_m": 6.7,
+    "base_minus_ground_m": 31.7,
+    "ground_min_30m": 6.7,
+    "ground_max_30m": 12.7,
+    "ground_spread_30m": 5.999999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117089,
+        "type": "Podium",
+        "base": 5.8,
+        "top": 46.4,
+        "tower_footprint_overlap_fraction": 1.0000000000000009
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0000000000000009
+  },
+  {
+    "BuildingID": 1810130009,
+    "BuildingNameEN": "THE PIERRE",
+    "BuildingNameTC": "NO.1 加冕臺",
+    "BaseHeight": 78.5,
+    "TopHeight": 160.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108920262.0,
+    "ground_distance_m": 9.995051073711885,
+    "ground_height_m": 70.9,
+    "base_minus_ground_m": 7.599999999999994,
+    "ground_min_30m": 65.1,
+    "ground_max_30m": 73.4,
+    "ground_spread_30m": 8.300000000000011,
+    "lower_overlapping_records": [
+      {
+        "id": 1810130010,
+        "type": "Podium",
+        "base": 64.4,
+        "top": 78.5,
+        "tower_footprint_overlap_fraction": 1.0000000000000002
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0000000000000002
+  },
+  {
+    "BuildingID": 1810132046,
+    "BuildingNameEN": "California Tower",
+    "BuildingNameTC": "加州大廈",
+    "BaseHeight": 40.7,
+    "TopHeight": 144.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108920153.0,
+    "ground_distance_m": 6.71748666595619,
+    "ground_height_m": 19.4,
+    "base_minus_ground_m": 21.300000000000004,
+    "ground_min_30m": 17.6,
+    "ground_max_30m": 20.4,
+    "ground_spread_30m": 2.799999999999997,
+    "lower_overlapping_records": [
+      {
+        "id": 1810132052,
+        "type": "Podium",
+        "base": 18.4,
+        "top": 60.9,
+        "tower_footprint_overlap_fraction": 0.9999999999999997
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999997
+  },
+  {
+    "BuildingID": 1103129159,
+    "BuildingNameEN": "St. Joseph's College",
+    "BuildingNameTC": "聖若瑟書院",
+    "BaseHeight": 55.0,
+    "TopHeight": 73.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108905369.0,
+    "ground_distance_m": 1.6878512936292407,
+    "ground_height_m": 37.6,
+    "base_minus_ground_m": 17.4,
+    "ground_min_30m": 32.4,
+    "ground_max_30m": 55.0,
+    "ground_spread_30m": 22.6,
+    "lower_overlapping_records": [
+      {
+        "id": 1103118250,
+        "type": "Podium",
+        "base": 32.5,
+        "top": 45.1,
+        "tower_footprint_overlap_fraction": 0.9999939332126345
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0
+  },
+  {
+    "BuildingID": 1810206031,
+    "BuildingNameEN": "Central 8",
+    "BuildingNameTC": "半山捌號",
+    "BaseHeight": 121.3,
+    "TopHeight": 200.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108919133.0,
+    "ground_distance_m": 8.715215628160623,
+    "ground_height_m": 102.1,
+    "base_minus_ground_m": 19.200000000000003,
+    "ground_min_30m": 102.1,
+    "ground_max_30m": 108.4,
+    "ground_spread_30m": 6.300000000000011,
+    "lower_overlapping_records": [
+      {
+        "id": 1810206034,
+        "type": "Podium",
+        "base": 103.9,
+        "top": 108.3,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0
+  },
+  {
+    "BuildingID": 1103122548,
+    "BuildingNameEN": "Cosco Tower",
+    "BuildingNameTC": "中遠大廈",
+    "BaseHeight": 34.4,
+    "TopHeight": 204.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108918675.0,
+    "ground_distance_m": 9.949009891874358,
+    "ground_height_m": 3.4,
+    "base_minus_ground_m": 31.0,
+    "ground_min_30m": 3.4,
+    "ground_max_30m": 6.4,
+    "ground_spread_30m": 3.0000000000000004,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117230,
+        "type": "Podium",
+        "base": 3.2,
+        "top": 34.4,
+        "tower_footprint_overlap_fraction": 0.999585744634102
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.999585744634102
+  },
+  {
+    "BuildingID": 1103122812,
+    "BuildingNameEN": "Grand Millennium Plaza",
+    "BuildingNameTC": "新紀元廣場",
+    "BaseHeight": 49.6,
+    "TopHeight": 119.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 1,
+    "ground_id": 1109688301.0,
+    "ground_distance_m": 8.93466354066537,
+    "ground_height_m": 7.8,
+    "base_minus_ground_m": 41.8,
+    "ground_min_30m": 7.8,
+    "ground_max_30m": 7.8,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117252,
+        "type": "Podium",
+        "base": 3.5,
+        "top": 49.6,
+        "tower_footprint_overlap_fraction": 0.9999979703071268
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999979703071268
+  },
+  {
+    "BuildingID": 1103122978,
+    "BuildingNameEN": "One International Finance Centre",
+    "BuildingNameTC": "國際金融中心一期",
+    "BaseHeight": 33.9,
+    "TopHeight": 203.7,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108918834.0,
+    "ground_distance_m": 7.979775925267687,
+    "ground_height_m": 3.5,
+    "base_minus_ground_m": 30.4,
+    "ground_min_30m": 1.5,
+    "ground_max_30m": 3.5,
+    "ground_spread_30m": 2.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117298,
+        "type": "Podium",
+        "base": 3.5,
+        "top": 33.9,
+        "tower_footprint_overlap_fraction": 0.9998924564323434
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9998924564323434
+  },
+  {
+    "BuildingID": 1103121519,
+    "BuildingNameEN": "Dawning House",
+    "BuildingNameTC": "多寧大廈",
+    "BaseHeight": 19.8,
+    "TopHeight": 45.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108921304.0,
+    "ground_distance_m": 4.507088992612883,
+    "ground_height_m": 4.0,
+    "base_minus_ground_m": 15.8,
+    "ground_min_30m": 3.6,
+    "ground_max_30m": 4.0,
+    "ground_spread_30m": 0.3999999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117000,
+        "type": "Podium",
+        "base": 3.8,
+        "top": 16.4,
+        "tower_footprint_overlap_fraction": 3.219165744033457e-05
+      },
+      {
+        "id": 1103117008,
+        "type": "Podium",
+        "base": 3.8,
+        "top": 19.8,
+        "tower_footprint_overlap_fraction": 0.9999678083425475
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999678083425475
+  },
+  {
+    "BuildingID": 1103122002,
+    "BuildingNameEN": "Hing Yip Commercial Centre",
+    "BuildingNameTC": "興業商業中心",
+    "BaseHeight": 19.7,
+    "TopHeight": 76.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919491.0,
+    "ground_distance_m": 3.9318996875954464,
+    "ground_height_m": 4.1,
+    "base_minus_ground_m": 15.6,
+    "ground_min_30m": 3.0,
+    "ground_max_30m": 4.1,
+    "ground_spread_30m": 1.0999999999999996,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117114,
+        "type": "Podium",
+        "base": 3.0,
+        "top": 19.7,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103122050,
+    "BuildingNameEN": "Shum Tower",
+    "BuildingNameTC": "岑氏商業大廈",
+    "BaseHeight": 19.7,
+    "TopHeight": 81.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919491.0,
+    "ground_distance_m": 4.2481584267266195,
+    "ground_height_m": 4.1,
+    "base_minus_ground_m": 15.6,
+    "ground_min_30m": 4.0,
+    "ground_max_30m": 4.1,
+    "ground_spread_30m": 0.0999999999999996,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117114,
+        "type": "Podium",
+        "base": 3.0,
+        "top": 19.7,
+        "tower_footprint_overlap_fraction": 0.00018966300543796002
+      },
+      {
+        "id": 1103117124,
+        "type": "Podium",
+        "base": 3.3,
+        "top": 19.7,
+        "tower_footprint_overlap_fraction": 0.9995401186152046
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9997297816206425
+  },
+  {
+    "BuildingID": 1103122107,
+    "BuildingNameEN": "Finance Building",
+    "BuildingNameTC": "金融商業大廈",
+    "BaseHeight": 17.9,
+    "TopHeight": 57.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919509.0,
+    "ground_distance_m": 4.901357107326382,
+    "ground_height_m": 4.0,
+    "base_minus_ground_m": 13.9,
+    "ground_min_30m": 3.7,
+    "ground_max_30m": 4.1,
+    "ground_spread_30m": 0.3999999999999994,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117143,
+        "type": "Podium",
+        "base": 3.7,
+        "top": 17.9,
+        "tower_footprint_overlap_fraction": 0.9983932373162068
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9983932373162068
+  },
+  {
+    "BuildingID": 1103122086,
+    "BuildingNameEN": "Winning House",
+    "BuildingNameTC": "永利大廈",
+    "BaseHeight": 11.3,
+    "TopHeight": 39.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919640.0,
+    "ground_distance_m": 7.402022331176181,
+    "ground_height_m": 3.0,
+    "base_minus_ground_m": 8.3,
+    "ground_min_30m": 3.0,
+    "ground_max_30m": 4.1,
+    "ground_spread_30m": 1.0999999999999996,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117141,
+        "type": "Podium",
+        "base": 2.9,
+        "top": 11.3,
+        "tower_footprint_overlap_fraction": 0.9979760263172143
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9979760263172143
+  },
+  {
+    "BuildingID": 1103127042,
+    "BuildingNameEN": "Fairmont House",
+    "BuildingNameTC": "東昌大廈",
+    "BaseHeight": 14.8,
+    "TopHeight": 110.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919481.0,
+    "ground_distance_m": 7.671453788748961,
+    "ground_height_m": 5.5,
+    "base_minus_ground_m": 9.3,
+    "ground_min_30m": 5.1,
+    "ground_max_30m": 6.4,
+    "ground_spread_30m": 1.3000000000000007,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117903,
+        "type": "Podium",
+        "base": 5.5,
+        "top": 14.8,
+        "tower_footprint_overlap_fraction": 0.999997288977337
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.999997288977337
+  },
+  {
+    "BuildingID": 1103127237,
+    "BuildingNameEN": "QUEEN'S ROAD CENTRAL PUBLIC TOILET",
+    "BuildingNameTC": "皇后大道中公廁",
+    "BaseHeight": 12.9,
+    "TopHeight": 18.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108919484.0,
+    "ground_distance_m": 6.826687254242807,
+    "ground_height_m": 7.7,
+    "base_minus_ground_m": 5.2,
+    "ground_min_30m": 6.5,
+    "ground_max_30m": 13.1,
+    "ground_spread_30m": 6.6,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117945,
+        "type": "Podium",
+        "base": 7.1,
+        "top": 13.1,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103127262,
+    "BuildingNameEN": "Office Tower I",
+    "BuildingNameTC": "寫字樓第一座",
+    "BaseHeight": 21.4,
+    "TopHeight": 131.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1810144238.0,
+    "ground_distance_m": 7.373373490559421,
+    "ground_height_m": 5.6,
+    "base_minus_ground_m": 15.8,
+    "ground_min_30m": 5.3,
+    "ground_max_30m": 5.7,
+    "ground_spread_30m": 0.4000000000000003,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117946,
+        "type": "Podium",
+        "base": 5.6,
+        "top": 21.4,
+        "tower_footprint_overlap_fraction": 0.9999999944968954
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999944968954
+  },
+  {
+    "BuildingID": 1103127489,
+    "BuildingNameEN": "Office Tower II",
+    "BuildingNameTC": "寫字樓第二座",
+    "BaseHeight": 21.4,
+    "TopHeight": 107.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108905570.0,
+    "ground_distance_m": 4.032434366475014,
+    "ground_height_m": 5.7,
+    "base_minus_ground_m": 15.7,
+    "ground_min_30m": 5.6,
+    "ground_max_30m": 6.0,
+    "ground_spread_30m": 0.4000000000000003,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117946,
+        "type": "Podium",
+        "base": 5.6,
+        "top": 21.4,
+        "tower_footprint_overlap_fraction": 0.999999976181799
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.999999976181799
+  },
+  {
+    "BuildingID": 1103125735,
+    "BuildingNameEN": "Chinese People's Liberation Army Forces Hong Kong Building",
+    "BuildingNameTC": "中國人民解放軍駐香港部隊大廈",
+    "BaseHeight": 27.8,
+    "TopHeight": 105.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108919163.0,
+    "ground_distance_m": 9.183153273823564,
+    "ground_height_m": 4.7,
+    "base_minus_ground_m": 23.1,
+    "ground_min_30m": 4.7,
+    "ground_max_30m": 4.7,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117702,
+        "type": "Podium",
+        "base": 4.7,
+        "top": 27.8,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1810160272,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 33.2,
+    "TopHeight": 112.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1109312446.0,
+    "ground_distance_m": 9.577976302346634,
+    "ground_height_m": 17.6,
+    "base_minus_ground_m": 15.6,
+    "ground_min_30m": 17.6,
+    "ground_max_30m": 19.4,
+    "ground_spread_30m": 1.7999999999999972,
+    "lower_overlapping_records": [
+      {
+        "id": 1810160274,
+        "type": "Podium",
+        "base": 18.2,
+        "top": 33.2,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1810181901,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 12.7,
+    "TopHeight": 19.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1810153541.0,
+    "ground_distance_m": 8.378175361405509,
+    "ground_height_m": 5.9,
+    "base_minus_ground_m": 6.799999999999999,
+    "ground_min_30m": 5.7,
+    "ground_max_30m": 6.8,
+    "ground_spread_30m": 1.0999999999999996,
+    "lower_overlapping_records": [
+      {
+        "id": 1810181923,
+        "type": "Podium",
+        "base": 5.9,
+        "top": 12.7,
+        "tower_footprint_overlap_fraction": 1.0000000000000002
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0000000000000002
+  },
+  {
+    "BuildingID": 1810181987,
+    "BuildingNameEN": "JC Contemporary",
+    "BuildingNameTC": "賽馬會藝方",
+    "BaseHeight": 56.0,
+    "TopHeight": 81.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 7,
+    "ground_id": 1108920138.0,
+    "ground_distance_m": 7.239164999192131,
+    "ground_height_m": 48.2,
+    "base_minus_ground_m": 7.799999999999997,
+    "ground_min_30m": 48.2,
+    "ground_max_30m": 57.0,
+    "ground_spread_30m": 8.799999999999997,
+    "lower_overlapping_records": [],
+    "ground_to_tower_supported_area_fraction": 0
+  },
+  {
+    "BuildingID": 1103123315,
+    "BuildingNameEN": "Hung Tak Building",
+    "BuildingNameTC": "鴻德大廈",
+    "BaseHeight": 18.3,
+    "TopHeight": 58.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108918828.0,
+    "ground_distance_m": 4.482732013866175,
+    "ground_height_m": 2.9,
+    "base_minus_ground_m": 15.4,
+    "ground_min_30m": 2.9,
+    "ground_max_30m": 3.3,
+    "ground_spread_30m": 0.3999999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117350,
+        "type": "Podium",
+        "base": 3.4,
+        "top": 18.3,
+        "tower_footprint_overlap_fraction": 0.9999888508287967
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999888508287967
+  },
+  {
+    "BuildingID": 1103123394,
+    "BuildingNameEN": "Wing Yee Commercial Building",
+    "BuildingNameTC": "永宜商業大廈",
+    "BaseHeight": 20.7,
+    "TopHeight": 76.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108918833.0,
+    "ground_distance_m": 7.113472582962484,
+    "ground_height_m": 5.5,
+    "base_minus_ground_m": 15.2,
+    "ground_min_30m": 4.1,
+    "ground_max_30m": 5.5,
+    "ground_spread_30m": 1.4000000000000004,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117356,
+        "type": "Podium",
+        "base": 5.2,
+        "top": 20.7,
+        "tower_footprint_overlap_fraction": 0.9999999531411835
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999531411835
+  },
+  {
+    "BuildingID": 1103122766,
+    "BuildingNameEN": "Two International Finance Centre",
+    "BuildingNameTC": "國際金融中心二期",
+    "BaseHeight": 29.7,
+    "TopHeight": 408.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1109688341.0,
+    "ground_distance_m": 8.75208941042364,
+    "ground_height_m": 7.8,
+    "base_minus_ground_m": 21.9,
+    "ground_min_30m": 7.1,
+    "ground_max_30m": 7.8,
+    "ground_spread_30m": 0.7000000000000002,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117089,
+        "type": "Podium",
+        "base": 5.8,
+        "top": 46.4,
+        "tower_footprint_overlap_fraction": 0.999999997997013
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.999999997997013
+  },
+  {
+    "BuildingID": 1103123255,
+    "BuildingNameEN": "Wing Hang Insurance Building",
+    "BuildingNameTC": "永亨保險大廈",
+    "BaseHeight": 19.6,
+    "TopHeight": 71.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108918825.0,
+    "ground_distance_m": 7.276992758753526,
+    "ground_height_m": 5.0,
+    "base_minus_ground_m": 14.6,
+    "ground_min_30m": 4.1,
+    "ground_max_30m": 5.5,
+    "ground_spread_30m": 1.4000000000000004,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117356,
+        "type": "Podium",
+        "base": 5.2,
+        "top": 20.7,
+        "tower_footprint_overlap_fraction": 6.495628288636035e-06
+      },
+      {
+        "id": 1103117339,
+        "type": "Podium",
+        "base": 4.5,
+        "top": 19.6,
+        "tower_footprint_overlap_fraction": 0.9999901337074197
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999966293352743
+  },
+  {
+    "BuildingID": 1103121867,
+    "BuildingNameEN": "Four Seasons Hotel",
+    "BuildingNameTC": "四季酒店",
+    "BaseHeight": 29.7,
+    "TopHeight": 167.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 8,
+    "ground_id": 1108920672.0,
+    "ground_distance_m": 8.156780988966322,
+    "ground_height_m": 6.7,
+    "base_minus_ground_m": 23.0,
+    "ground_min_30m": 6.7,
+    "ground_max_30m": 8.1,
+    "ground_spread_30m": 1.3999999999999997,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117089,
+        "type": "Podium",
+        "base": 5.8,
+        "top": 46.4,
+        "tower_footprint_overlap_fraction": 0.9999999999999988
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999988
+  },
+  {
+    "BuildingID": 1103126218,
+    "BuildingNameEN": "The Plaza LKF",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 31.8,
+    "TopHeight": 90.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1109312446.0,
+    "ground_distance_m": 5.23069898332916,
+    "ground_height_m": 17.6,
+    "base_minus_ground_m": 14.2,
+    "ground_min_30m": 14.7,
+    "ground_max_30m": 19.4,
+    "ground_spread_30m": 4.699999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1810164852,
+        "type": "Podium",
+        "base": 16.4,
+        "top": 31.8,
+        "tower_footprint_overlap_fraction": 0.9999777717159293
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999777717159293
+  },
+  {
+    "BuildingID": 1103122813,
+    "BuildingNameEN": "The Pemberton",
+    "BuildingNameTC": "柏廷坊",
+    "BaseHeight": 20.5,
+    "TopHeight": 82.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 1,
+    "ground_id": 1108919935.0,
+    "ground_distance_m": 6.849832333130598,
+    "ground_height_m": 3.7,
+    "base_minus_ground_m": 16.8,
+    "ground_min_30m": 3.7,
+    "ground_max_30m": 3.7,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117273,
+        "type": "Podium",
+        "base": 3.1,
+        "top": 20.5,
+        "tower_footprint_overlap_fraction": 0.9999999999999998
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999998
+  },
+  {
+    "BuildingID": 1103123385,
+    "BuildingNameEN": "Lee Kee Commercial Building",
+    "BuildingNameTC": "利基商業大廈",
+    "BaseHeight": 19.0,
+    "TopHeight": 42.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108920349.0,
+    "ground_distance_m": 7.652093150551794,
+    "ground_height_m": 8.2,
+    "base_minus_ground_m": 10.8,
+    "ground_min_30m": 3.4,
+    "ground_max_30m": 8.2,
+    "ground_spread_30m": 4.799999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117360,
+        "type": "Podium",
+        "base": 4.0,
+        "top": 19.0,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103125431,
+    "BuildingNameEN": "Flora Court",
+    "BuildingNameTC": "富來閣",
+    "BaseHeight": 78.3,
+    "TopHeight": 148.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108920262.0,
+    "ground_distance_m": 3.5899943998895876,
+    "ground_height_m": 70.9,
+    "base_minus_ground_m": 7.399999999999992,
+    "ground_min_30m": 70.9,
+    "ground_max_30m": 74.5,
+    "ground_spread_30m": 3.5999999999999943,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117669,
+        "type": "Podium",
+        "base": 69.7,
+        "top": 78.3,
+        "tower_footprint_overlap_fraction": 0.9999868071261724
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999868071261724
+  },
+  {
+    "BuildingID": 1103125368,
+    "BuildingNameEN": "C Wisdom Centre",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 49.8,
+    "TopHeight": 114.7,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108919867.0,
+    "ground_distance_m": 2.8038999562311413,
+    "ground_height_m": 35.2,
+    "base_minus_ground_m": 14.599999999999994,
+    "ground_min_30m": 28.1,
+    "ground_max_30m": 35.2,
+    "ground_spread_30m": 7.100000000000001,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117663,
+        "type": "Podium",
+        "base": 32.0,
+        "top": 49.8,
+        "tower_footprint_overlap_fraction": 0.9999999398388464
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999398388464
+  },
+  {
+    "BuildingID": 1103125482,
+    "BuildingNameEN": "Amber Lodge",
+    "BuildingNameTC": "金珀苑",
+    "BaseHeight": 49.2,
+    "TopHeight": 111.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108919878.0,
+    "ground_distance_m": 5.221567699415418,
+    "ground_height_m": 36.1,
+    "base_minus_ground_m": 13.1,
+    "ground_min_30m": 35.5,
+    "ground_max_30m": 36.1,
+    "ground_spread_30m": 0.6000000000000014,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117676,
+        "type": "Podium",
+        "base": 33.1,
+        "top": 49.2,
+        "tower_footprint_overlap_fraction": 0.9998860356729317
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9998860356729317
+  },
+  {
+    "BuildingID": 1103125571,
+    "BuildingNameEN": "Chinachem Hollywood Centre",
+    "BuildingNameTC": "華懋荷李活中心",
+    "BaseHeight": 49.3,
+    "TopHeight": 122.2,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108919992.0,
+    "ground_distance_m": 0.4862343032363714,
+    "ground_height_m": 37.7,
+    "base_minus_ground_m": 11.599999999999994,
+    "ground_min_30m": 34.4,
+    "ground_max_30m": 37.9,
+    "ground_spread_30m": 3.5,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117682,
+        "type": "Podium",
+        "base": 34.4,
+        "top": 49.3,
+        "tower_footprint_overlap_fraction": 0.999996703414077
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.999996703414077
+  },
+  {
+    "BuildingID": 1103125727,
+    "BuildingNameEN": "Somptueux Central",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 32.4,
+    "TopHeight": 114.8,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108920007.0,
+    "ground_distance_m": 8.310541807525128,
+    "ground_height_m": 15.6,
+    "base_minus_ground_m": 16.799999999999997,
+    "ground_min_30m": 15.6,
+    "ground_max_30m": 22.1,
+    "ground_spread_30m": 6.500000000000002,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117707,
+        "type": "Podium",
+        "base": 16.9,
+        "top": 32.4,
+        "tower_footprint_overlap_fraction": 0.9999997710346447
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999997710346447
+  },
+  {
+    "BuildingID": 1103125817,
+    "BuildingNameEN": "Winway Building",
+    "BuildingNameTC": "華威大廈",
+    "BaseHeight": 30.0,
+    "TopHeight": 100.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 1,
+    "ground_id": 1108920007.0,
+    "ground_distance_m": 4.643020687362226,
+    "ground_height_m": 15.6,
+    "base_minus_ground_m": 14.4,
+    "ground_min_30m": 15.6,
+    "ground_max_30m": 15.6,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117725,
+        "type": "Podium",
+        "base": 14.8,
+        "top": 30.0,
+        "tower_footprint_overlap_fraction": 0.9999996300390652
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999996300390652
+  },
+  {
+    "BuildingID": 1103125791,
+    "BuildingNameEN": "Winsome House",
+    "BuildingNameTC": "雲山大廈",
+    "BaseHeight": 53.7,
+    "TopHeight": 131.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108920002.0,
+    "ground_distance_m": 0.6045364070338388,
+    "ground_height_m": 29.0,
+    "base_minus_ground_m": 24.700000000000003,
+    "ground_min_30m": 21.2,
+    "ground_max_30m": 39.8,
+    "ground_spread_30m": 18.6,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117695,
+        "type": "Podium",
+        "base": 28.7,
+        "top": 53.7,
+        "tower_footprint_overlap_fraction": 0.9993025665869982
+      },
+      {
+        "id": 1103117711,
+        "type": "Podium",
+        "base": 20.8,
+        "top": 43.8,
+        "tower_footprint_overlap_fraction": 6.055949241459931e-06
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9993025665869982
+  },
+  {
+    "BuildingID": 1103125904,
+    "BuildingNameEN": "Villa Serene",
+    "BuildingNameTC": "兆和軒",
+    "BaseHeight": 59.0,
+    "TopHeight": 134.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108920010.0,
+    "ground_distance_m": 3.861295486379988,
+    "ground_height_m": 44.1,
+    "base_minus_ground_m": 14.9,
+    "ground_min_30m": 44.1,
+    "ground_max_30m": 51.0,
+    "ground_spread_30m": 6.899999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117735,
+        "type": "Podium",
+        "base": 43.7,
+        "top": 59.0,
+        "tower_footprint_overlap_fraction": 0.9999841899789839
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999841899789839
+  },
+  {
+    "BuildingID": 1103125862,
+    "BuildingNameEN": "Caine Mansion",
+    "BuildingNameTC": "堅都大廈",
+    "BaseHeight": 86.3,
+    "TopHeight": 148.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 8,
+    "ground_id": 1108920560.0,
+    "ground_distance_m": 5.254694412040967,
+    "ground_height_m": 73.8,
+    "base_minus_ground_m": 12.5,
+    "ground_min_30m": 68.9,
+    "ground_max_30m": 87.0,
+    "ground_spread_30m": 18.09999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117727,
+        "type": "Podium",
+        "base": 71.5,
+        "top": 86.3,
+        "tower_footprint_overlap_fraction": 0.9999963271752748
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999963271752748
+  },
+  {
+    "BuildingID": 1103126495,
+    "BuildingNameEN": "The Rednaxela",
+    "BuildingNameTC": "帝華臺",
+    "BaseHeight": 92.2,
+    "TopHeight": 172.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 8,
+    "ground_id": 1108918697.0,
+    "ground_distance_m": 5.9710463028291665,
+    "ground_height_m": 82.4,
+    "base_minus_ground_m": 9.799999999999995,
+    "ground_min_30m": 82.4,
+    "ground_max_30m": 92.7,
+    "ground_spread_30m": 10.299999999999995,
+    "lower_overlapping_records": [
+      {
+        "id": 1109779414,
+        "type": "Podium",
+        "base": 77.7,
+        "top": 92.2,
+        "tower_footprint_overlap_fraction": 0.9999969025453921
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999969025453921
+  },
+  {
+    "BuildingID": 1103126628,
+    "BuildingNameEN": "Tim Po Court",
+    "BuildingNameTC": "添寶閣",
+    "BaseHeight": 70.4,
+    "TopHeight": 138.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108920287.0,
+    "ground_distance_m": 6.417810678682418,
+    "ground_height_m": 64.2,
+    "base_minus_ground_m": 6.200000000000003,
+    "ground_min_30m": 57.0,
+    "ground_max_30m": 66.2,
+    "ground_spread_30m": 9.200000000000005,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117826,
+        "type": "Podium",
+        "base": 60.3,
+        "top": 70.4,
+        "tower_footprint_overlap_fraction": 0.9999904859653569
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999904859653569
+  },
+  {
+    "BuildingID": 1103126592,
+    "BuildingNameEN": "The Centrium",
+    "BuildingNameTC": "中央廣場",
+    "BaseHeight": 58.3,
+    "TopHeight": 180.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 9,
+    "ground_id": 1108920311.0,
+    "ground_distance_m": 6.484627723899542,
+    "ground_height_m": 49.2,
+    "base_minus_ground_m": 9.099999999999994,
+    "ground_min_30m": 35.7,
+    "ground_max_30m": 55.6,
+    "ground_spread_30m": 19.9,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117812,
+        "type": "Podium",
+        "base": 36.1,
+        "top": 58.3,
+        "tower_footprint_overlap_fraction": 0.9999978119193045
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999978119193045
+  },
+  {
+    "BuildingID": 1103126671,
+    "BuildingNameEN": "On Hing Building",
+    "BuildingNameTC": "安慶大廈",
+    "BaseHeight": 33.7,
+    "TopHeight": 113.6,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108920292.0,
+    "ground_distance_m": 1.9158111410096477,
+    "ground_height_m": 21.9,
+    "base_minus_ground_m": 11.800000000000004,
+    "ground_min_30m": 15.2,
+    "ground_max_30m": 24.4,
+    "ground_spread_30m": 9.2,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117835,
+        "type": "Podium",
+        "base": 15.4,
+        "top": 33.7,
+        "tower_footprint_overlap_fraction": 0.9999991073055663
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999991073055663
+  },
+  {
+    "BuildingID": 1103124541,
+    "BuildingNameEN": "Dawning Height",
+    "BuildingNameTC": "匡景居",
+    "BaseHeight": 55.2,
+    "TopHeight": 141.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108919695.0,
+    "ground_distance_m": 9.395915616299538,
+    "ground_height_m": 49.1,
+    "base_minus_ground_m": 6.100000000000001,
+    "ground_min_30m": 46.2,
+    "ground_max_30m": 49.1,
+    "ground_spread_30m": 2.8999999999999986,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117540,
+        "type": "Podium",
+        "base": 48.6,
+        "top": 55.2,
+        "tower_footprint_overlap_fraction": 0.9999972472321216
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999972472321216
+  },
+  {
+    "BuildingID": 1103126837,
+    "BuildingNameEN": "Onfem Tower",
+    "BuildingNameTC": "東方有色大廈",
+    "BaseHeight": 40.8,
+    "TopHeight": 110.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108920430.0,
+    "ground_distance_m": 5.052199277608279,
+    "ground_height_m": 31.6,
+    "base_minus_ground_m": 9.199999999999996,
+    "ground_min_30m": 27.4,
+    "ground_max_30m": 32.5,
+    "ground_spread_30m": 5.100000000000001,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117858,
+        "type": "Podium",
+        "base": 27.4,
+        "top": 40.8,
+        "tower_footprint_overlap_fraction": 0.9999548931406386
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999548931406386
+  },
+  {
+    "BuildingID": 1103126937,
+    "BuildingNameEN": "The Mood LKF",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 48.1,
+    "TopHeight": 77.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108920430.0,
+    "ground_distance_m": 3.28186667202844,
+    "ground_height_m": 31.6,
+    "base_minus_ground_m": 16.5,
+    "ground_min_30m": 27.4,
+    "ground_max_30m": 34.8,
+    "ground_spread_30m": 7.399999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117879,
+        "type": "Podium",
+        "base": 30.9,
+        "top": 48.1,
+        "tower_footprint_overlap_fraction": 0.9995328830524355
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9995328830524355
+  },
+  {
+    "BuildingID": 1103126887,
+    "BuildingNameEN": "Orchid",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 99.2,
+    "TopHeight": 174.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108918853.0,
+    "ground_distance_m": 1.7488733849682294,
+    "ground_height_m": 93.0,
+    "base_minus_ground_m": 6.200000000000003,
+    "ground_min_30m": 93.0,
+    "ground_max_30m": 95.9,
+    "ground_spread_30m": 2.9000000000000057,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117863,
+        "type": "Podium",
+        "base": 92.0,
+        "top": 99.2,
+        "tower_footprint_overlap_fraction": 0.9999903000483875
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999903000483875
+  },
+  {
+    "BuildingID": 1103126908,
+    "BuildingNameEN": "Universal Trade Centre",
+    "BuildingNameTC": "環貿中心",
+    "BaseHeight": 67.2,
+    "TopHeight": 155.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108920425.0,
+    "ground_distance_m": 5.38970168204676,
+    "ground_height_m": 50.0,
+    "base_minus_ground_m": 17.200000000000003,
+    "ground_min_30m": 49.2,
+    "ground_max_30m": 69.1,
+    "ground_spread_30m": 19.89999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117862,
+        "type": "Podium",
+        "base": 49.7,
+        "top": 67.2,
+        "tower_footprint_overlap_fraction": 0.9999977443880074
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999977443880074
+  },
+  {
+    "BuildingID": 1103126926,
+    "BuildingNameEN": "Ovolo",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 58.9,
+    "TopHeight": 126.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108920311.0,
+    "ground_distance_m": 4.462625149851312,
+    "ground_height_m": 49.2,
+    "base_minus_ground_m": 9.699999999999996,
+    "ground_min_30m": 49.2,
+    "ground_max_30m": 50.0,
+    "ground_spread_30m": 0.7999999999999972,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117871,
+        "type": "Podium",
+        "base": 40.1,
+        "top": 58.9,
+        "tower_footprint_overlap_fraction": 0.9999960846738005
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999960846738005
+  },
+  {
+    "BuildingID": 1103126960,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 81.8,
+    "TopHeight": 92.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108920424.0,
+    "ground_distance_m": 8.925040022147027,
+    "ground_height_m": 72.7,
+    "base_minus_ground_m": 9.099999999999994,
+    "ground_min_30m": 72.7,
+    "ground_max_30m": 73.4,
+    "ground_spread_30m": 0.7000000000000028,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117888,
+        "type": "Podium",
+        "base": 73.0,
+        "top": 81.8,
+        "tower_footprint_overlap_fraction": 0.999990437169053
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.999990437169053
+  },
+  {
+    "BuildingID": 1103126962,
+    "BuildingNameEN": "Wyndham Place",
+    "BuildingNameTC": "雲咸商業中心",
+    "BaseHeight": 49.7,
+    "TopHeight": 151.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108920439.0,
+    "ground_distance_m": 4.856256693101622,
+    "ground_height_m": 34.8,
+    "base_minus_ground_m": 14.900000000000006,
+    "ground_min_30m": 34.8,
+    "ground_max_30m": 35.7,
+    "ground_spread_30m": 0.9000000000000057,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117889,
+        "type": "Podium",
+        "base": 34.9,
+        "top": 49.7,
+        "tower_footprint_overlap_fraction": 0.9998947413493462
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9998947413493462
+  },
+  {
+    "BuildingID": 1103124849,
+    "BuildingNameEN": "The Pottinger",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 25.4,
+    "TopHeight": 85.6,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108919725.0,
+    "ground_distance_m": 7.051469733385611,
+    "ground_height_m": 16.9,
+    "base_minus_ground_m": 8.5,
+    "ground_min_30m": 8.3,
+    "ground_max_30m": 16.9,
+    "ground_spread_30m": 8.599999999999998,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117567,
+        "type": "Podium",
+        "base": 9.1,
+        "top": 25.4,
+        "tower_footprint_overlap_fraction": 0.9984688111784349
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9984688111784349
+  },
+  {
+    "BuildingID": 1103124794,
+    "BuildingNameEN": "Time Centre",
+    "BuildingNameTC": "添福商業中心",
+    "BaseHeight": 43.8,
+    "TopHeight": 115.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108919716.0,
+    "ground_distance_m": 5.621036227362749,
+    "ground_height_m": 33.0,
+    "base_minus_ground_m": 10.799999999999995,
+    "ground_min_30m": 32.8,
+    "ground_max_30m": 33.0,
+    "ground_spread_30m": 0.2000000000000028,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117568,
+        "type": "Podium",
+        "base": 29.6,
+        "top": 43.8,
+        "tower_footprint_overlap_fraction": 0.9999720173563219
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999720173563219
+  },
+  {
+    "BuildingID": 1103124796,
+    "BuildingNameEN": "Li Dong Building",
+    "BuildingNameTC": "利東大廈",
+    "BaseHeight": 19.6,
+    "TopHeight": 121.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 1,
+    "ground_id": 1108919722.0,
+    "ground_distance_m": 5.301869592200298,
+    "ground_height_m": 4.8,
+    "base_minus_ground_m": 14.8,
+    "ground_min_30m": 4.8,
+    "ground_max_30m": 4.8,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117559,
+        "type": "Podium",
+        "base": 4.5,
+        "top": 19.6,
+        "tower_footprint_overlap_fraction": 0.9999974950839737
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999974950839737
+  },
+  {
+    "BuildingID": 1103127170,
+    "BuildingNameEN": "Peach Blossom",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 105.0,
+    "TopHeight": 175.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108918997.0,
+    "ground_distance_m": 3.3367276055998434,
+    "ground_height_m": 97.8,
+    "base_minus_ground_m": 7.200000000000003,
+    "ground_min_30m": 95.9,
+    "ground_max_30m": 105.5,
+    "ground_spread_30m": 9.599999999999994,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117927,
+        "type": "Podium",
+        "base": 98.1,
+        "top": 105.0,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103124927,
+    "BuildingNameEN": "Hilltop Plaza",
+    "BuildingNameTC": "鴻豐商業中心",
+    "BaseHeight": 43.3,
+    "TopHeight": 97.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919735.0,
+    "ground_distance_m": 9.965319944608666,
+    "ground_height_m": 32.8,
+    "base_minus_ground_m": 10.5,
+    "ground_min_30m": 30.7,
+    "ground_max_30m": 33.0,
+    "ground_spread_30m": 2.3000000000000007,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117592,
+        "type": "Podium",
+        "base": 30.0,
+        "top": 43.3,
+        "tower_footprint_overlap_fraction": 0.9978930656512616
+      },
+      {
+        "id": 1103117568,
+        "type": "Podium",
+        "base": 29.6,
+        "top": 43.8,
+        "tower_footprint_overlap_fraction": 0.0021053255966627304
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.999998391250603
+  },
+  {
+    "BuildingID": 1103124959,
+    "BuildingNameEN": "King Ho Building",
+    "BuildingNameTC": "金豪大廈",
+    "BaseHeight": 63.6,
+    "TopHeight": 107.7,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919971.0,
+    "ground_distance_m": 1.4644755638897946,
+    "ground_height_m": 57.3,
+    "base_minus_ground_m": 6.300000000000004,
+    "ground_min_30m": 51.4,
+    "ground_max_30m": 65.1,
+    "ground_spread_30m": 13.699999999999996,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117596,
+        "type": "Podium",
+        "base": 55.7,
+        "top": 63.6,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103127290,
+    "BuildingNameEN": "Floral Tower",
+    "BuildingNameTC": "福熙苑",
+    "BaseHeight": 107.7,
+    "TopHeight": 198.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1108919133.0,
+    "ground_distance_m": 8.968230096100504,
+    "ground_height_m": 102.1,
+    "base_minus_ground_m": 5.6000000000000085,
+    "ground_min_30m": 98.1,
+    "ground_max_30m": 110.9,
+    "ground_spread_30m": 12.800000000000011,
+    "lower_overlapping_records": [
+      {
+        "id": 1109779403,
+        "type": "Podium",
+        "base": 100.1,
+        "top": 107.7,
+        "tower_footprint_overlap_fraction": 0.9999730194016493
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999730194016493
+  },
+  {
+    "BuildingID": 1103127358,
+    "BuildingNameEN": "Arts Building",
+    "BuildingNameTC": "雅緻大廈",
+    "BaseHeight": 120.4,
+    "TopHeight": 183.7,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108919160.0,
+    "ground_distance_m": 9.53022806515527,
+    "ground_height_m": 114.3,
+    "base_minus_ground_m": 6.1000000000000085,
+    "ground_min_30m": 105.5,
+    "ground_max_30m": 114.3,
+    "ground_spread_30m": 8.799999999999997,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117964,
+        "type": "Podium",
+        "base": 107.1,
+        "top": 120.4,
+        "tower_footprint_overlap_fraction": 0.9999875581148385
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999875581148385
+  },
+  {
+    "BuildingID": 1103125056,
+    "BuildingNameEN": "Soho Square",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 41.1,
+    "TopHeight": 105.8,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108919850.0,
+    "ground_distance_m": 4.016881730623447,
+    "ground_height_m": 26.5,
+    "base_minus_ground_m": 14.6,
+    "ground_min_30m": 22.4,
+    "ground_max_30m": 28.1,
+    "ground_spread_30m": 5.700000000000003,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117618,
+        "type": "Podium",
+        "base": 25.4,
+        "top": 41.1,
+        "tower_footprint_overlap_fraction": 0.9999998599079758
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999998599079758
+  },
+  {
+    "BuildingID": 1103125220,
+    "BuildingNameEN": "Oriental Crystal Commercial Building",
+    "BuildingNameTC": "中晶商業大廈",
+    "BaseHeight": 44.0,
+    "TopHeight": 112.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919856.0,
+    "ground_distance_m": 6.4094543515879305,
+    "ground_height_m": 28.1,
+    "base_minus_ground_m": 15.9,
+    "ground_min_30m": 27.9,
+    "ground_max_30m": 35.2,
+    "ground_spread_30m": 7.300000000000004,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117646,
+        "type": "Podium",
+        "base": 28.3,
+        "top": 44.0,
+        "tower_footprint_overlap_fraction": 0.9999910680135695
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999910680135695
+  },
+  {
+    "BuildingID": 1103125320,
+    "BuildingNameEN": "Lucky Building",
+    "BuildingNameTC": "六基大廈",
+    "BaseHeight": 29.1,
+    "TopHeight": 117.3,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 2,
+    "ground_id": 1108919873.0,
+    "ground_distance_m": 3.938234848138226,
+    "ground_height_m": 22.1,
+    "base_minus_ground_m": 7.0,
+    "ground_min_30m": 22.1,
+    "ground_max_30m": 24.8,
+    "ground_spread_30m": 2.6999999999999993,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117655,
+        "type": "Podium",
+        "base": 14.9,
+        "top": 29.1,
+        "tower_footprint_overlap_fraction": 0.9999784433229459
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999784433229459
+  },
+  {
+    "BuildingID": 1810181910,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 12.7,
+    "TopHeight": 19.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 1,
+    "ground_id": 1810153537.0,
+    "ground_distance_m": 9.090242293803986,
+    "ground_height_m": 6.0,
+    "base_minus_ground_m": 6.699999999999999,
+    "ground_min_30m": 6.0,
+    "ground_max_30m": 6.0,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1810181923,
+        "type": "Podium",
+        "base": 5.9,
+        "top": 12.7,
+        "tower_footprint_overlap_fraction": 0.8223983653869925
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.8223983653869925
+  },
+  {
+    "BuildingID": 1810183046,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 37.7,
+    "TopHeight": 145.1,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1810156708.0,
+    "ground_distance_m": 3.0324531547584628,
+    "ground_height_m": 18.5,
+    "base_minus_ground_m": 19.200000000000003,
+    "ground_min_30m": 12.8,
+    "ground_max_30m": 22.6,
+    "ground_spread_30m": 9.8,
+    "lower_overlapping_records": [
+      {
+        "id": 1810183047,
+        "type": "Podium",
+        "base": 15.4,
+        "top": 37.7,
+        "tower_footprint_overlap_fraction": 0.8784429914635135
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.8784429914635135
+  },
+  {
+    "BuildingID": 1810187148,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 85.2,
+    "TopHeight": 166.6,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108918705.0,
+    "ground_distance_m": 6.1902664301575125,
+    "ground_height_m": 75.2,
+    "base_minus_ground_m": 10.0,
+    "ground_min_30m": 66.7,
+    "ground_max_30m": 76.2,
+    "ground_spread_30m": 9.5,
+    "lower_overlapping_records": [
+      {
+        "id": 1810187150,
+        "type": "Podium",
+        "base": 66.8,
+        "top": 85.2,
+        "tower_footprint_overlap_fraction": 0.9999999999999998
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999998
+  },
+  {
+    "BuildingID": 1103124828,
+    "BuildingNameEN": "World Trust Tower",
+    "BuildingNameTC": "信誠廣場",
+    "BaseHeight": 31.0,
+    "TopHeight": 85.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 1,
+    "ground_id": 1108919725.0,
+    "ground_distance_m": 6.038076883254932,
+    "ground_height_m": 16.9,
+    "base_minus_ground_m": 14.1,
+    "ground_min_30m": 16.9,
+    "ground_max_30m": 16.9,
+    "ground_spread_30m": 0.0,
+    "lower_overlapping_records": [
+      {
+        "id": 1810185941,
+        "type": "Podium",
+        "base": 15.5,
+        "top": 31.0,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1103124977,
+    "BuildingNameEN": "The Workstation",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 42.5,
+    "TopHeight": 122.9,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919736.0,
+    "ground_distance_m": 4.794808211941454,
+    "ground_height_m": 30.7,
+    "base_minus_ground_m": 11.8,
+    "ground_min_30m": 27.9,
+    "ground_max_30m": 32.8,
+    "ground_spread_30m": 4.899999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117602,
+        "type": "Podium",
+        "base": 27.7,
+        "top": 42.5,
+        "tower_footprint_overlap_fraction": 0.9999715620037259
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999715620037259
+  },
+  {
+    "BuildingID": 1910270885,
+    "BuildingNameEN": "One Central Place",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 48.6,
+    "TopHeight": 142.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1910205776.0,
+    "ground_distance_m": 5.954317738101474,
+    "ground_height_m": 19.3,
+    "base_minus_ground_m": 29.3,
+    "ground_min_30m": 19.3,
+    "ground_max_30m": 29.5,
+    "ground_spread_30m": 10.2,
+    "lower_overlapping_records": [
+      {
+        "id": 1910270884,
+        "type": "Podium",
+        "base": 19.4,
+        "top": 48.6,
+        "tower_footprint_overlap_fraction": 1.0000000000000002
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0000000000000002
+  },
+  {
+    "BuildingID": 1103126946,
+    "BuildingNameEN": "Tung Yiu Commercial Building",
+    "BuildingNameTC": "東耀商業大廈",
+    "BaseHeight": 48.1,
+    "TopHeight": 76.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108920430.0,
+    "ground_distance_m": 8.66291991047429,
+    "ground_height_m": 31.6,
+    "base_minus_ground_m": 16.5,
+    "ground_min_30m": 27.4,
+    "ground_max_30m": 34.8,
+    "ground_spread_30m": 7.399999999999999,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117879,
+        "type": "Podium",
+        "base": 30.9,
+        "top": 48.1,
+        "tower_footprint_overlap_fraction": 0.9991715408121693
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9991715408121693
+  },
+  {
+    "BuildingID": 1910267175,
+    "BuildingNameEN": "Bauhinia",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 21.2,
+    "TopHeight": 64.6,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108918520.0,
+    "ground_distance_m": 6.941338306537065,
+    "ground_height_m": 3.3,
+    "base_minus_ground_m": 17.9,
+    "ground_min_30m": 3.3,
+    "ground_max_30m": 4.1,
+    "ground_spread_30m": 0.7999999999999998,
+    "lower_overlapping_records": [
+      {
+        "id": 1910267173,
+        "type": "Podium",
+        "base": 4.1,
+        "top": 21.2,
+        "tower_footprint_overlap_fraction": 0.9999999999999998
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999999999998
+  },
+  {
+    "BuildingID": 1103124946,
+    "BuildingNameEN": "Felicity Building",
+    "BuildingNameTC": "中發大廈",
+    "BaseHeight": 43.3,
+    "TopHeight": 107.7,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1108919731.0,
+    "ground_distance_m": 3.46683667970909,
+    "ground_height_m": 36.4,
+    "base_minus_ground_m": 6.899999999999999,
+    "ground_min_30m": 31.8,
+    "ground_max_30m": 36.4,
+    "ground_spread_30m": 4.599999999999998,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117597,
+        "type": "Podium",
+        "base": 33.1,
+        "top": 43.3,
+        "tower_footprint_overlap_fraction": 0.9999868086503012
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999868086503012
+  },
+  {
+    "BuildingID": 1103125700,
+    "BuildingNameEN": "Carfield Commercial Building",
+    "BuildingNameTC": "嘉兆商業大廈",
+    "BaseHeight": 53.7,
+    "TopHeight": 99.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 6,
+    "ground_id": 1108920002.0,
+    "ground_distance_m": 8.353117258054347,
+    "ground_height_m": 29.0,
+    "base_minus_ground_m": 24.700000000000003,
+    "ground_min_30m": 21.2,
+    "ground_max_30m": 38.9,
+    "ground_spread_30m": 17.7,
+    "lower_overlapping_records": [
+      {
+        "id": 1103117695,
+        "type": "Podium",
+        "base": 28.7,
+        "top": 53.7,
+        "tower_footprint_overlap_fraction": 0.9974682599813659
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9974682599813659
+  },
+  {
+    "BuildingID": 1810181917,
+    "BuildingNameEN": NaN,
+    "BuildingNameTC": NaN,
+    "BaseHeight": 12.7,
+    "TopHeight": 18.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 4,
+    "ground_id": 1810153538.0,
+    "ground_distance_m": 9.675758730325748,
+    "ground_height_m": 6.0,
+    "base_minus_ground_m": 6.699999999999999,
+    "ground_min_30m": 5.6,
+    "ground_max_30m": 6.0,
+    "ground_spread_30m": 0.4000000000000003,
+    "lower_overlapping_records": [
+      {
+        "id": 1810181923,
+        "type": "Podium",
+        "base": 5.9,
+        "top": 12.7,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1910256233,
+    "BuildingNameEN": "The Unit Soho",
+    "BuildingNameTC": NaN,
+    "BaseHeight": 65.7,
+    "TopHeight": 139.0,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 5,
+    "ground_id": 1910196329.0,
+    "ground_distance_m": 2.304506965678078,
+    "ground_height_m": 60.1,
+    "base_minus_ground_m": 5.600000000000001,
+    "ground_min_30m": 54.0,
+    "ground_max_30m": 64.2,
+    "ground_spread_30m": 10.200000000000005,
+    "lower_overlapping_records": [
+      {
+        "id": 1910256232,
+        "type": "Podium",
+        "base": 56.8,
+        "top": 65.7,
+        "tower_footprint_overlap_fraction": 1.0000000000000002
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0000000000000002
+  },
+  {
+    "BuildingID": 1810073657,
+    "BuildingNameEN": "Prosperity Tower ",
+    "BuildingNameTC": "豐盛創建大廈",
+    "BaseHeight": 18.3,
+    "TopHeight": 124.4,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108919722.0,
+    "ground_distance_m": 6.230940601151925,
+    "ground_height_m": 4.8,
+    "base_minus_ground_m": 13.5,
+    "ground_min_30m": 4.8,
+    "ground_max_30m": 7.4,
+    "ground_spread_30m": 2.6000000000000005,
+    "lower_overlapping_records": [
+      {
+        "id": 1810073669,
+        "type": "Podium",
+        "base": 4.4,
+        "top": 18.3,
+        "tower_footprint_overlap_fraction": 1.0
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 1.0
+  },
+  {
+    "BuildingID": 1810203046,
+    "BuildingNameEN": "Townplace Soho",
+    "BuildingNameTC": "本舍",
+    "BaseHeight": 81.7,
+    "TopHeight": 182.5,
+    "BuildingBlockType": "Tower",
+    "ground_count_30m": 3,
+    "ground_id": 1108920447.0,
+    "ground_distance_m": 9.609190976222076,
+    "ground_height_m": 69.1,
+    "base_minus_ground_m": 12.600000000000009,
+    "ground_min_30m": 67.1,
+    "ground_max_30m": 76.5,
+    "ground_spread_30m": 9.400000000000006,
+    "lower_overlapping_records": [
+      {
+        "id": 1810203110,
+        "type": "Podium",
+        "base": 69.0,
+        "top": 81.7,
+        "tower_footprint_overlap_fraction": 0.9999999009463391
+      }
+    ],
+    "ground_to_tower_supported_area_fraction": 0.9999999009463391
+  }
+]
