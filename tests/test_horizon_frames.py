@@ -81,6 +81,11 @@ class HorizonFrameTests(unittest.TestCase):
             self.assertEqual((code,payload['status']),(200,'ok'))
             self.assertEqual(payload['baseline']['timestamp'],stamp.isoformat())
             self.assertEqual(payload['baseline']['exposure_version'],self.frames.version)
+            for name in ('baseline','candidate'):
+                profile=payload['route_exposure'][name]
+                self.assertAlmostEqual(profile['length_m'],payload[name]['distance_m'])
+                self.assertAlmostEqual(profile['totals_m']['sunlit'],payload[name]['sunlit_distance_m'])
+                self.assertEqual(profile['timestamp'],stamp.isoformat())
             self.assertEqual(app.shade_at(stamp.isoformat())['timestamp'],stamp.isoformat())
         self.assertIs(app.exposure,default)
         self.assertEqual(app.map['exposure']['timestamp'],self.stamp.isoformat())
