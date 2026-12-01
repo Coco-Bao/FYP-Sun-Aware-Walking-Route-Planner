@@ -14,7 +14,7 @@
   --shadow-pill: 0 6px 20px rgba(18, 42, 34, 0.10), 0 1px 4px rgba(18, 42, 34, 0.05);
   --sunlit: #de8140;
   --shaded: #4c86ad;
-  --candidate: #186446;
+  --candidate: #27688c;
   --baseline: #cf5248;
   --radius-card: 18px;
   --radius-inner: 13px;
@@ -170,42 +170,79 @@ svg#map:active {
 .shade-shaded { stroke: var(--shaded); }
 .shade-uncertain { stroke: #9f6ba3; }
 
-.route-line {
+#routes [data-route="candidate"] {
+  --rim-color: #a7efff;
+  --glow-color: #85e6ff;
+  --shadow-color: #18354e;
+}
+
+#routes [data-route="baseline"] {
+  --rim-color: #ffbcc2;
+  --glow-color: #ff9fa9;
+  --shadow-color: #69444e;
+}
+
+.route-active {
+  --core-width: 6px;
+  --core-opacity: 1;
+  --casing-width: 12px;
+  --rim-width: 16px;
+  --rim-opacity: 1;
+  --glow-width: 23px;
+  --glow-opacity: .78;
+  --glow-blur: 3;
+  --shadow-width: 20px;
+  --shadow-opacity: .8;
+  --shadow-offset: 4;
+}
+
+.route-inactive {
+  --core-width: 4.75px;
+  --core-opacity: .96;
+  --casing-width: 9px;
+  --rim-width: 13px;
+  --rim-opacity: .83;
+  --glow-width: 18px;
+  --glow-opacity: .52;
+  --glow-blur: 2;
+  --shadow-width: 16px;
+  --shadow-opacity: .65;
+  --shadow-offset: 3.25;
+  pointer-events: none;
+}
+
+.route-line, .route-casing, .route-rim, .route-glow, .route-shadow {
   fill: none;
   vector-effect: non-scaling-stroke;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: opacity 0.2s ease, stroke-width 0.2s ease;
 }
 
-.route-casing {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 8.5;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.route-shadow, .route-glow, .route-rim, .route-casing { pointer-events: none; }
+.route-shadow {
+  stroke: var(--shadow-color); stroke-opacity: var(--shadow-opacity);
+  stroke-width: var(--shadow-width);
+  transform: translateY(calc(var(--shadow-offset) * var(--route-screen-pixel, 1px)));
+  filter: blur(calc(2 * var(--route-screen-pixel, 1px)));
 }
-
-.candidate-line {
-  stroke: var(--candidate);
-  stroke-width: 5.5;
+.route-glow {
+  stroke: var(--glow-color);
+  stroke-width: var(--glow-width);
+  opacity: var(--glow-opacity);
+  filter: blur(calc(var(--glow-blur) * var(--route-screen-pixel, 1px)));
 }
+.route-rim { stroke: var(--rim-color); stroke-opacity: var(--rim-opacity); stroke-width: var(--rim-width); }
+.route-casing { stroke: white; stroke-width: var(--casing-width); }
 
-.baseline-line {
-  stroke: var(--baseline);
-  stroke-width: 4;
-  stroke-dasharray: 8 6;
-}
-
+.route-line { stroke-width: var(--core-width); stroke-opacity: var(--core-opacity); }
+.candidate-line { stroke: var(--candidate); }
+.baseline-line { stroke: var(--baseline); }
 :root{--route-shaded:#3b7fa2;--route-sheltered:#8c7297;--route-sunlit:#de8140}
-.route-casing{stroke-width:10.5}
-.route-exposure-piece{stroke-width:6.5;stroke-linecap:butt;stroke-linejoin:round;cursor:help}
+.route-active .route-exposure-piece { cursor: help; }
 .route-exposure-piece.route-shaded{stroke:var(--route-shaded)}
 .route-exposure-piece.route-sheltered{stroke:var(--route-sheltered)}
 .route-exposure-piece.route-sunlit{stroke:var(--route-sunlit)}
-.route-exposure-piece.is-highlighted{stroke-width:9}
-.route-alternative{stroke-dasharray:6 5;stroke-width:4}
+.route-exposure-piece.is-highlighted{stroke-width:6.5px}
 .map-key[hidden],.route-profile[hidden]{display:none}
 .route-profile{position:fixed;z-index:30;bottom:18px;left:calc(50% + 150px);transform:translateX(-50%);width:min(620px,calc(100vw - 450px));padding:11px 17px 12px;border:1px solid #ffffffeb;border-radius:16px;background:var(--surface);backdrop-filter:blur(14px);box-shadow:var(--shadow-card);color:var(--ink)}
 .profile-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
@@ -1159,10 +1196,28 @@ button.primary:disabled {
   border-color: rgba(28, 86, 64, 0.35);
 }
 
+.route-card.candidate {
+  --ink: #173c54;
+  --ink-muted: #526e80;
+  --border: #d7e5ef;
+}
+
+.route-card.candidate:hover {
+  border-color: #82acca;
+}
+
+.route-card.candidate .metric-dot {
+  color: #7699af;
+}
+
+.route-card.candidate .shade-bar-track {
+  background: #dceaf4;
+}
+
 .route-card.candidate.selected {
   border-color: var(--candidate);
-  background: #f2faf5;
-  box-shadow: 0 4px 12px rgba(24, 100, 70, 0.09);
+  background: #f0f8fd;
+  box-shadow: 0 4px 12px rgba(39, 104, 140, 0.09);
 }
 
 .route-card.baseline.selected {
@@ -1189,7 +1244,7 @@ button.primary:disabled {
 }
 
 .candidate-badge {
-  background: #daf0e4;
+  background: #dcedf8;
   color: var(--candidate);
 }
 

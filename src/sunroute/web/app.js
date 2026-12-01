@@ -274,6 +274,7 @@ function renderLabels(){
   if(!data||!view)return;
   const m=svg.getScreenCTM();if(!m||!m.a)return;
   const rect=svg.getBoundingClientRect(),width=rect.width,height=rect.height,mpp=1/m.a;
+  $("routes").style.setProperty("--route-screen-pixel",mpp+"px");
   const zoom=m.a/Math.min(width/fullView[2],height/fullView[3]);
   const project=p=>[m.a*p[0]+m.e-rect.left,-m.d*p[1]+m.f-rect.top];
   const world={x:(rect.left-m.e)/m.a,y:(m.f-rect.bottom)/m.d,w:width/m.a,h:height/m.d};
@@ -325,8 +326,8 @@ function renderLabels(){
     const box=SunrouteLabels.extent(path),pad=item.height/2;
     visible.push({...item,path,importance:55,screen:[box.x+box.w/2,box.y+box.h/2],width:box.w+2*pad,height:box.h+2*pad});
   }
-  for(const line of $("routes").children){
-    if(line.tagName!=="polyline")continue;
+  for(const line of $("routes").querySelectorAll(".route-casing")){
+
     const points=Array.from(line.points,p=>project([p.x,-p.y]));
     for(let i=1;i<points.length;i++)roads.push([points[i-1],points[i]]);
   }
@@ -391,31 +392,38 @@ function renderLabels(){
   $("place-labels").replaceChildren(fragment);
 }
 function drawRoutes(){
-  $("routes").replaceChildren();
+  const layer=$("routes");
+  layer.replaceChildren();
   if(!lastResult)return;
-  const chosen=lastResult[selectedRoute];
-  let profile=lastResult.route_exposure?.[selectedRoute],runs=[];
-  if(profile&&(profile.network_version!==data.network_version||profile.exposure_version!==chosen?.exposure_version||new Date(profile.timestamp).getTime()!==new Date(chosen?.timestamp).getTime()||profile.length_m<=0))profile=null;
-  if(profile){try{runs=SunrouteProfile.runs(profile);}catch{profile=null;}}
-  const order=selectedRoute==="candidate"
-    ?[["baseline",lastResult.baseline,"baseline-line"],["candidate",lastResult.candidate,"candidate-line"]]
-    :[["candidate",lastResult.candidate,"candidate-line"],["baseline",lastResult.baseline,"baseline-line"]];
-  for(const [kind,route,className]of order){
+  let selectedProfile=null,selectedRuns=[];
+  const other=selectedRoute==="candidate"?"baseline":"candidate";
+  for(const kind of [other,selectedRoute]){
+    const route=lastResult[kind];
     if(route?.status!=="ok")continue;
-    const pts=route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" ");
-    const active=selectedRoute===kind;
-    if(active){
-      $("routes").append(element("polyline",{points:pts,class:"route-casing"}));
+    const active=kind===selectedRoute;
+    const group=element("g",{class:active?"route-active":"route-inactive","data-route":kind});
+    const points=route.geometry_3d.map(p=>`${p[0]},${-p[1]}`).join(" ");
+    for(const className of ["route-shadow","route-glow","route-rim","route-casing"]){
+      group.append(element("polyline",{points,class:className}));
     }
-    if(active&&profile){
-      for(const[index,run]of runs.entries()){
-        const line=element("polyline",{points:run.geometry_2d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`route-line route-exposure-piece route-${run.kind}`,"data-run":index});
-        const title=element("title",{});title.textContent=profileRunText(run);line.append(title);
-        line.onmouseenter=()=>highlightProfile(index);line.onmouseleave=()=>highlightProfile(null);$("routes").append(line);
+    let profile=lastResult.route_exposure?.[kind],runs=[];
+    if(profile&&(profile.network_version!==data.network_version||profile.exposure_version!==route.exposure_version||new Date(profile.timestamp).getTime()!==new Date(route.timestamp).getTime()||profile.length_m<=0))profile=null;
+    if(profile){try{runs=SunrouteProfile.runs(profile);}catch{profile=null;}}
+    if(runs.length){
+      for(const [index,run] of runs.entries()){
+        const line=element("polyline",{points:run.geometry_2d.map(p=>`${p[0]},${-p[1]}`).join(" "),class:`route-line route-exposure-piece route-${run.kind}`});
+        if(active){
+          line.dataset.run=String(index);
+          const title=element("title",{});title.textContent=profileRunText(run);line.append(title);
+          line.onmouseenter=()=>highlightProfile(index);line.onmouseleave=()=>highlightProfile(null);
+        }
+        group.append(line);
       }
-    }else $("routes").append(element("polyline",{points:pts,class:`route-line ${className}${active?"":" route-alternative"}`}));
+    }else group.append(element("polyline",{points,class:`route-line ${kind}-line`}));
+    layer.append(group);
+    if(active){selectedProfile=profile;selectedRuns=runs;}
   }
-  renderProfile(profile,runs);scheduleMap();
+  renderProfile(selectedProfile,selectedRuns);scheduleMap();
 }
 function profileRunText(run){return t("profileRange",{kind:t({sunlit:"sunlit",shaded:"profileShade",sheltered:"fixedShelter"}[run.kind]),start:metresExact(run.from_m),end:metresExact(run.to_m),length:metresExact(run.length_m)});}
 function highlightProfile(index){for(const el of document.querySelectorAll("[data-run]"))el.classList.toggle("is-highlighted",index!==null&&Number(el.dataset.run)===index);}
